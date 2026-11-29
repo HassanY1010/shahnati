@@ -74,6 +74,10 @@ export default function LogisticsMapPage() {
     if (!mapContainerRef.current) return;
     setMapError(null);
 
+    if (typeof maplibregl.setWorkerUrl === 'function') {
+      maplibregl.setWorkerUrl('/maplibre-gl-worker.mjs');
+    }
+
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
       style: ACTIVE_MAP_PROVIDER.styleUrl,
@@ -90,7 +94,16 @@ export default function LogisticsMapPage() {
     );
     map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
-    map.on('error', () => {
+    map.on('error', (event) => {
+      const msg = event?.error?.message ?? '';
+      if (msg.toLowerCase().includes('worker')) {
+        setMapError(
+          isAr
+            ? 'تعذر تشغيل محرك الخريطة (Web Worker) في المتصفح.'
+            : 'Unable to initialize map Web Worker in the browser.',
+        );
+        return;
+      }
       setMapError(
         isAr
           ? 'تعذر تحميل بلاطات الخريطة من المزود المجاني حالياً. يمكنك إعادة المحاولة يدوياً، وتبقى قائمة الشحنات والمستودعات متاحة.'
