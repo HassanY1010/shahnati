@@ -1,7 +1,11 @@
 import type { HealthCheckResponse } from '@shahnati/shared';
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') ?? 'http://localhost:4000/api/v1';
+const DEFAULT_API_URL =
+  process.env.NODE_ENV === 'production'
+    ? 'https://shahnati-api.onrender.com/api/v1'
+    : 'http://localhost:4000/api/v1';
+
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_API_URL).replace(/\/+$/, '');
 
 export async function fetchApiHealth(): Promise<HealthCheckResponse> {
   const response = await fetch(`${API_BASE_URL}/health`, {

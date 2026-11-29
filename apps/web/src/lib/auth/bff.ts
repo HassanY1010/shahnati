@@ -5,10 +5,14 @@ export const REFRESH_COOKIE_NAME = 'shahnati_rt';
 export const CSRF_COOKIE_NAME = 'shahnati_csrf';
 
 export function getInternalApiUrl(): string {
+  const fallback =
+    process.env.NODE_ENV === 'production'
+      ? 'https://shahnati-api.onrender.com/api/v1'
+      : 'http://localhost:4000/api/v1';
   return (
     process.env.API_INTERNAL_URL ??
     process.env.NEXT_PUBLIC_API_URL ??
-    'http://localhost:4000/api/v1'
+    fallback
   ).replace(/\/+$/, '');
 }
 
