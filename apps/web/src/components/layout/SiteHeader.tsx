@@ -14,30 +14,30 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <BrandLogo />
 
-        <nav className="flex items-center gap-4 sm:gap-6">
+        <nav className="flex items-center gap-3 sm:gap-5">
           <a
-            href="#pillars"
+            href="#features"
             className="hidden text-sm font-medium text-[var(--shn-ink-secondary)] transition-colors hover:text-[var(--shn-ink-primary)] md:inline-block"
           >
-            {dict.nav.capabilities}
+            {dict.landing.nav.features}
           </a>
-          <Link
-            href="/dashboard"
-            className="text-sm font-semibold text-[var(--shn-primary)] transition-colors hover:text-[var(--shn-primary-hover)]"
+          <a
+            href="#how-it-works"
+            className="hidden text-sm font-medium text-[var(--shn-ink-secondary)] transition-colors hover:text-[var(--shn-ink-primary)] md:inline-block"
           >
-            {dict.nav.dashboardLink}
-          </Link>
-          <Link
-            href="/design-system"
-            className="hidden text-sm font-medium text-[var(--shn-ink-secondary)] transition-colors hover:text-[var(--shn-ink-primary)] sm:inline-block"
-          >
-            {dict.nav.designSystemLink}
-          </Link>
+            {dict.landing.nav.howItWorks}
+          </a>
           <Link
             href="/login"
             className="text-sm font-semibold text-[var(--shn-ink-primary)] transition-colors hover:text-[var(--shn-primary)]"
           >
             {dict.auth.loginAction}
+          </Link>
+          <Link
+            href="/register"
+            className="inline-flex items-center rounded-[var(--shn-radius-md)] bg-[var(--shn-primary)] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--shn-primary-hover)] focus-visible:outline-none focus-visible:shadow-[var(--shn-focus-ring)] sm:text-sm"
+          >
+            {dict.landing.nav.getStarted}
           </Link>
           <button
             type="button"

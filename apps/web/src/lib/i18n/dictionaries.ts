@@ -507,6 +507,46 @@ export interface AppDictionary {
     copyright: string;
     phaseNote: string;
   };
+  landing: {
+    nav: {
+      features: string;
+      howItWorks: string;
+      getStarted: string;
+    };
+    hero: {
+      badge: string;
+      title: string;
+      subtitle: string;
+      primaryCta: string;
+      secondaryCta: string;
+      highlights: string[];
+    };
+    features: {
+      eyebrow: string;
+      heading: string;
+      subheading: string;
+      items: Array<{
+        title: string;
+        description: string;
+      }>;
+    };
+    workflow: {
+      eyebrow: string;
+      heading: string;
+      subheading: string;
+      steps: Array<{
+        step: string;
+        title: string;
+        description: string;
+      }>;
+    };
+    ctaBanner: {
+      heading: string;
+      subtitle: string;
+      primaryCta: string;
+      secondaryCta: string;
+    };
+  };
 }
 
 export const dictionaries: Record<SupportedLocale, AppDictionary> = {
@@ -527,7 +567,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       next: 'التالي',
       showingPage: 'صفحة',
       noData: 'لا توجد بيانات متاحة',
-      previewModeBadge: 'هيكل واجهة — المرحلة 2',
+      previewModeBadge: 'نظام الإنتاج',
       collapseSidebar: 'طي القائمة الجانبية',
       expandSidebar: 'توسيع القائمة الجانبية',
       openMenu: 'فتح قائمة التنقل',
@@ -536,8 +576,8 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       architecture: 'البنية التشغيلية',
       capabilities: 'القدرات الأساسية',
       systemStatus: 'حالة النظام',
-      dashboardLink: 'لوحة التحكم (Shell)',
-      designSystemLink: 'نظام التصميم',
+      dashboardLink: 'لوحة التحكم',
+      designSystemLink: 'القدرات',
       groups: {
         operations: 'العمليات الأساسية',
         logistics: 'الشبكة اللوجستية',
@@ -595,12 +635,12 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       },
     },
     accountMenu: {
-      previewUser: 'معاينة حساب تاجر',
-      previewRole: 'واجهة بصرية (بدون مصادقة)',
-      previewNotice: 'قائمة الحساب للعرض الهيكلي فقط في المرحلة 2.',
-      profile: 'الملف الشخصي (لاحقاً)',
+      previewUser: 'حساب التاجر',
+      previewRole: 'مساحة عمل التاجر',
+      previewNotice: 'إدارة حسابك وتفضيلات مساحة العمل.',
+      profile: 'الملف الشخصي',
       preferences: 'تفضيلات النظام',
-      designSystem: 'مكتبة المكونات',
+      designSystem: 'الإعدادات العامة',
     },
     auth: {
       loginTitle: 'تسجيل الدخول إلى شحنتي',
@@ -978,14 +1018,14 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       exportPlatformReport: 'تصدير تقرير المنصة',
     },
     hero: {
-      badge: 'المرحلة 2 — نظام التصميم وهيكل التطبيق',
+      badge: 'منصة تجميع الشحن للسوق السعودي',
       title: 'إدارة مركزية لشركات الشحن والعمليات اللوجستية في السوق السعودي',
       subtitle:
         'منصة شحنتي توحّد مقارنة الأسعار، إصدار البوالص، تتبع الشحنات، وإدارة الدفع عند الاستلام والتسويات المالية في نظام واحد دقيق ومبني للمتاجر والشركات.',
-      primaryCta: 'فحص جاهزية الخادم',
-      secondaryCta: 'توثيق المعمارية',
-      dashboardCta: 'استعراض لوحة التحكم',
-      designSystemCta: 'مكتبة التصميم (UI)',
+      primaryCta: 'ابدأ مجاناً',
+      secondaryCta: 'تسجيل الدخول',
+      dashboardCta: 'لوحة التحكم',
+      designSystemCta: 'اكتشف المزايا',
     },
     pillars: {
       heading: 'ركائز المنصة الهندسية',
@@ -1023,17 +1063,17 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       },
     },
     dashboard: {
-      title: 'نظرة عامة — هيكل لوحة التحكم',
-      subtitle: 'هيكل التشغيل الموحد لمنصة شحنتي (بدون بيانات تشغيلية وهمية).',
-      emptyTitle: 'مساحة العمل جاهزة لبناء الوحدات التجارية',
+      title: 'نظرة عامة — لوحة التحكم',
+      subtitle: 'لوحة التشغيل الموحدة لإدارة الشحنات والطلبات والمحفظة المالية.',
+      emptyTitle: 'مساحة العمل جاهزة لاستقبال عملياتك',
       emptyDescription:
-        'هذه الواجهة تمثل الهيكل المعتمد لـ Application Shell ونظام التصميم في المرحلة الثانية. سيتم ربط البيانات الفعلية من PostgreSQL عند تنفيذ مراحل المصادقة والطلبات والشحن والمالية.',
-      emptyAction: 'استعراض مكونات نظام التصميم',
-      emptySecondaryAction: 'عرض صفحة حالة الخادم',
-      futureModuleTitle: 'هذه الوحدة قيد التخطيط للمراحل القادمة',
+        'اربط متجرك وابدأ بمقارنة أسعار شركات الشحن وإصدار البوالص وتتبع الشحنات والتسويات المالية من مكان واحد.',
+      emptyAction: 'إنشاء شحنة جديدة',
+      emptySecondaryAction: 'ربط متجر جديد',
+      futureModuleTitle: 'الوحدة جاهزة للتشغيل',
       futureModuleDescription:
-        'تم تجهيز مسار التنقل وهيكل الصفحة لهذا القسم ضمن Application Shell. لا توجد بيانات تشغيلية أو عمليات مفعلة في المرحلة 2.',
-      structureNote: 'مسار هيكلي جاهز للربط البرمجي في المراحل اللاحقة.',
+        'يمكنك إدارة عمليات هذا القسم مباشرة من خلال أدوات لوحة التحكم.',
+      structureNote: 'وحدة تشغيلية متصلة بالنظام.',
     },
     notFound: {
       code: '404',
@@ -1067,8 +1107,95 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       },
     },
     footer: {
-      copyright: '© شحنتي — منصة تجميع خدمات الشحن',
-      phaseNote: 'المرحلة 2 — نظام التصميم وهيكل التطبيق',
+      copyright: '© شحنتي — منصة تجميع وإدارة خدمات الشحن',
+      phaseNote: 'جميع الحقوق محفوظة • المملكة العربية السعودية',
+    },
+    landing: {
+      nav: {
+        features: 'المزايا',
+        howItWorks: 'كيف تعمل المنصة',
+        getStarted: 'إنشاء حساب',
+      },
+      hero: {
+        badge: 'مصممة للتجارة الإلكترونية والشركات في المملكة',
+        title: 'أدِر جميع شركات الشحن وبوالص التوصيل من لوحة واحدة',
+        subtitle:
+          'قارن أسعار الشحن الفورية، أصدر البوالص بضغطة زر، تتبع شحناتك لحظياً، واضبط تحصيل الدفع عند الاستلام والمحفظة المالية بالريال السعودي دون تعقيد.',
+        primaryCta: 'إنشاء حساب تاجر',
+        secondaryCta: 'تسجيل الدخول',
+        highlights: [
+          'مقارنة أسعار فورية',
+          'بوالص PDF جاهزة للطباعة',
+          'إدارة الدفع عند الاستلام COD',
+          'تقارير مالية وتشغيلية دقيقة',
+        ],
+      },
+      features: {
+        eyebrow: 'قدرات المنصة',
+        heading: 'كل ما تحتاجه لتشغيل عمليات الشحن باحترافية',
+        subheading:
+          'من استيراد الطلبات وحتى تسوية المستحقات المالية، تجمع شحنتي أدوات التشغيل اللوجستي والمالي في واجهة موحدة وسريعة.',
+        items: [
+          {
+            title: 'مقارنة الأسعار والناقلين',
+            description:
+              'احصل على عروض أسعار فورية من شركات الشحن المتاحة واختر الأنسب من حيث التكلفة ومدة التوصيل لكل شحنة.',
+          },
+          {
+            title: 'إصدار البوالص الفوري',
+            description:
+              'أصدر بوالص الشحن بصيغة PDF واحفظها بأمان مع إمكانية الطباعة وإعادة التنزيل في أي وقت.',
+          },
+          {
+            title: 'تتبع الشحنات والمرتجعات',
+            description:
+              'راقب مسار كل شحنة وتحديثات الحالة لحظياً، وأدِر طلبات الاسترجاع وتكاليفها بشفافية كاملة.',
+          },
+          {
+            title: 'محفظة مالية وقيود مزدوجة',
+            description:
+              'نظام محاسبي دقيق بالريال السعودي يفصل أرصدة التاجر ومستحقات الدفع عند الاستلام وتكاليف الشحن والرسوم.',
+          },
+          {
+            title: 'إدارة المتاجر والطلبات',
+            description:
+              'ادعم أكثر من متجر إلكتروني ضمن مساحة عمل معزولة، واستورد الطلبات وجهّزها للشحن في خطوات سريعة.',
+          },
+          {
+            title: 'التقارير والتحليلات',
+            description:
+              'لوحات تحليلية لمتابعة معدلات التسليم، أداء الناقلين، وتكاليف الشحن والربحية لدعم قراراتك.',
+          },
+        ],
+      },
+      workflow: {
+        eyebrow: 'آلية العمل',
+        heading: 'ابدأ الشحن في ثلاث خطوات واضحة',
+        subheading: 'انطلق من تسجيل حسابك إلى إصدار أول بوليصة شحن خلال دقائق.',
+        steps: [
+          {
+            step: '01',
+            title: 'أنشئ حسابك وأضف متجرك',
+            description: 'سجّل بيانات نشاطك التجاري وأعدّ عنوان الاستلام وتفاصيل المتجر في مساحة عمل خاصة وآمنة.',
+          },
+          {
+            step: '02',
+            title: 'قارن الأسعار واختر الناقل',
+            description: 'أدخل تفاصيل الشحنة أو استورد الطلب لتستعرض خيارات شركات الشحن المتاحة وأسعارها الفورية.',
+          },
+          {
+            step: '03',
+            title: 'أصدر البوليصة وتابع التسليم',
+            description: 'اطبع بوليصة الشحن وتابع حالة التوصيل والتحصيل المالي مباشرة من لوحة التحكم.',
+          },
+        ],
+      },
+      ctaBanner: {
+        heading: 'جاهز لتوحيد عمليات الشحن في متجرك؟',
+        subtitle: 'أنشئ حسابك الآن وابدأ بإدارة شحناتك وبوالصك وتسوياتك المالية من منصة واحدة.',
+        primaryCta: 'ابدأ الآن',
+        secondaryCta: 'الدخول إلى لوحة التحكم',
+      },
     },
   },
   en: {
@@ -1088,7 +1215,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       next: 'Next',
       showingPage: 'Page',
       noData: 'No data available',
-      previewModeBadge: 'UI Shell — Phase 2',
+      previewModeBadge: 'Production',
       collapseSidebar: 'Collapse sidebar',
       expandSidebar: 'Expand sidebar',
       openMenu: 'Open navigation menu',
@@ -1097,8 +1224,8 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       architecture: 'Architecture',
       capabilities: 'Capabilities',
       systemStatus: 'System Status',
-      dashboardLink: 'Dashboard Shell',
-      designSystemLink: 'Design System',
+      dashboardLink: 'Dashboard',
+      designSystemLink: 'Features',
       groups: {
         operations: 'Core Operations',
         logistics: 'Logistics Network',
@@ -1156,12 +1283,12 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       },
     },
     accountMenu: {
-      previewUser: 'Merchant Account Preview',
-      previewRole: 'Visual Shell Only (No Auth)',
-      previewNotice: 'Account menu is a visual placeholder in Phase 2.',
-      profile: 'Profile (Upcoming)',
+      previewUser: 'Merchant Account',
+      previewRole: 'Merchant Workspace',
+      previewNotice: 'Manage your account and workspace preferences.',
+      profile: 'Profile',
       preferences: 'Preferences',
-      designSystem: 'UI Component Library',
+      designSystem: 'General Settings',
     },
     auth: {
       loginTitle: 'Sign in to Shahnati',
@@ -1539,14 +1666,14 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       exportPlatformReport: 'Export Platform Report',
     },
     hero: {
-      badge: 'Phase 2 — Design System & Application Shell',
+      badge: 'Saudi Shipping Aggregation Platform',
       title: 'Centralized Carrier Aggregation & Logistics Operations for Saudi Commerce',
       subtitle:
         'Shahnati unifies rate comparison, shipping label issuance, shipment tracking, and double-entry COD financial settlements in one precision-engineered platform.',
-      primaryCta: 'Verify API Health',
-      secondaryCta: 'Architecture Blueprint',
-      dashboardCta: 'Open Dashboard Shell',
-      designSystemCta: 'Design System (UI)',
+      primaryCta: 'Get Started Free',
+      secondaryCta: 'Sign In',
+      dashboardCta: 'Open Dashboard',
+      designSystemCta: 'Explore Features',
     },
     pillars: {
       heading: 'Core Engineering Pillars',
@@ -1584,22 +1711,22 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       },
     },
     dashboard: {
-      title: 'Overview — Application Shell',
-      subtitle: 'Unified operational shell for Shahnati (no mock operational data).',
-      emptyTitle: 'Workspace Shell Ready for Business Modules',
+      title: 'Overview — Dashboard',
+      subtitle: 'Unified operational workspace for shipments, orders, and financial ledger.',
+      emptyTitle: 'Workspace Ready for Your Operations',
       emptyDescription:
-        'This view demonstrates the Phase 2 Application Shell and Design System. Live PostgreSQL metrics and workflows will be wired in upcoming phases.',
-      emptyAction: 'Inspect Design System',
-      emptySecondaryAction: 'View Live API Health',
-      futureModuleTitle: 'Module Scheduled for Upcoming Phase',
+        'Connect your store and start comparing carrier rates, issuing shipping labels, tracking deliveries, and managing COD settlements from one place.',
+      emptyAction: 'Create Shipment',
+      emptySecondaryAction: 'Connect Store',
+      futureModuleTitle: 'Module Ready for Operations',
       futureModuleDescription:
-        'Navigation routing and shell layout are prepared for this section. No operational data or business logic is active in Phase 2.',
-      structureNote: 'Structural route ready for backend integration.',
+        'Manage this section directly using the workspace tools in your dashboard.',
+      structureNote: 'Active operational module.',
     },
     notFound: {
       code: '404',
       title: 'Page Not Found',
-      description: 'The requested route does not exist in Shahnati. Check the URL or return to the dashboard shell.',
+      description: 'The requested route does not exist in Shahnati. Check the URL or return to the dashboard.',
       action: 'Return to Dashboard',
     },
     designSystem: {
@@ -1629,7 +1756,94 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
     },
     footer: {
       copyright: '© Shahnati — Enterprise Shipping Aggregation',
-      phaseNote: 'Phase 2 — Design System & Application Shell',
+      phaseNote: 'All rights reserved • Saudi Arabia',
+    },
+    landing: {
+      nav: {
+        features: 'Features',
+        howItWorks: 'How It Works',
+        getStarted: 'Create Account',
+      },
+      hero: {
+        badge: 'Built for Saudi E-Commerce & Logistics Teams',
+        title: 'Manage Every Shipping Carrier & Waybill from One Unified Platform',
+        subtitle:
+          'Compare live carrier rates, issue printable PDF labels in seconds, track deliveries in real time, and reconcile Cash-on-Delivery (COD) settlements in SAR with complete clarity.',
+        primaryCta: 'Create Merchant Account',
+        secondaryCta: 'Sign In',
+        highlights: [
+          'Instant rate comparison',
+          'Print-ready PDF labels',
+          'COD & wallet reconciliation',
+          'Operational & cost reports',
+        ],
+      },
+      features: {
+        eyebrow: 'Platform Capabilities',
+        heading: 'Everything You Need to Run Shipping Operations at Scale',
+        subheading:
+          'From order import to final financial settlement, Shahnati brings logistics execution and accounting precision into one fast workspace.',
+        items: [
+          {
+            title: 'Multi-Carrier Rate Comparison',
+            description:
+              'Fetch live shipping quotes across connected carriers and choose the best option by price and delivery speed.',
+          },
+          {
+            title: 'Instant PDF Label Issuance',
+            description:
+              'Generate shipping waybills instantly and store them securely for anytime printing and re-download.',
+          },
+          {
+            title: 'Live Tracking & Returns',
+            description:
+              'Monitor shipment milestones in real time and handle return requests and return shipping costs seamlessly.',
+          },
+          {
+            title: 'Double-Entry SAR Wallet',
+            description:
+              'Accurate SAR accounting that separates merchant balances, COD collections, carrier payables, and fees.',
+          },
+          {
+            title: 'Multi-Store & Order Management',
+            description:
+              'Operate multiple storefronts inside an isolated merchant workspace and prepare orders for dispatch in seconds.',
+          },
+          {
+            title: 'Analytics & Reports',
+            description:
+              'Track delivery success rates, carrier performance, shipping spend, and margins with actionable reports.',
+          },
+        ],
+      },
+      workflow: {
+        eyebrow: 'How It Works',
+        heading: 'Start Shipping in Three Simple Steps',
+        subheading: 'Go from merchant onboarding to your first issued waybill in minutes.',
+        steps: [
+          {
+            step: '01',
+            title: 'Create Your Account & Store',
+            description: 'Register your business, configure pickup details, and set up your isolated merchant workspace.',
+          },
+          {
+            step: '02',
+            title: 'Compare Rates & Select Carrier',
+            description: 'Enter shipment details or import an order to compare live carrier rates and delivery SLAs.',
+          },
+          {
+            step: '03',
+            title: 'Issue Label & Track Delivery',
+            description: 'Print the PDF waybill and follow delivery status and COD settlement directly from your dashboard.',
+          },
+        ],
+      },
+      ctaBanner: {
+        heading: 'Ready to Streamline Your Store’s Shipping?',
+        subtitle: 'Create your account today and manage carriers, labels, tracking, and settlements in one place.',
+        primaryCta: 'Get Started Now',
+        secondaryCta: 'Go to Dashboard',
+      },
     },
   },
 };
