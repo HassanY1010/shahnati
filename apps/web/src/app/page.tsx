@@ -1,14 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
   CheckCircle2,
+  ChevronDown,
   FileText,
   Layers,
+  Lock,
   MapPin,
   ShieldCheck,
   Store,
@@ -16,14 +18,51 @@ import {
   Wallet,
 } from 'lucide-react';
 import { SiteHeader } from '../components/layout/SiteHeader';
+import { SiteFooter } from '../components/layout/SiteFooter';
 import { useLocale } from '../components/layout/LocaleProvider';
-import { BrandLogo } from '../components/layout/BrandLogo';
 
 const FEATURE_ICONS = [Truck, FileText, MapPin, Wallet, Store, BarChart3];
 
+interface CatalogCarrier {
+  id: string;
+  code: string;
+  nameAr: string;
+  nameEn: string;
+  capability?: {
+    supportsRates: boolean;
+    supportsLabels: boolean;
+    supportsTracking: boolean;
+  } | null;
+}
+
 export default function HomePage() {
-  const { dict, dir } = useLocale();
+  const { dict, dir, locale } = useLocale();
   const DirectionalArrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
+  const isAr = locale === 'ar';
+
+  const [carriers, setCarriers] = useState<CatalogCarrier[]>([]);
+  const [carriersLoading, setCarriersLoading] = useState(true);
+  const [carriersError, setCarriersError] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  useEffect(() => {
+    const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://shahnati-api.onrender.com/api/v1';
+    fetch(`${apiBase}/public/catalog`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed');
+        return res.json();
+      })
+      .then((data) => {
+        const list = Array.isArray(data?.carriers) ? data.carriers : Array.isArray(data) ? data : [];
+        setCarriers(list);
+      })
+      .catch(() => {
+        setCarriersError(true);
+      })
+      .finally(() => {
+        setCarriersLoading(false);
+      });
+  }, []);
 
   return (
     <div className="min-h-screen bg-[var(--shn-bg-canvas)] text-[var(--shn-ink-primary)]">
@@ -32,8 +71,8 @@ export default function HomePage() {
       <main>
         {/* Hero Section */}
         <section className="relative overflow-hidden border-b border-[var(--shn-border)] bg-[var(--shn-bg-surface)]">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-            <div className="max-w-3xl">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12">
+            <div className="lg:col-span-7">
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--shn-primary-border)] bg-[var(--shn-primary-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--shn-primary)]">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{dict.landing.hero.badge}</span>
@@ -79,6 +118,44 @@ export default function HomePage() {
                 ))}
               </ul>
             </div>
+
+            {/* Code-rendered Dashboard Preview */}
+            <div className="lg:col-span-5">
+              <div className="rounded-[var(--shn-radius-xl)] border border-[var(--shn-border)] bg-[var(--shn-bg-canvas)] p-5 shadow-md">
+                <div className="mb-4 flex items-center justify-between border-b border-[var(--shn-border)] pb-3">
+                  <span className="text-xs font-bold text-[var(--shn-ink-primary)]">
+                    {isAr ? 'لوحة تحكم التاجر' : 'Merchant Workspace'}
+                  </span>
+                  <span className="rounded-full bg-[var(--shn-primary-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--shn-primary)]">
+                    {isAr ? 'مباشر' : 'Live'}
+                  </span>
+                </div>
+                <div className="grid gap-3">
+                  <div className="rounded-[var(--shn-radius-md)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-4">
+                    <p className="text-xs text-[var(--shn-ink-muted)]">
+                      {isAr ? 'مقارنة الأسعار الفورية' : 'Instant Rate Comparison'}
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-[var(--shn-ink-primary)]">
+                      {isAr ? 'أرامكس • سمسا • أجنحة • زاجل' : 'Aramex • SMSA • Zajil'}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="rounded-[var(--shn-radius-md)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-4">
+                      <p className="text-xs text-[var(--shn-ink-muted)]">
+                        {isAr ? 'إصدار البوالص' : 'Label Issuance'}
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-[var(--shn-primary)]">PDF / ZPL</p>
+                    </div>
+                    <div className="rounded-[var(--shn-radius-md)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-4">
+                      <p className="text-xs text-[var(--shn-ink-muted)]">
+                        {isAr ? 'تسوية COD' : 'COD Settlement'}
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-emerald-600">SAR Wallet</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -102,7 +179,7 @@ export default function HomePage() {
               return (
                 <article
                   key={feature.title}
-                  className="rounded-[var(--shn-radius-lg)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-6 shadow-xs transition-shadow hover:shadow-sm"
+                  className="rounded-[var(--shn-radius-lg)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-sm"
                 >
                   <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-[var(--shn-radius-md)] border border-[var(--shn-primary-border)] bg-[var(--shn-primary-soft)] text-[var(--shn-primary)]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
@@ -119,37 +196,21 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* How It Works */}
-        <section
-          id="how-it-works"
-          className="border-y border-[var(--shn-border)] bg-[var(--shn-bg-surface)]"
-        >
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--shn-primary)]">
-                {dict.landing.workflow.eyebrow}
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-[var(--shn-ink-primary)] sm:text-3xl">
-                {dict.landing.workflow.heading}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--shn-ink-secondary)] sm:text-base">
-                {dict.landing.workflow.subheading}
-              </p>
-            </div>
-
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
-              {dict.landing.workflow.steps.map((item) => (
+        {/* Trust Metrics */}
+        <section className="border-y border-[var(--shn-border)] bg-[var(--shn-bg-surface)]">
+          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+            <h2 className="text-center text-xl font-bold text-[var(--shn-ink-primary)]">
+              {dict.landing.trust.heading}
+            </h2>
+            <div className="mt-8 grid gap-6 sm:grid-cols-3">
+              {dict.landing.trust.items.map((item) => (
                 <div
-                  key={item.step}
-                  className="rounded-[var(--shn-radius-lg)] border border-[var(--shn-border)] bg-[var(--shn-bg-canvas)] p-6"
+                  key={item.label}
+                  className="flex flex-col items-center rounded-[var(--shn-radius-lg)] border border-[var(--shn-border)] bg-[var(--shn-bg-canvas)] p-6 text-center"
                 >
-                  <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-[var(--shn-primary)] px-2.5 text-xs font-bold text-white">
-                    {item.step}
-                  </span>
-                  <h3 className="mt-4 text-base font-bold text-[var(--shn-ink-primary)]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--shn-ink-secondary)]">
+                  <Lock className="mb-3 h-6 w-6 text-[var(--shn-primary)]" aria-hidden="true" />
+                  <h3 className="text-sm font-bold text-[var(--shn-ink-primary)]">{item.label}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--shn-ink-secondary)]">
                     {item.description}
                   </p>
                 </div>
@@ -158,8 +219,123 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* How It Works (5 Steps) */}
+        <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--shn-primary)]">
+              {dict.landing.workflow.eyebrow}
+            </p>
+            <h2 className="mt-2 text-2xl font-bold text-[var(--shn-ink-primary)] sm:text-3xl">
+              {dict.landing.workflow.heading}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--shn-ink-secondary)] sm:text-base">
+              {dict.landing.workflow.subheading}
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {dict.landing.workflow.steps.map((item) => (
+              <div
+                key={item.step}
+                className="rounded-[var(--shn-radius-lg)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-6"
+              >
+                <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-[var(--shn-primary)] px-2.5 text-xs font-bold text-white">
+                  {item.step}
+                </span>
+                <h3 className="mt-4 text-base font-bold text-[var(--shn-ink-primary)]">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--shn-ink-secondary)]">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Certified Carriers */}
+        <section className="border-y border-[var(--shn-border)] bg-[var(--shn-bg-surface)]">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--shn-primary)]">
+                {dict.landing.carriers.eyebrow}
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-[var(--shn-ink-primary)] sm:text-3xl">
+                {dict.landing.carriers.heading}
+              </h2>
+            </div>
+
+            {carriersLoading ? (
+              <p className="mt-6 text-sm text-[var(--shn-ink-muted)]">
+                {dict.landing.carriers.loadingText}
+              </p>
+            ) : carriersError || carriers.length === 0 ? (
+              <p className="mt-6 text-sm text-[var(--shn-ink-muted)]">
+                {dict.landing.carriers.errorText}
+              </p>
+            ) : (
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {carriers.map((c) => (
+                  <div
+                    key={c.id}
+                    className="rounded-[var(--shn-radius-lg)] border border-[var(--shn-border)] bg-[var(--shn-bg-canvas)] p-5"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Truck className="h-5 w-5 text-[var(--shn-primary)]" />
+                      <h3 className="text-sm font-bold text-[var(--shn-ink-primary)]">
+                        {isAr ? c.nameAr : c.nameEn}
+                      </h3>
+                    </div>
+                    <p className="mt-2 font-mono text-xs text-[var(--shn-ink-muted)]">{c.code}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* FAQ Section */}
+        <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+          <div className="text-center">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--shn-primary)]">
+              {dict.landing.faq.eyebrow}
+            </p>
+            <h2 className="mt-2 text-2xl font-bold text-[var(--shn-ink-primary)] sm:text-3xl">
+              {dict.landing.faq.heading}
+            </h2>
+          </div>
+
+          <div className="mt-8 space-y-3">
+            {dict.landing.faq.items.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={item.question}
+                  className="rounded-[var(--shn-radius-lg)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start text-sm font-bold text-[var(--shn-ink-primary)]"
+                  >
+                    <span>{item.question}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {isOpen ? (
+                    <div className="border-t border-[var(--shn-border)] px-5 py-3.5 text-sm leading-relaxed text-[var(--shn-ink-secondary)]">
+                      {item.answer}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
         {/* Final Conversion CTA Banner */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
           <div className="flex flex-col items-start justify-between gap-6 rounded-[var(--shn-radius-xl)] border border-[var(--shn-primary-border)] bg-[var(--shn-primary-soft)] p-8 sm:p-10 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <h2 className="text-2xl font-bold text-[var(--shn-ink-primary)]">
@@ -189,17 +365,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-[var(--shn-border)] bg-[var(--shn-bg-surface)]">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-6 text-xs text-[var(--shn-ink-muted)] sm:flex-row sm:items-center sm:px-6">
-          <div className="flex items-center gap-3">
-            <BrandLogo href="/" />
-          </div>
-          <div className="flex flex-col gap-1 sm:items-end">
-            <span>{dict.footer.copyright}</span>
-            <span>{dict.footer.phaseNote}</span>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

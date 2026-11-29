@@ -37,6 +37,7 @@ export interface AppDictionary {
       operations: string;
       logistics: string;
       financeAndAdmin: string;
+      support: string;
     };
     items: {
       overview: NavItemCopy;
@@ -54,6 +55,7 @@ export interface AppDictionary {
       notifications: NavItemCopy;
       members: NavItemCopy;
       settings: NavItemCopy;
+      help: NavItemCopy;
     };
   };
   accountMenu: {
@@ -244,6 +246,10 @@ export interface AppDictionary {
     viewBtn: string;
     noShipments: string;
     demoBadge: string;
+    customerAddress: string;
+    syncOrdersBtn: string;
+    pageSizeLabel: string;
+    statusLabels: Record<string, string>;
     newTitle: string;
     newSubtitle: string;
     selectOrder: string;
@@ -575,6 +581,27 @@ export interface AppDictionary {
       primaryCta: string;
       secondaryCta: string;
     };
+    trust: {
+      heading: string;
+      items: Array<{
+        label: string;
+        description: string;
+      }>;
+    };
+    carriers: {
+      eyebrow: string;
+      heading: string;
+      loadingText: string;
+      errorText: string;
+    };
+    faq: {
+      eyebrow: string;
+      heading: string;
+      items: Array<{
+        question: string;
+        answer: string;
+      }>;
+    };
   };
 }
 
@@ -611,6 +638,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
         operations: 'العمليات الأساسية',
         logistics: 'الشبكة اللوجستية',
         financeAndAdmin: 'المالية والإدارة',
+        support: 'الدعم والمساعدة',
       },
       items: {
         overview: {
@@ -672,6 +700,10 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
         settings: {
           label: 'إعدادات المتجر',
           description: 'بيانات النشاط التجاري والإعدادات العامة.',
+        },
+        help: {
+          label: 'المساعدة والدعم',
+          description: 'مركز المساعدة والتواصل مع فريق الدعم الفني.',
         },
       },
     },
@@ -863,6 +895,27 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       viewBtn: 'التفاصيل',
       noShipments: 'لا توجد شحنات مطابقة حتى الآن.',
       demoBadge: 'تجريبي DEMO',
+      customerAddress: 'عنوان العميل',
+      syncOrdersBtn: 'مزامنة الطلبات',
+      pageSizeLabel: 'عدد الصفوف',
+      statusLabels: {
+        DRAFT: 'مسودة',
+        PENDING_BOOKING: 'قيد الحجز',
+        BOOKING: 'جاري الحجز',
+        BOOKED: 'محجوز',
+        BOOKING_UNKNOWN: 'حجز غير محدد',
+        LABEL_PENDING: 'بوليصة قيد الإنشاء',
+        LABEL_READY: 'بوليصة جاهزة',
+        FAILED: 'فشل',
+        CANCEL_PENDING: 'قيد الإلغاء',
+        CANCELLED: 'ملغي',
+        PICKED_UP: 'تم الاستلام',
+        IN_TRANSIT: 'في الطريق',
+        OUT_FOR_DELIVERY: 'خارج للتوصيل',
+        DELIVERY_FAILED: 'فشل التوصيل',
+        DELIVERED: 'تم التوصيل',
+        RETURNED: 'مُرتجع',
+      },
       newTitle: 'إنشاء شحنة جديدة',
       newSubtitle: 'اختر طلباً واحسب عروض الأسعار المعتمدة لإنشاء مسودة شحنة.',
       selectOrder: 'الطلب',
@@ -1260,6 +1313,16 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
             title: 'أصدر البوليصة وتابع التسليم',
             description: 'اطبع بوليصة الشحن وتابع حالة التوصيل والتحصيل المالي مباشرة من لوحة التحكم.',
           },
+          {
+            step: '04',
+            title: 'أضف أعضاء فريقك',
+            description: 'ادعُ فريق العمل وحدد صلاحياتهم بدقة لإدارة الشحنات والطلبات بأمان.',
+          },
+          {
+            step: '05',
+            title: 'احصل على تقاريرك المالية',
+            description: 'راجع تقارير الأداء وتكاليف الشحن وتسويات الدفع عند الاستلام بالريال السعودي.',
+          },
         ],
       },
       ctaBanner: {
@@ -1267,6 +1330,46 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
         subtitle: 'أنشئ حسابك الآن وابدأ بإدارة شحناتك وبوالصك وتسوياتك المالية من منصة واحدة.',
         primaryCta: 'ابدأ الآن',
         secondaryCta: 'الدخول إلى لوحة التحكم',
+      },
+      trust: {
+        heading: 'موثوقية وأمان على مستوى المؤسسات',
+        items: [
+          { label: 'لا يحتاج بطاقة ائتمان', description: 'ابدأ مجاناً وأنشئ مساحة عمل متجرك خلال دقائق.' },
+          { label: 'مشفر ومعزول بالكامل', description: 'عزل تام لبيانات كل تاجر ومحفظته المالية.' },
+          { label: 'دعم فني مخصص', description: 'فريق دعم سعودي لمساعدتك في الربط والتشغيل.' },
+        ],
+      },
+      carriers: {
+        eyebrow: 'شبكة الناقلين',
+        heading: 'شركاء الشحن المعتمدون',
+        loadingText: 'جاري تحميل شركات الشحن...',
+        errorText: 'تعذر تحميل قائمة الناقلين حالياً.',
+      },
+      faq: {
+        eyebrow: 'الأسئلة الشائعة',
+        heading: 'إجابات سريعة حول شحنتي',
+        items: [
+          {
+            question: 'كيف يتم احتساب أسعار الشحن؟',
+            answer: 'يتم جلب عروض الأسعار مباشرة من شركات الشحن بناءً على الوزن والأبعاد والمدن، مع عرض السعر النهائي شامل الضريبة.',
+          },
+          {
+            question: 'هل تدعم المنصة الدفع عند الاستلام (COD)؟',
+            answer: 'نعم، تتبع شحنتي تحصيلات الدفع عند الاستلام وتسويتها في محفظتك المالية بالريال السعودي بقيود محاسبية دقيقة.',
+          },
+          {
+            question: 'كم متجراً يمكنني ربطه في حساب واحد؟',
+            answer: 'يمكنك إدارة أكثر من متجر إلكتروني ضمن مساحة عمل التاجر بحسب باقة الاشتراك المختارة.',
+          },
+          {
+            question: 'هل يمكنني إضافة موظفين بصلاحيات محدودة؟',
+            answer: 'نعم، يمكنك دعوة موظفي المتجر بدور موظف (MERCHANT_STAFF) لإدارة الشحنات والطلبات دون الوصول إلى المالية أو الإعدادات الحساسة.',
+          },
+          {
+            question: 'كيف تضمنون أمان بيانات متجري؟',
+            answer: 'تعتمد المنصة على عزل كامل للبيانات على مستوى الخادم (Tenant Isolation) مع تشفير الجلسات وسجل تدقيق شامل.',
+          },
+        ],
       },
     },
   },
@@ -1302,6 +1405,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
         operations: 'Core Operations',
         logistics: 'Logistics Network',
         financeAndAdmin: 'Finance & Admin',
+        support: 'Support & Help',
       },
       items: {
         overview: {
@@ -1363,6 +1467,10 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
         settings: {
           label: 'Store Settings',
           description: 'Business profile and workspace preferences.',
+        },
+        help: {
+          label: 'Help & Support',
+          description: 'Help center and technical support.',
         },
       },
     },
@@ -1554,6 +1662,27 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       viewBtn: 'View',
       noShipments: 'No shipments found.',
       demoBadge: 'DEMO',
+      customerAddress: 'Customer Address',
+      syncOrdersBtn: 'Sync Orders',
+      pageSizeLabel: 'Rows',
+      statusLabels: {
+        DRAFT: 'Draft',
+        PENDING_BOOKING: 'Pending Booking',
+        BOOKING: 'Booking',
+        BOOKED: 'Booked',
+        BOOKING_UNKNOWN: 'Booking Unknown',
+        LABEL_PENDING: 'Label Pending',
+        LABEL_READY: 'Label Ready',
+        FAILED: 'Failed',
+        CANCEL_PENDING: 'Cancel Pending',
+        CANCELLED: 'Cancelled',
+        PICKED_UP: 'Picked Up',
+        IN_TRANSIT: 'In Transit',
+        OUT_FOR_DELIVERY: 'Out for Delivery',
+        DELIVERY_FAILED: 'Delivery Failed',
+        DELIVERED: 'Delivered',
+        RETURNED: 'Returned',
+      },
       newTitle: 'Create New Shipment',
       newSubtitle: 'Select an order and calculate server-verified quotes to create a shipment.',
       selectOrder: 'Order',
@@ -1951,6 +2080,16 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
             title: 'Issue Label & Track Delivery',
             description: 'Print the PDF waybill and follow delivery status and COD settlement directly from your dashboard.',
           },
+          {
+            step: '04',
+            title: 'Add Your Team Members',
+            description: 'Invite staff members with granular role-based permissions to manage orders and shipments.',
+          },
+          {
+            step: '05',
+            title: 'Get Your Financial Reports',
+            description: 'Review delivery performance, shipping spend, and SAR COD settlements in real time.',
+          },
         ],
       },
       ctaBanner: {
@@ -1958,6 +2097,46 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
         subtitle: 'Create your account today and manage carriers, labels, tracking, and settlements in one place.',
         primaryCta: 'Get Started Now',
         secondaryCta: 'Go to Dashboard',
+      },
+      trust: {
+        heading: 'Enterprise-Grade Reliability & Security',
+        items: [
+          { label: 'No Credit Card Required', description: 'Create your merchant workspace and start in minutes.' },
+          { label: 'Fully Encrypted & Isolated', description: 'Strict multi-tenant isolation for orders and wallets.' },
+          { label: 'Dedicated Support', description: 'Local support team to assist with onboarding and operations.' },
+        ],
+      },
+      carriers: {
+        eyebrow: 'Carrier Network',
+        heading: 'Certified Shipping Partners',
+        loadingText: 'Loading shipping carriers...',
+        errorText: 'Unable to load carriers at the moment.',
+      },
+      faq: {
+        eyebrow: 'FAQ',
+        heading: 'Frequently Asked Questions',
+        items: [
+          {
+            question: 'How are shipping rates calculated?',
+            answer: 'Rates are quoted live from connected carriers based on weight, dimensions, origin, and destination, including VAT.',
+          },
+          {
+            question: 'Does Shahnati support Cash on Delivery (COD)?',
+            answer: 'Yes, COD collections and settlements are tracked in your SAR wallet with double-entry accounting.',
+          },
+          {
+            question: 'How many stores can I connect?',
+            answer: 'You can manage multiple storefronts within your merchant workspace depending on your subscription plan.',
+          },
+          {
+            question: 'Can I add staff with restricted permissions?',
+            answer: 'Yes, invite team members as MERCHANT_STAFF to handle shipments and orders without access to finance or settings.',
+          },
+          {
+            question: 'How is my store data secured?',
+            answer: 'We enforce strict server-side tenant isolation, encrypted sessions, and comprehensive audit logging.',
+          },
+        ],
       },
     },
   },

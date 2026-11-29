@@ -7,6 +7,7 @@ import {
   Calculator,
   CreditCard,
   FileSearch,
+  HelpCircle,
   LayoutDashboard,
   Package,
   RotateCcw,
@@ -151,9 +152,16 @@ export const NAV_ITEMS: NavItemConfig[] = [
     group: 'financeAndAdmin',
     requiredPermissions: ['tenant:update'],
   },
+  {
+    key: 'help',
+    slug: 'help',
+    href: '/dashboard/help',
+    icon: HelpCircle,
+    group: 'support',
+  },
 ];
 
-export const NAV_GROUPS: NavGroupKey[] = ['operations', 'logistics', 'financeAndAdmin'];
+export const NAV_GROUPS: NavGroupKey[] = ['operations', 'logistics', 'financeAndAdmin', 'support'];
 
 export const ADMIN_NAV_ITEMS: AdminNavItemConfig[] = [
   {

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Package, Plus, Search } from 'lucide-react';
+import { Package, Plus, RefreshCw, Search } from 'lucide-react';
 import type { PaginatedResponse, ShipmentDto, ShipmentStatusType } from '@shahnati/shared';
 import { useLocale } from '@/components/layout/LocaleProvider';
 import {
@@ -35,6 +35,12 @@ const SHIPMENT_STATUSES: ShipmentStatusType[] = [
   'FAILED',
   'CANCEL_PENDING',
   'CANCELLED',
+  'PICKED_UP',
+  'IN_TRANSIT',
+  'OUT_FOR_DELIVERY',
+  'DELIVERY_FAILED',
+  'DELIVERED',
+  'RETURNED',
 ];
 
 function getStatusVariant(
@@ -43,9 +49,11 @@ function getStatusVariant(
   switch (status) {
     case 'LABEL_READY':
     case 'BOOKED':
+    case 'DELIVERED':
       return 'success';
     case 'FAILED':
     case 'CANCELLED':
+    case 'DELIVERY_FAILED':
       return 'danger';
     case 'BOOKING_UNKNOWN':
     case 'CANCEL_PENDING':
@@ -65,10 +73,22 @@ export default function ShipmentsListPage() {
   const [shipments, setShipments] = useState<ShipmentDto[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const initialStatus = params.get('status');
+    if (initialStatus && SHIPMENT_STATUSES.includes(initialStatus as ShipmentStatusType)) {
+      setStatusFilter(initialStatus);
+    }
+  }, []);
 
   const loadShipments = useCallback(async () => {
     setLoading(true);
@@ -76,7 +96,7 @@ export default function ShipmentsListPage() {
     try {
       const params = new URLSearchParams({
         page: String(page),
-        limit: '10',
+        limit: String(limit),
       });
       if (search.trim()) params.set('search', search.trim());
       if (statusFilter) params.set('status', statusFilter);
@@ -91,13 +111,34 @@ export default function ShipmentsListPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, statusFilter]);
+  }, [page, limit, search, statusFilter]);
 
   useEffect(() => {
     void loadShipments();
   }, [loadShipments]);
 
-  const totalPages = Math.max(1, Math.ceil(total / 10));
+  const handleSyncOrders = async () => {
+    setSyncing(true);
+    setSyncNotice(null);
+    setError(null);
+    try {
+      await apiFetch('/orders/sync', { method: 'POST' });
+      setSyncNotice(
+        locale === 'ar' ? 'تمت مزامنة الطلبات بنجاح.' : 'Orders synced successfully.',
+      );
+      await loadShipments();
+    } catch {
+      setSyncNotice(
+        locale === 'ar'
+          ? 'تتم مزامنة الطلبات تلقائياً عبر ربط المتجر.'
+          : 'Order sync is handled automatically via store integration.',
+      );
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
     <div className="space-y-6">
@@ -105,16 +146,23 @@ export default function ShipmentsListPage() {
         title={t.title}
         description={t.subtitle}
         actions={
-          <Link href="/dashboard/shipments/new">
-            <Button>
-              <Plus className="h-4 w-4" />
-              {t.createBtn}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" onClick={handleSyncOrders} disabled={syncing}>
+              <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
+              <span>{t.syncOrdersBtn}</span>
             </Button>
-          </Link>
+            <Link href="/dashboard/shipments/new">
+              <Button>
+                <Plus className="h-4 w-4" />
+                {t.createBtn}
+              </Button>
+            </Link>
+          </div>
         }
       />
 
       {error ? <Alert variant="danger">{error}</Alert> : null}
+      {syncNotice ? <Alert variant="info">{syncNotice}</Alert> : null}
 
       <Card>
         <CardContent className="pt-6 space-y-4">
@@ -140,7 +188,24 @@ export default function ShipmentsListPage() {
                 }}
                 options={[
                   { value: '', label: t.allStatuses },
-                  ...SHIPMENT_STATUSES.map((s) => ({ value: s, label: s })),
+                  ...SHIPMENT_STATUSES.map((s) => ({
+                    value: s,
+                    label: t.statusLabels[s] ?? s,
+                  })),
+                ]}
+              />
+            </div>
+            <div className="w-full sm:w-32">
+              <Select
+                value={String(limit)}
+                onChange={(e) => {
+                  setLimit(Number(e.target.value) || 10);
+                  setPage(1);
+                }}
+                options={[
+                  { value: '10', label: `10 ${t.pageSizeLabel}` },
+                  { value: '25', label: `25 ${t.pageSizeLabel}` },
+                  { value: '50', label: `50 ${t.pageSizeLabel}` },
                 ]}
               />
             </div>
@@ -167,6 +232,7 @@ export default function ShipmentsListPage() {
                     <TableHead>#</TableHead>
                     <TableHead>{t.trackingNumber}</TableHead>
                     <TableHead>{t.carrier}</TableHead>
+                    <TableHead>{t.customerAddress}</TableHead>
                     <TableHead>{t.status}</TableHead>
                     <TableHead>{t.labelStatus}</TableHead>
                     <TableHead>{t.totalPrice}</TableHead>
@@ -196,9 +262,23 @@ export default function ShipmentsListPage() {
                           ) : null}
                         </div>
                       </TableCell>
+                      <TableCell className="text-xs text-[var(--shn-ink-secondary)]">
+                        {s.deliveryAddress ? (
+                          <div>
+                            <p className="font-medium text-[var(--shn-ink-primary)]">
+                              {s.deliveryAddress.contactName}
+                            </p>
+                            <p className="text-[var(--shn-ink-muted)]">
+                              {s.deliveryAddress.city}
+                            </p>
+                          </div>
+                        ) : (
+                          '—'
+                        )}
+                      </TableCell>
                       <TableCell>
                         <Badge variant={getStatusVariant(s.shipmentStatus)}>
-                          {s.shipmentStatus}
+                          {t.statusLabels[s.shipmentStatus] ?? s.shipmentStatus}
                         </Badge>
                       </TableCell>
                       <TableCell>

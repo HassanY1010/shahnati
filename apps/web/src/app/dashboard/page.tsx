@@ -33,6 +33,7 @@ import {
 } from '@/components/ui';
 import { apiFetch } from '@/lib/api-client';
 import {
+  getActiveMembership,
   getActiveTenantRoleCode,
   hasTenantPermission,
   isStaffRole,
@@ -58,6 +59,7 @@ export default function DashboardOverviewPage() {
   const user = useAuthStore((s) => s.user);
   const activeMerchantId = useAuthStore((s) => s.activeMerchantId);
 
+  const activeMembership = getActiveMembership(user, activeMerchantId);
   const activeRoleCode = getActiveTenantRoleCode(user, activeMerchantId);
   const staffMode = isStaffRole(user, activeMerchantId);
   const canViewAnalytics = hasTenantPermission(user, activeMerchantId, 'analytics:read');
@@ -148,6 +150,44 @@ export default function DashboardOverviewPage() {
       />
 
       {error ? <Alert variant="danger">{error}</Alert> : null}
+
+      {/* Welcome Banner */}
+      <Card className="border-[var(--shn-primary-border)] bg-[var(--shn-primary-soft)]/50">
+        <CardContent className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--shn-primary)]">
+              {activeMembership?.merchantName ?? dict.brandName}
+            </p>
+            <h2 className="mt-1 text-lg font-bold text-[var(--shn-ink-primary)]">
+              {locale === 'ar'
+                ? `مرحباً، ${user?.fullName ?? dict.accountMenu.previewUser}`
+                : `Welcome back, ${user?.fullName ?? dict.accountMenu.previewUser}`}
+            </h2>
+            <p className="mt-0.5 text-sm text-[var(--shn-ink-secondary)]">
+              {staffMode ? dict.dashboard.staffSubtitle : dict.dashboard.subtitle}
+            </p>
+          </div>
+          {canViewShipments && overview ? (
+            <div className="flex flex-wrap gap-2">
+              <Link href="/dashboard/shipments?status=IN_TRANSIT">
+                <Badge variant="info" className="cursor-pointer px-3 py-1.5 text-xs">
+                  {dict.shipmentsPage.statusLabels.IN_TRANSIT}: {overview.shipments.inProgress}
+                </Badge>
+              </Link>
+              <Link href="/dashboard/shipments?status=DELIVERED">
+                <Badge variant="success" className="cursor-pointer px-3 py-1.5 text-xs">
+                  {dict.shipmentsPage.statusLabels.DELIVERED}: {overview.shipments.delivered}
+                </Badge>
+              </Link>
+              <Link href="/dashboard/shipments?status=FAILED">
+                <Badge variant="danger" className="cursor-pointer px-3 py-1.5 text-xs">
+                  {dict.shipmentsPage.statusLabels.FAILED}: {overview.shipments.failed}
+                </Badge>
+              </Link>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
 
       {/* Merchant KPIs (only fetched & shown if analytics:read is granted) */}
       {canViewAnalytics ? (
@@ -378,6 +418,48 @@ export default function DashboardOverviewPage() {
             </CardContent>
           </Card>
         ) : null}
+      </div>
+
+      {/* Support Section */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Card>
+          <CardContent className="flex items-center justify-between gap-4 py-5">
+            <div>
+              <h3 className="text-sm font-bold text-[var(--shn-ink-primary)]">
+                {locale === 'ar' ? 'مركز المساعدة والدعم' : 'Help & Support Center'}
+              </h3>
+              <p className="mt-1 text-xs text-[var(--shn-ink-secondary)]">
+                {locale === 'ar'
+                  ? 'هل تحتاج مساعدة في ربط متجرك أو إدارة الشحنات؟'
+                  : 'Need assistance connecting your store or managing shipments?'}
+              </p>
+            </div>
+            <Link href="/dashboard/help">
+              <Button variant="outline" size="sm">
+                {dict.nav.items.help.label}
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="flex items-center justify-between gap-4 py-5">
+            <div>
+              <h3 className="text-sm font-bold text-[var(--shn-ink-primary)]">
+                {locale === 'ar' ? 'حاسبة الأسعار الفورية' : 'Instant Rate Calculator'}
+              </h3>
+              <p className="mt-1 text-xs text-[var(--shn-ink-secondary)]">
+                {locale === 'ar'
+                  ? 'قارن أسعار شركات الشحن قبل إنشاء الشحنة.'
+                  : 'Compare carrier quotes before creating a shipment.'}
+              </p>
+            </div>
+            <Link href="/dashboard/rates">
+              <Button variant="outline" size="sm">
+                {dict.nav.items.rates.label}
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
