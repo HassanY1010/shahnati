@@ -65,6 +65,7 @@ export interface AppDictionary {
       transactions: NavItemCopy;
       loyalty: NavItemCopy;
       tickets: NavItemCopy;
+      map: NavItemCopy;
     };
   };
   accountMenu: {
@@ -749,6 +750,10 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
         tickets: {
           label: 'التذاكر',
           description: 'تذاكر الدعم الفني والمتابعة.',
+        },
+        map: {
+          label: 'الخريطة اللوجستية',
+          description: 'عرض المستودعات والشحنات على الخريطة التفاعلية.',
         },
       },
     },
@@ -1552,6 +1557,10 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
         tickets: {
           label: 'Support Tickets',
           description: 'Open and track support tickets.',
+        },
+        map: {
+          label: 'Logistics Map',
+          description: 'Interactive map of warehouses and shipments.',
         },
       },
     },

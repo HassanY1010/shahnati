@@ -113,6 +113,14 @@ export const NAV_ITEMS: NavItemConfig[] = [
     requiredPermissions: ['stores:read'],
   },
   {
+    key: 'map',
+    slug: 'map',
+    href: '/dashboard/map',
+    icon: Truck,
+    group: 'logistics',
+    requiredPermissions: ['shipments:read'],
+  },
+  {
     key: 'inventory',
     slug: 'inventory',
     href: '/dashboard/inventory',
