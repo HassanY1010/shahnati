@@ -30,7 +30,7 @@ export class InventoryController {
   }
 
   @Post('adjust')
-  @Permissions('orders:create')
+  @Permissions('tenant:update')
   upsert(@Req() req: Request, @Body() dto: UpsertInventoryDto) {
     return this.inventoryService.upsert((req as unknown as { tenantContext: { merchantId: string } }).tenantContext.merchantId, dto);
   }

@@ -136,7 +136,7 @@ describe('Merchant Modules RBAC & Tenant Isolation', () => {
     expect(mockWarehousesService.list).toHaveBeenCalledWith('merchant-A', undefined);
   });
 
-  it('MERCHANT_STAFF is blocked (403) from automation, loyalty, and deleting products/warehouses', async () => {
+  it('MERCHANT_STAFF is blocked (403) from automation, loyalty, inventory adjust, and mutating products/warehouses', async () => {
     currentUser = {
       userId: 'staff-1',
       platformRoles: [],
@@ -146,6 +146,9 @@ describe('Merchant Modules RBAC & Tenant Isolation', () => {
 
     await request(app.getHttpServer()).get('/automation').expect(403);
     await request(app.getHttpServer()).get('/loyalty').expect(403);
+    await request(app.getHttpServer()).post('/loyalty/redeem').send({ points: 10 }).expect(403);
+    await request(app.getHttpServer()).post('/products').send({ sku: 'S1', name: 'P1' }).expect(403);
+    await request(app.getHttpServer()).patch('/products/p1').send({ name: 'P2' }).expect(403);
     await request(app.getHttpServer()).delete('/warehouses/w1').expect(403);
     await request(app.getHttpServer()).delete('/products/p1').expect(403);
   });

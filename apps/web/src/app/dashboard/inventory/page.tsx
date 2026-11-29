@@ -47,7 +47,7 @@ export default function InventoryPage() {
   const isAr = locale === 'ar';
   const user = useAuthStore((s) => s.user);
   const activeMerchantId = useAuthStore((s) => s.activeMerchantId);
-  const canAdjust = hasTenantPermission(user, activeMerchantId, 'orders:create');
+  const canAdjust = hasTenantPermission(user, activeMerchantId, 'tenant:update');
 
   const [items, setItems] = useState<InventoryRecord[]>([]);
   const [warehouses, setWarehouses] = useState<OptionItem[]>([]);

@@ -32,13 +32,13 @@ export class TicketsController {
   }
 
   @Post()
-  @Permissions('tenant:read')
+  @Permissions('orders:create')
   create(@Req() req: Request, @Body() dto: CreateTicketDto) {
     return this.ticketsService.create((req as unknown as { tenantContext: { merchantId: string } }).tenantContext.merchantId, (req as unknown as { currentUser: { userId: string } }).currentUser.userId, dto);
   }
 
   @Patch(':id/close')
-  @Permissions('tenant:read')
+  @Permissions('orders:create')
   close(@Req() req: Request, @Param('id') id: string) {
     return this.ticketsService.close((req as unknown as { tenantContext: { merchantId: string } }).tenantContext.merchantId, id);
   }

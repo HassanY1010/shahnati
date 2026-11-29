@@ -33,13 +33,13 @@ export class ProductsController {
   }
 
   @Post()
-  @Permissions('orders:create')
+  @Permissions('tenant:update')
   create(@Req() req: Request, @Body() dto: CreateProductDto) {
     return this.productsService.create((req as unknown as { tenantContext: { merchantId: string } }).tenantContext.merchantId, dto);
   }
 
   @Patch(':id')
-  @Permissions('orders:create')
+  @Permissions('tenant:update')
   update(@Req() req: Request, @Param('id') id: string, @Body() dto: UpdateProductDto) {
     return this.productsService.update((req as unknown as { tenantContext: { merchantId: string } }).tenantContext.merchantId, id, dto);
   }

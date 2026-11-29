@@ -40,7 +40,7 @@ export default function ProductsPage() {
   const isAr = locale === 'ar';
   const user = useAuthStore((s) => s.user);
   const activeMerchantId = useAuthStore((s) => s.activeMerchantId);
-  const canCreate = hasTenantPermission(user, activeMerchantId, 'orders:create');
+  const canCreate = hasTenantPermission(user, activeMerchantId, 'tenant:update');
   const canDelete = hasTenantPermission(user, activeMerchantId, 'tenant:update');
 
   const [items, setItems] = useState<ProductItem[]>([]);
