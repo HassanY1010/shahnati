@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { CurrentUser, Permissions } from '../../common/decorators/auth.decorators';
+import { CurrentUser, Permissions, Roles } from '../../common/decorators/auth.decorators';
 import { PrismaService } from '../../prisma/prisma.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RbacGuard } from '../auth/guards/rbac.guard';
@@ -30,6 +30,7 @@ import { SettlementService } from './settlement.service';
 @ApiTags('Finance (Platform Admin)')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RbacGuard)
+@Roles('SUPER_ADMIN')
 @Controller('admin/finance')
 export class AdminFinanceController {
   constructor(

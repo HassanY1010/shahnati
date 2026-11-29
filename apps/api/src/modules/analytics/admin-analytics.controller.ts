@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ReportType } from '@prisma/client';
-import { CurrentUser, Permissions } from '../../common/decorators/auth.decorators';
+import { CurrentUser, Permissions, Roles } from '../../common/decorators/auth.decorators';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RbacGuard } from '../auth/guards/rbac.guard';
 import { AnalyticsService } from './analytics.service';
@@ -26,6 +26,7 @@ import { ReportsService } from './reports.service';
 @ApiTags('Analytics & Reports (Platform Admin)')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RbacGuard)
+@Roles('SUPER_ADMIN', 'ADMIN')
 @Controller('admin')
 export class AdminAnalyticsController {
   constructor(

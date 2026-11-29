@@ -50,6 +50,9 @@ export interface AppDictionary {
       finance: NavItemCopy;
       reports: NavItemCopy;
       stores: NavItemCopy;
+      subscription: NavItemCopy;
+      notifications: NavItemCopy;
+      members: NavItemCopy;
       settings: NavItemCopy;
     };
   };
@@ -60,6 +63,8 @@ export interface AppDictionary {
     profile: string;
     preferences: string;
     designSystem: string;
+    switchMerchant: string;
+    platformAdminLink: string;
   };
   auth: {
     loginTitle: string;
@@ -119,6 +124,17 @@ export interface AppDictionary {
     usersTitle: string;
     usersSubtitle: string;
     auditTitle: string;
+    auditSubtitle: string;
+    analyticsTitle: string;
+    financeTitle: string;
+    subscriptionsTitle: string;
+    platformAdminsTitle: string;
+    merchantWorkspaceLink: string;
+    recentAuditTitle: string;
+    actorLabel: string;
+    actionLabel: string;
+    entityLabel: string;
+    timestampLabel: string;
     forbiddenTitle: string;
     forbiddenDescription: string;
     suspendModalTitle: string;
@@ -464,6 +480,14 @@ export interface AppDictionary {
   dashboard: {
     title: string;
     subtitle: string;
+    staffTitle: string;
+    staffSubtitle: string;
+    quickActionsTitle: string;
+    recentShipmentsTitle: string;
+    recentOrdersTitle: string;
+    forbiddenTitle: string;
+    forbiddenDescription: string;
+    roleBadges: Record<string, string>;
     emptyTitle: string;
     emptyDescription: string;
     emptyAction: string;
@@ -633,9 +657,21 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
           label: 'إدارة المتجر',
           description: 'ربط وإدارة المتاجر الإلكترونية.',
         },
+        subscription: {
+          label: 'الاشتراك والخطة',
+          description: 'إدارة باقة الاشتراك والفواتير والاستهلاك.',
+        },
+        notifications: {
+          label: 'الإشعارات',
+          description: 'تنبيهات العمليات وتفضيلات القنوات.',
+        },
+        members: {
+          label: 'فريق العمل',
+          description: 'إدارة أعضاء المتجر وأدوارهم وصلاحياتهم.',
+        },
         settings: {
-          label: 'الإعدادات',
-          description: 'إعدادات الحساب واللغة والتفضيلات.',
+          label: 'إعدادات المتجر',
+          description: 'بيانات النشاط التجاري والإعدادات العامة.',
         },
       },
     },
@@ -646,6 +682,8 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       profile: 'الملف الشخصي',
       preferences: 'تفضيلات النظام',
       designSystem: 'الإعدادات العامة',
+      switchMerchant: 'تبديل المتجر',
+      platformAdminLink: 'لوحة إدارة المنصة',
     },
     auth: {
       loginTitle: 'تسجيل الدخول إلى شحنتي',
@@ -705,6 +743,17 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       usersTitle: 'إدارة المستخدمين',
       usersSubtitle: 'عرض حسابات المستخدمين وعضوياتهم وتفعيلها أو تعطيلها.',
       auditTitle: 'سجل التدقيق (Audit Logs)',
+      auditSubtitle: 'تتبع العمليات الحساسة وتغييرات الحالة والأدوار على مستوى المنصة.',
+      analyticsTitle: 'تحليلات المنصة',
+      financeTitle: 'المالية والتسويات',
+      subscriptionsTitle: 'الاشتراكات والخطط',
+      platformAdminsTitle: 'مسؤولو المنصة',
+      merchantWorkspaceLink: 'مساحة التاجر',
+      recentAuditTitle: 'أحدث سجلات التدقيق',
+      actorLabel: 'المنفذ',
+      actionLabel: 'الإجراء',
+      entityLabel: 'الكيان',
+      timestampLabel: 'التوقيت',
       forbiddenTitle: 'غير مصرح بالوصول (403)',
       forbiddenDescription: 'هذه المنطقة مخصصة لمسؤولي المنصة المخولين فقط.',
       suspendModalTitle: 'تعليق حساب التاجر',
@@ -1068,8 +1117,21 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       },
     },
     dashboard: {
-      title: 'نظرة عامة — لوحة التحكم',
-      subtitle: 'لوحة التشغيل الموحدة لإدارة الشحنات والطلبات والمحفظة المالية.',
+      title: 'لوحة تحكم التاجر',
+      subtitle: 'نظرة شاملة على أداء الشحنات، الطلبات، والمحفظة المالية لمتجرك.',
+      staffTitle: 'مساحة عمل الموظف',
+      staffSubtitle: 'العمليات التشغيلية اليومية المسموح بها وفق صلاحياتك.',
+      quickActionsTitle: 'إجراءات سريعة',
+      recentShipmentsTitle: 'أحدث الشحنات',
+      recentOrdersTitle: 'أحدث الطلبات',
+      forbiddenTitle: 'غير مصرح بالوصول (403)',
+      forbiddenDescription: 'لا تملك الصلاحية اللازمة للوصول إلى هذه الصفحة أو تنفيذ هذا الإجراء.',
+      roleBadges: {
+        SUPER_ADMIN: 'مدير النظام العام',
+        ADMIN: 'مدير المنصة',
+        MERCHANT: 'مالك المتجر',
+        MERCHANT_STAFF: 'موظف المتجر',
+      },
       emptyTitle: 'مساحة العمل جاهزة لاستقبال عملياتك',
       emptyDescription:
         'اربط متجرك وابدأ بمقارنة أسعار شركات الشحن وإصدار البوالص وتتبع الشحنات والتسويات المالية من مكان واحد.',
@@ -1286,9 +1348,21 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
           label: 'Store Management',
           description: 'Connect and manage online storefronts.',
         },
+        subscription: {
+          label: 'Subscription & Plan',
+          description: 'Manage your subscription tier, billing, and usage.',
+        },
+        notifications: {
+          label: 'Notifications',
+          description: 'Operational alerts and delivery preferences.',
+        },
+        members: {
+          label: 'Team Members',
+          description: 'Manage store team members, roles, and access.',
+        },
         settings: {
-          label: 'Settings',
-          description: 'Account, locale, and workspace preferences.',
+          label: 'Store Settings',
+          description: 'Business profile and workspace preferences.',
         },
       },
     },
@@ -1299,6 +1373,8 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       profile: 'Profile',
       preferences: 'Preferences',
       designSystem: 'General Settings',
+      switchMerchant: 'Switch Store',
+      platformAdminLink: 'Platform Admin',
     },
     auth: {
       loginTitle: 'Sign in to Shahnati',
@@ -1358,6 +1434,17 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       usersTitle: 'Users Management',
       usersSubtitle: 'Inspect user accounts, memberships, and activate or deactivate access.',
       auditTitle: 'Audit Logs',
+      auditSubtitle: 'Track sensitive actions, status updates, and role changes across the platform.',
+      analyticsTitle: 'Platform Analytics',
+      financeTitle: 'Platform Finance',
+      subscriptionsTitle: 'Subscriptions & Plans',
+      platformAdminsTitle: 'Platform Admins',
+      merchantWorkspaceLink: 'Merchant Workspace',
+      recentAuditTitle: 'Recent Audit Logs',
+      actorLabel: 'Actor',
+      actionLabel: 'Action',
+      entityLabel: 'Entity',
+      timestampLabel: 'Timestamp',
       forbiddenTitle: 'Access Denied (403)',
       forbiddenDescription: 'This area is restricted to authorized platform administrators.',
       suspendModalTitle: 'Suspend Merchant Account',
@@ -1721,8 +1808,21 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       },
     },
     dashboard: {
-      title: 'Overview — Dashboard',
-      subtitle: 'Unified operational workspace for shipments, orders, and financial ledger.',
+      title: 'Merchant Dashboard',
+      subtitle: 'Unified overview of shipments, orders, COD, and financial wallet.',
+      staffTitle: 'Staff Workspace',
+      staffSubtitle: 'Daily shipping and order operations permitted by your role.',
+      quickActionsTitle: 'Quick Actions',
+      recentShipmentsTitle: 'Recent Shipments',
+      recentOrdersTitle: 'Recent Orders',
+      forbiddenTitle: 'Access Denied (403)',
+      forbiddenDescription: 'You do not have permission to view this page or perform this action.',
+      roleBadges: {
+        SUPER_ADMIN: 'Super Admin',
+        ADMIN: 'Platform Admin',
+        MERCHANT: 'Merchant Owner',
+        MERCHANT_STAFF: 'Store Staff',
+      },
       emptyTitle: 'Workspace Ready for Your Operations',
       emptyDescription:
         'Connect your store and start comparing carrier rates, issuing shipping labels, tracking deliveries, and managing COD settlements from one place.',

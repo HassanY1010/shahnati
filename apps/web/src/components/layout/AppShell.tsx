@@ -4,20 +4,31 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  Building2,
   ChevronDown,
   Globe,
   LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  Palette,
   Settings,
+  ShieldAlert,
+  ShieldCheck,
   User,
   X,
 } from 'lucide-react';
-import { Avatar, Badge, Dropdown } from '@/components/ui';
+import { Avatar, Badge, Button, Dropdown, EmptyState } from '@/components/ui';
 import { logoutSession } from '@/lib/api-client';
-import { NAV_GROUPS, NAV_ITEMS } from '@/lib/navigation/nav-config';
+import {
+  getActiveMembership,
+  getActiveTenantRoleCode,
+  isPlatformAdmin,
+} from '@/lib/auth/permissions';
+import {
+  getAuthorizedTenantNavItems,
+  isDashboardPathAuthorized,
+  NAV_GROUPS,
+} from '@/lib/navigation/nav-config';
 import { cn } from '@/lib/utils/cn';
 import { useAuthStore } from '@/stores/auth.store';
 import { BrandLogo } from './BrandLogo';
@@ -29,13 +40,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { dict, dir, toggleLocale } = useLocale();
   const user = useAuthStore((s) => s.user);
   const activeMerchantId = useAuthStore((s) => s.activeMerchantId);
+  const setActiveMerchantId = useAuthStore((s) => s.setActiveMerchantId);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const activeMembership =
-    user?.memberships.find((m) => m.merchantId === activeMerchantId) ?? user?.memberships[0];
+  const activeMembership = getActiveMembership(user, activeMerchantId);
+  const activeRoleCode = getActiveTenantRoleCode(user, activeMerchantId);
+  const userIsPlatformAdmin = isPlatformAdmin(user);
+  const authorizedItems = getAuthorizedTenantNavItems(user, activeMerchantId);
+  const isAuthorizedForCurrentPath = isDashboardPathAuthorized(pathname, user, activeMerchantId);
+
   const displayName = user?.fullName ?? dict.accountMenu.previewUser;
   const displaySub = activeMembership?.merchantName ?? dict.accountMenu.previewRole;
+  const roleBadgeLabel =
+    (activeRoleCode && dict.dashboard.roleBadges[activeRoleCode]) || activeRoleCode || '';
   const initials = (user?.fullName ?? 'SH').slice(0, 2).toUpperCase();
 
   const handleLogout = async () => {
@@ -56,15 +74,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener('keydown', handleEscape);
   }, [mobileOpen]);
 
+  // If user is a platform admin with no merchant memberships, redirect to /admin
+  useEffect(() => {
+    if (user && userIsPlatformAdmin && user.memberships.length === 0) {
+      router.replace('/admin');
+    }
+  }, [user, userIsPlatformAdmin, router]);
+
   const CollapseIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   const renderNavLinks = (isMobile: boolean) => (
     <nav aria-label="Main navigation" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
       {NAV_GROUPS.map((groupKey) => {
-        const items = NAV_ITEMS.filter((item) => item.group === groupKey);
+        const items = authorizedItems.filter((item) => item.group === groupKey);
+        if (items.length === 0) return null;
+
         return (
           <div key={groupKey} className="space-y-1">
-            {(!collapsed || isMobile) ? (
+            {!collapsed || isMobile ? (
               <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--shn-ink-muted)]">
                 {dict.nav.groups[groupKey]}
               </p>
@@ -92,7 +119,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {(!collapsed || isMobile) ? (
+                  {!collapsed || isMobile ? (
                     <span className="truncate">{dict.nav.items[item.key].label}</span>
                   ) : null}
                 </Link>
@@ -117,9 +144,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <BrandLogo compact={collapsed} />
         </div>
 
+        {!collapsed && roleBadgeLabel ? (
+          <div className="px-4 pt-3">
+            <Badge variant={activeRoleCode === 'MERCHANT' ? 'primary' : 'info'} dot>
+              {roleBadgeLabel}
+            </Badge>
+          </div>
+        ) : null}
+
         {renderNavLinks(false)}
 
-        <div className="border-t border-[var(--shn-border)] p-3">
+        <div className="border-t border-[var(--shn-border)] p-3 space-y-1">
+          {userIsPlatformAdmin ? (
+            <Link
+              href="/admin"
+              className={cn(
+                'flex items-center gap-2 rounded-[var(--shn-radius-md)] px-2.5 py-2 text-xs font-semibold text-[var(--shn-primary)] hover:bg-[var(--shn-primary-soft)]',
+                collapsed && 'justify-center',
+              )}
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0" />
+              {!collapsed ? <span>{dict.accountMenu.platformAdminLink}</span> : null}
+            </Link>
+          ) : null}
+
           <button
             type="button"
             onClick={() => setCollapsed((prev) => !prev)}
@@ -179,9 +227,58 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="lg:hidden">
               <BrandLogo compact />
             </div>
-            <Badge variant="info" dot className="hidden sm:inline-flex">
-              {dict.common.previewModeBadge}
-            </Badge>
+            {user && user.memberships.length > 1 ? (
+              <Dropdown
+                align="start"
+                trigger={({ open, toggle }) => (
+                  <button
+                    type="button"
+                    onClick={toggle}
+                    aria-expanded={open}
+                    className="inline-flex h-9 items-center gap-2 rounded-[var(--shn-radius-md)] border border-[var(--shn-border)] bg-[var(--shn-bg-subtle)] px-3 text-xs font-semibold text-[var(--shn-ink-primary)] hover:bg-[var(--shn-bg-surface)]"
+                  >
+                    <Building2 className="h-3.5 w-3.5 text-[var(--shn-primary)]" />
+                    <span className="max-w-[140px] truncate">{activeMembership?.merchantName}</span>
+                    <ChevronDown className="h-3.5 w-3.5 text-[var(--shn-ink-muted)]" />
+                  </button>
+                )}
+              >
+                {(close) => (
+                  <div className="space-y-1 p-1 min-w-[200px]">
+                    <p className="px-2.5 py-1 text-[11px] font-semibold text-[var(--shn-ink-muted)]">
+                      {dict.accountMenu.switchMerchant}
+                    </p>
+                    {user.memberships.map((m) => (
+                      <button
+                        key={m.merchantId}
+                        type="button"
+                        onClick={() => {
+                          setActiveMerchantId(m.merchantId);
+                          close();
+                          router.refresh();
+                        }}
+                        className={cn(
+                          'flex w-full items-center justify-between rounded-[var(--shn-radius-md)] px-2.5 py-2 text-xs font-medium text-start',
+                          m.merchantId === activeMembership?.merchantId
+                            ? 'bg-[var(--shn-primary-soft)] text-[var(--shn-primary)] font-semibold'
+                            : 'text-[var(--shn-ink-primary)] hover:bg-[var(--shn-bg-subtle)]',
+                        )}
+                      >
+                        <span className="truncate">{m.merchantName}</span>
+                        <Badge variant="neutral" className="text-[10px]">
+                          {dict.dashboard.roleBadges[m.roleCode] ?? m.roleCode}
+                        </Badge>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </Dropdown>
+            ) : activeMembership ? (
+              <Badge variant="neutral" className="hidden sm:inline-flex">
+                <Building2 className="h-3 w-3 me-1 text-[var(--shn-primary)]" />
+                {activeMembership.merchantName}
+              </Badge>
+            ) : null}
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -217,26 +314,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <p className="text-xs font-semibold text-[var(--shn-ink-primary)]">
                       {displayName}
                     </p>
-                    <p className="text-[11px] text-[var(--shn-ink-muted)]">
-                      {displaySub}
-                    </p>
+                    <p className="text-[11px] text-[var(--shn-ink-muted)]">{displaySub}</p>
                   </div>
-                  <Link
-                    href="/design-system"
-                    onClick={close}
-                    className="flex items-center gap-2 rounded-[var(--shn-radius-md)] px-3 py-2 text-xs font-medium text-[var(--shn-ink-primary)] hover:bg-[var(--shn-bg-subtle)]"
-                  >
-                    <Palette className="h-3.5 w-3.5 text-[var(--shn-primary)]" aria-hidden="true" />
-                    <span>{dict.accountMenu.designSystem}</span>
-                  </Link>
-                  <Link
-                    href="/dashboard/settings"
-                    onClick={close}
-                    className="flex items-center gap-2 rounded-[var(--shn-radius-md)] px-3 py-2 text-xs font-medium text-[var(--shn-ink-primary)] hover:bg-[var(--shn-bg-subtle)]"
-                  >
-                    <Settings className="h-3.5 w-3.5 text-[var(--shn-ink-muted)]" aria-hidden="true" />
-                    <span>{dict.accountMenu.preferences}</span>
-                  </Link>
+                  {userIsPlatformAdmin ? (
+                    <Link
+                      href="/admin"
+                      onClick={close}
+                      className="flex items-center gap-2 rounded-[var(--shn-radius-md)] px-3 py-2 text-xs font-medium text-[var(--shn-primary)] hover:bg-[var(--shn-bg-subtle)]"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{dict.accountMenu.platformAdminLink}</span>
+                    </Link>
+                  ) : null}
+                  {authorizedItems.some((i) => i.key === 'settings') ? (
+                    <Link
+                      href="/dashboard/settings/merchant"
+                      onClick={close}
+                      className="flex items-center gap-2 rounded-[var(--shn-radius-md)] px-3 py-2 text-xs font-medium text-[var(--shn-ink-primary)] hover:bg-[var(--shn-bg-subtle)]"
+                    >
+                      <Settings className="h-3.5 w-3.5 text-[var(--shn-ink-muted)]" aria-hidden="true" />
+                      <span>{dict.accountMenu.preferences}</span>
+                    </Link>
+                  ) : null}
                   {user ? (
                     <button
                       type="button"
@@ -265,7 +364,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+          {!isAuthorizedForCurrentPath ? (
+            <div className="flex min-h-[60vh] items-center justify-center">
+              <EmptyState
+                icon={<ShieldAlert className="h-6 w-6 text-[var(--shn-danger)]" />}
+                title={dict.dashboard.forbiddenTitle}
+                description={dict.dashboard.forbiddenDescription}
+                actions={
+                  <Link href="/dashboard">
+                    <Button variant="primary">{dict.common.backToOverview}</Button>
+                  </Link>
+                }
+              />
+            </div>
+          ) : (
+            children
+          )}
+        </main>
       </div>
     </div>
   );

@@ -1,18 +1,27 @@
+import type { AuthenticatedUserProfile } from '@shahnati/shared';
 import type { LucideIcon } from 'lucide-react';
 import {
   BarChart3,
+  Bell,
+  Building2,
   Calculator,
-  FileText,
+  CreditCard,
+  FileSearch,
   LayoutDashboard,
-  MapPin,
   Package,
   RotateCcw,
   Settings,
   ShoppingBag,
   Store,
   Truck,
+  Users,
   Wallet,
 } from 'lucide-react';
+import {
+  canAccessAdminRoute,
+  hasTenantPermission,
+  type PlatformRoleCode,
+} from '@/lib/auth/permissions';
 import type { AppDictionary } from '@/lib/i18n/dictionaries';
 
 export type NavItemKey = keyof AppDictionary['nav']['items'];
@@ -24,23 +33,240 @@ export interface NavItemConfig {
   href: string;
   icon: LucideIcon;
   group: NavGroupKey;
+  /**
+   * Required permissions (ANY match grants visibility/access) in active tenant context.
+   * Empty/undefined = visible to any authenticated active tenant member.
+   */
+  requiredPermissions?: string[];
+}
+
+export interface AdminNavItemConfig {
+  key: 'overview' | 'merchants' | 'users' | 'analytics' | 'audit' | 'finance' | 'subscriptions';
+  href: string;
+  icon: LucideIcon;
+  allowedRoles: PlatformRoleCode[];
 }
 
 export const NAV_ITEMS: NavItemConfig[] = [
-  { key: 'overview', slug: '', href: '/dashboard', icon: LayoutDashboard, group: 'operations' },
-  { key: 'shipments', slug: 'shipments', href: '/dashboard/shipments', icon: Package, group: 'operations' },
-  { key: 'orders', slug: 'orders', href: '/dashboard/orders', icon: ShoppingBag, group: 'operations' },
-  { key: 'returns', slug: 'returns', href: '/dashboard/returns', icon: RotateCcw, group: 'operations' },
-
-  { key: 'carriers', slug: 'carriers', href: '/dashboard/carriers', icon: Truck, group: 'logistics' },
-  { key: 'rates', slug: 'rates', href: '/dashboard/rates', icon: Calculator, group: 'logistics' },
-  { key: 'labels', slug: 'labels', href: '/dashboard/labels', icon: FileText, group: 'logistics' },
-  { key: 'tracking', slug: 'tracking', href: '/dashboard/tracking', icon: MapPin, group: 'logistics' },
-
-  { key: 'finance', slug: 'finance', href: '/dashboard/finance', icon: Wallet, group: 'financeAndAdmin' },
-  { key: 'reports', slug: 'reports', href: '/dashboard/reports', icon: BarChart3, group: 'financeAndAdmin' },
-  { key: 'stores', slug: 'stores', href: '/dashboard/stores', icon: Store, group: 'financeAndAdmin' },
-  { key: 'settings', slug: 'settings', href: '/dashboard/settings', icon: Settings, group: 'financeAndAdmin' },
+  {
+    key: 'overview',
+    slug: '',
+    href: '/dashboard',
+    icon: LayoutDashboard,
+    group: 'operations',
+  },
+  {
+    key: 'shipments',
+    slug: 'shipments',
+    href: '/dashboard/shipments',
+    icon: Package,
+    group: 'operations',
+    requiredPermissions: ['shipments:read'],
+  },
+  {
+    key: 'orders',
+    slug: 'orders',
+    href: '/dashboard/orders',
+    icon: ShoppingBag,
+    group: 'operations',
+    requiredPermissions: ['orders:read'],
+  },
+  {
+    key: 'returns',
+    slug: 'returns',
+    href: '/dashboard/returns',
+    icon: RotateCcw,
+    group: 'operations',
+    requiredPermissions: ['returns:read'],
+  },
+  {
+    key: 'carriers',
+    slug: 'carriers',
+    href: '/dashboard/carriers',
+    icon: Truck,
+    group: 'logistics',
+    requiredPermissions: ['carriers:read'],
+  },
+  {
+    key: 'rates',
+    slug: 'rates',
+    href: '/dashboard/rates',
+    icon: Calculator,
+    group: 'logistics',
+    requiredPermissions: ['rates:read', 'rates:quote'],
+  },
+  {
+    key: 'finance',
+    slug: 'finance',
+    href: '/dashboard/finance',
+    icon: Wallet,
+    group: 'financeAndAdmin',
+    requiredPermissions: ['finance:read'],
+  },
+  {
+    key: 'reports',
+    slug: 'reports',
+    href: '/dashboard/reports',
+    icon: BarChart3,
+    group: 'financeAndAdmin',
+    requiredPermissions: ['analytics:read', 'reports:read'],
+  },
+  {
+    key: 'stores',
+    slug: 'stores',
+    href: '/dashboard/stores',
+    icon: Store,
+    group: 'financeAndAdmin',
+    requiredPermissions: ['stores:read'],
+  },
+  {
+    key: 'subscription',
+    slug: 'subscription',
+    href: '/dashboard/subscription',
+    icon: CreditCard,
+    group: 'financeAndAdmin',
+    requiredPermissions: ['subscriptions:read'],
+  },
+  {
+    key: 'notifications',
+    slug: 'notifications',
+    href: '/dashboard/notifications',
+    icon: Bell,
+    group: 'financeAndAdmin',
+    requiredPermissions: ['notifications:read'],
+  },
+  {
+    key: 'members',
+    slug: 'settings/members',
+    href: '/dashboard/settings/members',
+    icon: Users,
+    group: 'financeAndAdmin',
+    requiredPermissions: ['tenant:members:read'],
+  },
+  {
+    key: 'settings',
+    slug: 'settings',
+    href: '/dashboard/settings/merchant',
+    icon: Settings,
+    group: 'financeAndAdmin',
+    requiredPermissions: ['tenant:update'],
+  },
 ];
 
 export const NAV_GROUPS: NavGroupKey[] = ['operations', 'logistics', 'financeAndAdmin'];
+
+export const ADMIN_NAV_ITEMS: AdminNavItemConfig[] = [
+  {
+    key: 'overview',
+    href: '/admin',
+    icon: LayoutDashboard,
+    allowedRoles: ['SUPER_ADMIN', 'ADMIN'],
+  },
+  {
+    key: 'merchants',
+    href: '/admin/merchants',
+    icon: Building2,
+    allowedRoles: ['SUPER_ADMIN', 'ADMIN'],
+  },
+  {
+    key: 'users',
+    href: '/admin/users',
+    icon: Users,
+    allowedRoles: ['SUPER_ADMIN', 'ADMIN'],
+  },
+  {
+    key: 'analytics',
+    href: '/admin/analytics',
+    icon: BarChart3,
+    allowedRoles: ['SUPER_ADMIN', 'ADMIN'],
+  },
+  {
+    key: 'audit',
+    href: '/admin/audit',
+    icon: FileSearch,
+    allowedRoles: ['SUPER_ADMIN', 'ADMIN'],
+  },
+  {
+    key: 'finance',
+    href: '/admin/finance',
+    icon: Wallet,
+    allowedRoles: ['SUPER_ADMIN'],
+  },
+  {
+    key: 'subscriptions',
+    href: '/admin/subscriptions',
+    icon: CreditCard,
+    allowedRoles: ['SUPER_ADMIN'],
+  },
+];
+
+/**
+ * Route-level authorization rules for /dashboard/* sub-paths.
+ * Evaluated before rendering any dashboard page content.
+ */
+export const DASHBOARD_ROUTE_RULES: Array<{ prefix: string; permissions: string[] }> = [
+  { prefix: '/dashboard/shipments/new', permissions: ['shipments:create'] },
+  { prefix: '/dashboard/shipments', permissions: ['shipments:read'] },
+  { prefix: '/dashboard/orders/import', permissions: ['orders:import'] },
+  { prefix: '/dashboard/orders', permissions: ['orders:read'] },
+  { prefix: '/dashboard/returns/new', permissions: ['returns:create'] },
+  { prefix: '/dashboard/returns', permissions: ['returns:read'] },
+  { prefix: '/dashboard/carriers', permissions: ['carriers:read'] },
+  { prefix: '/dashboard/rates', permissions: ['rates:read', 'rates:quote'] },
+  { prefix: '/dashboard/finance', permissions: ['finance:read'] },
+  { prefix: '/dashboard/reports', permissions: ['analytics:read', 'reports:read'] },
+  { prefix: '/dashboard/stores', permissions: ['stores:read'] },
+  { prefix: '/dashboard/subscription', permissions: ['subscriptions:read'] },
+  { prefix: '/dashboard/notifications', permissions: ['notifications:read'] },
+  { prefix: '/dashboard/settings/members', permissions: ['tenant:members:read'] },
+  { prefix: '/dashboard/settings/merchant', permissions: ['tenant:update'] },
+  { prefix: '/dashboard/settings', permissions: ['tenant:update', 'tenant:members:read'] },
+];
+
+export const ADMIN_ROUTE_RULES: Array<{ prefix: string; allowedRoles: PlatformRoleCode[] }> = [
+  { prefix: '/admin/finance', allowedRoles: ['SUPER_ADMIN'] },
+  { prefix: '/admin/subscriptions', allowedRoles: ['SUPER_ADMIN'] },
+  { prefix: '/admin/merchants', allowedRoles: ['SUPER_ADMIN', 'ADMIN'] },
+  { prefix: '/admin/users', allowedRoles: ['SUPER_ADMIN', 'ADMIN'] },
+  { prefix: '/admin/analytics', allowedRoles: ['SUPER_ADMIN', 'ADMIN'] },
+  { prefix: '/admin/audit', allowedRoles: ['SUPER_ADMIN', 'ADMIN'] },
+  { prefix: '/admin', allowedRoles: ['SUPER_ADMIN', 'ADMIN'] },
+];
+
+export function getAuthorizedTenantNavItems(
+  user: AuthenticatedUserProfile | null | undefined,
+  activeMerchantId: string | null | undefined,
+): NavItemConfig[] {
+  return NAV_ITEMS.filter((item) => {
+    if (!item.requiredPermissions || item.requiredPermissions.length === 0) {
+      return Boolean(user && user.memberships.length > 0);
+    }
+    return hasTenantPermission(user, activeMerchantId, item.requiredPermissions);
+  });
+}
+
+export function getAuthorizedAdminNavItems(
+  user: AuthenticatedUserProfile | null | undefined,
+): AdminNavItemConfig[] {
+  return ADMIN_NAV_ITEMS.filter((item) => canAccessAdminRoute(user, item.allowedRoles));
+}
+
+export function isDashboardPathAuthorized(
+  pathname: string,
+  user: AuthenticatedUserProfile | null | undefined,
+  activeMerchantId: string | null | undefined,
+): boolean {
+  if (!user || user.memberships.length === 0) return false;
+  const matched = DASHBOARD_ROUTE_RULES.find((rule) => pathname.startsWith(rule.prefix));
+  if (!matched) return true;
+  return hasTenantPermission(user, activeMerchantId, matched.permissions);
+}
+
+export function isAdminPathAuthorized(
+  pathname: string,
+  user: AuthenticatedUserProfile | null | undefined,
+): boolean {
+  const matched = ADMIN_ROUTE_RULES.find((rule) => pathname.startsWith(rule.prefix));
+  if (!matched) return canAccessAdminRoute(user, ['SUPER_ADMIN', 'ADMIN']);
+  return canAccessAdminRoute(user, matched.allowedRoles);
+}

@@ -1,41 +1,384 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Layers } from 'lucide-react';
+import type { OrderDto, PaginatedResponse, ShipmentDto } from '@shahnati/shared';
+import {
+  Calculator,
+  Package,
+  Plus,
+  RotateCcw,
+  ShoppingBag,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react';
 import { useLocale } from '@/components/layout/LocaleProvider';
-import { Badge, Button, EmptyState, PageHeader } from '@/components/ui';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  EmptyState,
+  PageHeader,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui';
+import { apiFetch } from '@/lib/api-client';
+import {
+  getActiveTenantRoleCode,
+  hasTenantPermission,
+  isStaffRole,
+} from '@/lib/auth/permissions';
+import { useAuthStore } from '@/stores/auth.store';
+
+interface MerchantOverviewResponse {
+  orders: { total: number; new: number; completed: number; canceled: number };
+  shipments: {
+    total: number;
+    inProgress: number;
+    delivered: number;
+    failed: number;
+    deliveryRatePercent: number;
+  };
+  shippingCosts: { totalCost: string; currency: string };
+  returns: { total: number; returnRatePercent: number };
+  wallet: { availableBalance: string; pendingCodBalance: string; currency: string };
+}
 
 export default function DashboardOverviewPage() {
-  const { dict } = useLocale();
+  const { dict, locale } = useLocale();
+  const user = useAuthStore((s) => s.user);
+  const activeMerchantId = useAuthStore((s) => s.activeMerchantId);
+
+  const activeRoleCode = getActiveTenantRoleCode(user, activeMerchantId);
+  const staffMode = isStaffRole(user, activeMerchantId);
+  const canViewAnalytics = hasTenantPermission(user, activeMerchantId, 'analytics:read');
+  const canViewShipments = hasTenantPermission(user, activeMerchantId, 'shipments:read');
+  const canCreateShipment = hasTenantPermission(user, activeMerchantId, 'shipments:create');
+  const canViewOrders = hasTenantPermission(user, activeMerchantId, 'orders:read');
+  const canCreateOrder = hasTenantPermission(user, activeMerchantId, 'orders:create');
+  const canQuoteRates = hasTenantPermission(user, activeMerchantId, ['rates:quote', 'rates:read']);
+  const canCreateReturn = hasTenantPermission(user, activeMerchantId, 'returns:create');
+
+  const [overview, setOverview] = useState<MerchantOverviewResponse | null>(null);
+  const [recentShipments, setRecentShipments] = useState<ShipmentDto[]>([]);
+  const [recentOrders, setRecentOrders] = useState<OrderDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadWorkspace = useCallback(async () => {
+    if (!activeMerchantId) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const tasks: Promise<void>[] = [];
+
+      if (canViewAnalytics) {
+        tasks.push(
+          apiFetch<MerchantOverviewResponse>('/analytics/overview?preset=last_30_days').then(
+            (res) => setOverview(res),
+          ),
+        );
+      } else {
+        setOverview(null);
+      }
+
+      if (canViewShipments) {
+        tasks.push(
+          apiFetch<PaginatedResponse<ShipmentDto>>('/shipments?page=1&limit=5').then((res) =>
+            setRecentShipments(res.items ?? []),
+          ),
+        );
+      } else {
+        setRecentShipments([]);
+      }
+
+      if (canViewOrders) {
+        tasks.push(
+          apiFetch<PaginatedResponse<OrderDto>>('/orders?page=1&limit=5').then((res) =>
+            setRecentOrders(res.items ?? []),
+          ),
+        );
+      } else {
+        setRecentOrders([]);
+      }
+
+      await Promise.all(tasks);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : dict.auth.genericError);
+    } finally {
+      setLoading(false);
+    }
+  }, [activeMerchantId, canViewAnalytics, canViewOrders, canViewShipments, dict.auth.genericError]);
+
+  useEffect(() => {
+    void loadWorkspace();
+  }, [loadWorkspace]);
+
+  const roleBadge =
+    (activeRoleCode && dict.dashboard.roleBadges[activeRoleCode]) || activeRoleCode || '';
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
-        title={dict.dashboard.title}
-        description={dict.dashboard.subtitle}
+        title={staffMode ? dict.dashboard.staffTitle : dict.dashboard.title}
+        description={staffMode ? dict.dashboard.staffSubtitle : dict.dashboard.subtitle}
         breadcrumbs={[
           { label: dict.brandName, href: '/' },
           { label: dict.nav.items.overview.label },
         ]}
-        actions={<Badge variant="primary" dot>{dict.common.previewModeBadge}</Badge>}
-      />
-
-      <EmptyState
-        icon={<Layers className="h-6 w-6" aria-hidden="true" />}
-        title={dict.dashboard.emptyTitle}
-        description={dict.dashboard.emptyDescription}
         actions={
-          <>
-            <Link href="/design-system">
-              <Button variant="primary">{dict.dashboard.emptyAction}</Button>
-            </Link>
-            <Link href="/#health">
-              <Button variant="outline">{dict.dashboard.emptySecondaryAction}</Button>
-            </Link>
-          </>
+          roleBadge ? (
+            <Badge variant={staffMode ? 'info' : 'primary'} dot>
+              {roleBadge}
+            </Badge>
+          ) : null
         }
       />
+
+      {error ? <Alert variant="danger">{error}</Alert> : null}
+
+      {/* Merchant KPIs (only fetched & shown if analytics:read is granted) */}
+      {canViewAnalytics ? (
+        loading ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+          </div>
+        ) : overview ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center justify-between text-xs font-medium text-[var(--shn-ink-muted)]">
+                  <span>{dict.analyticsReportsPage.kpis.totalOrders}</span>
+                  <ShoppingBag className="h-4 w-4 text-[var(--shn-primary)]" />
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold tabular-nums">{overview.orders.total}</p>
+                <p className="mt-1 text-xs text-[var(--shn-ink-muted)]">
+                  New: {overview.orders.new} | Completed: {overview.orders.completed}
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center justify-between text-xs font-medium text-[var(--shn-ink-muted)]">
+                  <span>{dict.analyticsReportsPage.kpis.totalShipments}</span>
+                  <Package className="h-4 w-4 text-[var(--shn-primary)]" />
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold tabular-nums">{overview.shipments.total}</p>
+                <p className="mt-1 text-xs text-[var(--shn-ink-muted)]">
+                  {dict.analyticsReportsPage.kpis.deliveryRate}:{' '}
+                  {overview.shipments.deliveryRatePercent}%
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center justify-between text-xs font-medium text-[var(--shn-ink-muted)]">
+                  <span>{dict.analyticsReportsPage.kpis.walletAvailable}</span>
+                  <Wallet className="h-4 w-4 text-[var(--shn-primary)]" />
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold tabular-nums text-[var(--shn-primary)]">
+                  {overview.wallet.availableBalance} {overview.wallet.currency}
+                </p>
+                <p className="mt-1 text-xs text-[var(--shn-ink-muted)]">
+                  COD Pending: {overview.wallet.pendingCodBalance} {overview.wallet.currency}
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center justify-between text-xs font-medium text-[var(--shn-ink-muted)]">
+                  <span>{dict.analyticsReportsPage.kpis.shippingCost}</span>
+                  <TrendingUp className="h-4 w-4 text-[var(--shn-primary)]" />
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold tabular-nums">
+                  {overview.shippingCosts.totalCost} {overview.shippingCosts.currency}
+                </p>
+                <p className="mt-1 text-xs text-[var(--shn-ink-muted)]">
+                  {dict.analyticsReportsPage.kpis.returnsTotal}: {overview.returns.total}
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        ) : null
+      ) : null}
+
+      {/* Quick Actions (filtered by permissions) */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{dict.dashboard.quickActionsTitle}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-3">
+          {canCreateShipment ? (
+            <Link href="/dashboard/shipments/new">
+              <Button variant="primary" size="sm">
+                <Plus className="h-4 w-4" />
+                <span>{dict.shipmentsPage.createBtn}</span>
+              </Button>
+            </Link>
+          ) : null}
+          {canCreateOrder ? (
+            <Link href="/dashboard/orders">
+              <Button variant="outline" size="sm">
+                <ShoppingBag className="h-4 w-4" />
+                <span>{dict.ordersPage.createBtn}</span>
+              </Button>
+            </Link>
+          ) : null}
+          {canQuoteRates ? (
+            <Link href="/dashboard/rates">
+              <Button variant="outline" size="sm">
+                <Calculator className="h-4 w-4" />
+                <span>{dict.nav.items.rates.label}</span>
+              </Button>
+            </Link>
+          ) : null}
+          {canCreateReturn ? (
+            <Link href="/dashboard/returns/new">
+              <Button variant="outline" size="sm">
+                <RotateCcw className="h-4 w-4" />
+                <span>{dict.returnsPage.createBtn}</span>
+              </Button>
+            </Link>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      {/* Recent Operational Tables */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {canViewShipments ? (
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base">{dict.dashboard.recentShipmentsTitle}</CardTitle>
+              <Link href="/dashboard/shipments">
+                <Button variant="ghost" size="sm">
+                  {dict.shipmentsPage.viewBtn}
+                </Button>
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <Skeleton className="h-40 w-full" />
+              ) : recentShipments.length === 0 ? (
+                <EmptyState
+                  title={dict.shipmentsPage.noShipments}
+                  description={dict.shipmentsPage.subtitle}
+                />
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{dict.shipmentsPage.trackingNumber}</TableHead>
+                      <TableHead>{dict.shipmentsPage.status}</TableHead>
+                      <TableHead>{dict.shipmentsPage.totalPrice}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {recentShipments.map((s) => (
+                      <TableRow key={s.id}>
+                        <TableCell className="font-mono text-xs">
+                          <Link
+                            href={`/dashboard/shipments/${s.id}`}
+                            className="text-[var(--shn-primary)] hover:underline"
+                          >
+                            {s.trackingNumber ?? s.id.slice(0, 8)}
+                          </Link>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="info">{s.shipmentStatus}</Badge>
+                        </TableCell>
+                        <TableCell className="tabular-nums text-xs">
+                          {s.shippingCost} {s.currency}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {canViewOrders ? (
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base">{dict.dashboard.recentOrdersTitle}</CardTitle>
+              <Link href="/dashboard/orders">
+                <Button variant="ghost" size="sm">
+                  {dict.nav.items.orders.label}
+                </Button>
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <Skeleton className="h-40 w-full" />
+              ) : recentOrders.length === 0 ? (
+                <EmptyState title={dict.common.noData} description={dict.ordersPage.subtitle} />
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{dict.ordersPage.orderNumberLabel}</TableHead>
+                      <TableHead>{dict.merchantMgmt.statusLabel}</TableHead>
+                      <TableHead>{dict.ordersPage.totalLabel}</TableHead>
+                      <TableHead>{dict.financePage.dateLabel}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {recentOrders.map((o) => (
+                      <TableRow key={o.id}>
+                        <TableCell className="font-mono text-xs">
+                          <Link
+                            href={`/dashboard/orders/${o.id}`}
+                            className="text-[var(--shn-primary)] hover:underline"
+                          >
+                            {o.orderNumber}
+                          </Link>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="neutral">{o.status}</Badge>
+                        </TableCell>
+                        <TableCell className="tabular-nums text-xs">{o.totalAmount} SAR</TableCell>
+                        <TableCell className="tabular-nums text-xs text-[var(--shn-ink-muted)]">
+                          {new Date(o.createdAt).toLocaleDateString(
+                            locale === 'ar' ? 'ar-SA' : 'en-US',
+                            { timeZone: 'Asia/Riyadh' },
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        ) : null}
+      </div>
     </div>
   );
 }
