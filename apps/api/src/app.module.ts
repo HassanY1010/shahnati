@@ -22,6 +22,13 @@ import { StoresModule } from './modules/stores/stores.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
 import { TenantsModule } from './modules/tenants/tenants.module';
 import { TrackingModule } from './modules/tracking/tracking.module';
+import { AutomationModule } from './modules/automation/automation.module';
+import { BoxesModule } from './modules/boxes/boxes.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
+import { LoyaltyModule } from './modules/loyalty/loyalty.module';
+import { ProductsModule } from './modules/products/products.module';
+import { TicketsModule } from './modules/tickets/tickets.module';
+import { WarehousesModule } from './modules/warehouses/warehouses.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QueueModule } from './queue/queue.module';
 import { StorageModule } from './storage/storage.module';
@@ -81,6 +88,13 @@ import { StorageModule } from './storage/storage.module';
     AdminModule,
     HealthModule,
     PublicModule,
+    WarehousesModule,
+    ProductsModule,
+    InventoryModule,
+    BoxesModule,
+    AutomationModule,
+    LoyaltyModule,
+    TicketsModule,
   ],
   providers: [
     {

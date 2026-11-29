@@ -1685,3 +1685,146 @@ model ReportExportJob {
   @@index([status, createdAt])
   @@map("report_export_jobs")
 }
+
+
+model Warehouse {
+  id           String   @id @default(uuid()) @db.Uuid
+  merchantId   String   @map("merchant_id") @db.Uuid
+  name         String
+  code         String
+  city         String
+  district     String?
+  addressLine1 String   @map("address_line1")
+  contactName  String   @map("contact_name")
+  contactPhone String   @map("contact_phone")
+  isDefault    Boolean  @default(false) @map("is_default")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  inventoryItems InventoryItem[]
+
+  @@unique([merchantId, code])
+  @@index([merchantId, isActive])
+  @@map("warehouses")
+}
+
+model Product {
+  id          String   @id @default(uuid()) @db.Uuid
+  merchantId  String   @map("merchant_id") @db.Uuid
+  sku         String
+  name        String
+  description String?
+  weightKg    Decimal  @default(0.5) @map("weight_kg") @db.Decimal(10, 3)
+  price       Decimal  @default(0) @db.Decimal(12, 2)
+  currency    String   @default("SAR")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  inventoryItems InventoryItem[]
+
+  @@unique([merchantId, sku])
+  @@index([merchantId, isActive])
+  @@map("products")
+}
+
+model InventoryItem {
+  id               String   @id @default(uuid()) @db.Uuid
+  merchantId       String   @map("merchant_id") @db.Uuid
+  warehouseId      String   @map("warehouse_id") @db.Uuid
+  productId        String   @map("product_id") @db.Uuid
+  quantity         Int      @default(0)
+  reservedQuantity Int      @default(0) @map("reserved_quantity")
+  lowStockThreshold Int     @default(5) @map("low_stock_threshold")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([warehouseId, productId])
+  @@index([merchantId, warehouseId])
+  @@map("inventory_items")
+}
+
+model Box {
+  id         String   @id @default(uuid()) @db.Uuid
+  merchantId String   @map("merchant_id") @db.Uuid
+  name       String
+  code       String
+  lengthCm   Decimal  @map("length_cm") @db.Decimal(8, 2)
+  widthCm    Decimal  @map("width_cm") @db.Decimal(8, 2)
+  heightCm   Decimal  @map("height_cm") @db.Decimal(8, 2)
+  maxWeightKg Decimal @map("max_weight_kg") @db.Decimal(8, 2)
+  isDefault  Boolean  @default(false) @map("is_default")
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@unique([merchantId, code])
+  @@index([merchantId, isActive])
+  @@map("boxes")
+}
+
+model AutomationRule {
+  id          String   @id @default(uuid()) @db.Uuid
+  merchantId  String   @map("merchant_id") @db.Uuid
+  name        String
+  triggerType String   @map("trigger_type")
+  conditions  Json     @default("{}")
+  actions     Json     @default("{}")
+  isActive    Boolean  @default(true) @map("is_active")
+  priority    Int      @default(1)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([merchantId, isActive])
+  @@map("automation_rules")
+}
+
+model LoyaltyAccount {
+  id           String   @id @default(uuid()) @db.Uuid
+  merchantId   String   @unique @map("merchant_id") @db.Uuid
+  pointsBalance Int     @default(0) @map("points_balance")
+  tier         String   @default("BRONZE")
+  lifetimeEarned Int    @default(0) @map("lifetime_earned")
+  lifetimeRedeemed Int  @default(0) @map("lifetime_redeemed")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  transactions LoyaltyTransaction[]
+
+  @@map("loyalty_accounts")
+}
+
+model LoyaltyTransaction {
+  id               String   @id @default(uuid()) @db.Uuid
+  loyaltyAccountId String   @map("loyalty_account_id") @db.Uuid
+  merchantId       String   @map("merchant_id") @db.Uuid
+  type             String
+  points           Int
+  description      String
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  account LoyaltyAccount @relation(fields: [loyaltyAccountId], references: [id], onDelete: Cascade)
+
+  @@index([merchantId, createdAt])
+  @@map("loyalty_transactions")
+}
+
+model SupportTicket {
+  id          String   @id @default(uuid()) @db.Uuid
+  merchantId  String   @map("merchant_id") @db.Uuid
+  createdByUserId String @map("created_by_user_id") @db.Uuid
+  ticketNumber String  @map("ticket_number")
+  subject     String
+  category    String   @default("GENERAL")
+  priority    String   @default("MEDIUM")
+  status      String   @default("OPEN")
+  description String
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([merchantId, ticketNumber])
+  @@index([merchantId, status, createdAt])
+  @@map("support_tickets")
+}

@@ -56,6 +56,15 @@ export interface AppDictionary {
       members: NavItemCopy;
       settings: NavItemCopy;
       help: NavItemCopy;
+      warehouses: NavItemCopy;
+      inventory: NavItemCopy;
+      products: NavItemCopy;
+      boxes: NavItemCopy;
+      automation: NavItemCopy;
+      codWallet: NavItemCopy;
+      transactions: NavItemCopy;
+      loyalty: NavItemCopy;
+      tickets: NavItemCopy;
     };
   };
   accountMenu: {
@@ -702,8 +711,44 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
           description: 'بيانات النشاط التجاري والإعدادات العامة.',
         },
         help: {
-          label: 'المساعدة والدعم',
+          label: 'دليل الاستخدام',
           description: 'مركز المساعدة والتواصل مع فريق الدعم الفني.',
+        },
+        warehouses: {
+          label: 'المستودعات',
+          description: 'إدارة مواقع التخزين ونقاط الاستلام.',
+        },
+        inventory: {
+          label: 'المخزون',
+          description: 'متابعة كميات المخزون وتنبيهات النفاد.',
+        },
+        products: {
+          label: 'المنتجات',
+          description: 'إدارة كتالوج المنتجات والأوزان والأسعار.',
+        },
+        boxes: {
+          label: 'الصناديق',
+          description: 'إدارة مقاسات التغليف والصناديق المعتمدة.',
+        },
+        automation: {
+          label: 'الأتمتة',
+          description: 'قواعد الشحن التلقائي وتعيين الناقلين.',
+        },
+        codWallet: {
+          label: 'محفظة الدفع عند الاستلام',
+          description: 'متابعة تحصيلات COD والتسويات.',
+        },
+        transactions: {
+          label: 'المعاملات',
+          description: 'سجل الحركات المالية والقيود.',
+        },
+        loyalty: {
+          label: 'نقاط الولاء',
+          description: 'رصيد النقاط والمكافآت المكتسبة.',
+        },
+        tickets: {
+          label: 'التذاكر',
+          description: 'تذاكر الدعم الفني والمتابعة.',
         },
       },
     },
@@ -1469,8 +1514,44 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
           description: 'Business profile and workspace preferences.',
         },
         help: {
-          label: 'Help & Support',
+          label: 'User Guide & Help',
           description: 'Help center and technical support.',
+        },
+        warehouses: {
+          label: 'Warehouses',
+          description: 'Manage storage locations and pickup points.',
+        },
+        inventory: {
+          label: 'Inventory',
+          description: 'Track stock levels and low-stock alerts.',
+        },
+        products: {
+          label: 'Products',
+          description: 'Manage product catalog, SKUs, and weights.',
+        },
+        boxes: {
+          label: 'Boxes & Packaging',
+          description: 'Manage packaging dimensions and weight limits.',
+        },
+        automation: {
+          label: 'Automation',
+          description: 'Automated shipping and carrier assignment rules.',
+        },
+        codWallet: {
+          label: 'COD Wallet',
+          description: 'Track Cash-on-Delivery collections.',
+        },
+        transactions: {
+          label: 'Transactions',
+          description: 'Financial ledger and wallet transactions.',
+        },
+        loyalty: {
+          label: 'Loyalty Points',
+          description: 'Points balance and rewards history.',
+        },
+        tickets: {
+          label: 'Support Tickets',
+          description: 'Open and track support tickets.',
         },
       },
     },
