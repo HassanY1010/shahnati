@@ -71,7 +71,7 @@ export default function HomePage() {
       <main>
         {/* Hero Section */}
         <section className="relative overflow-hidden border-b border-[var(--shn-border)] bg-[var(--shn-bg-surface)]">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:py-24">
             <div className="lg:col-span-7">
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--shn-primary-border)] bg-[var(--shn-primary-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--shn-primary)]">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -119,38 +119,48 @@ export default function HomePage() {
               </ul>
             </div>
 
-            {/* Code-rendered Dashboard Preview */}
+            {/* Code-rendered Operational System Preview */}
             <div className="lg:col-span-5">
-              <div className="rounded-[var(--shn-radius-xl)] border border-[var(--shn-border)] bg-[var(--shn-bg-canvas)] p-5 shadow-md">
+              <div className="rounded-[var(--shn-radius-xl)] border border-[var(--shn-border)] bg-[var(--shn-bg-canvas)] p-5 shadow-md transition-transform duration-300 hover:-translate-y-0.5">
                 <div className="mb-4 flex items-center justify-between border-b border-[var(--shn-border)] pb-3">
-                  <span className="text-xs font-bold text-[var(--shn-ink-primary)]">
-                    {isAr ? 'لوحة تحكم التاجر' : 'Merchant Workspace'}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                    <span className="text-xs font-bold text-[var(--shn-ink-primary)]">
+                      {isAr ? 'نظام تشغيل شحنتي • لوحة التاجر' : 'Shahnati OS • Merchant Workspace'}
+                    </span>
+                  </div>
                   <span className="rounded-full bg-[var(--shn-primary-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--shn-primary)]">
-                    {isAr ? 'مباشر' : 'Live'}
+                    {isAr ? 'تشغيل فعلي' : 'Live Ops'}
                   </span>
                 </div>
                 <div className="grid gap-3">
-                  <div className="rounded-[var(--shn-radius-md)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-4">
-                    <p className="text-xs text-[var(--shn-ink-muted)]">
-                      {isAr ? 'مقارنة الأسعار الفورية' : 'Instant Rate Comparison'}
-                    </p>
-                    <p className="mt-1 text-sm font-bold text-[var(--shn-ink-primary)]">
-                      {isAr ? 'أرامكس • سمسا • أجنحة • زاجل' : 'Aramex • SMSA • Zajil'}
+                  <div className="rounded-[var(--shn-radius-md)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-4 transition-colors hover:border-[var(--shn-primary-border)]">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs text-[var(--shn-ink-muted)]">
+                        {isAr ? 'بوالص الشحن والتتبع' : 'Waybills & Live Tracking'}
+                      </p>
+                      <span className="font-mono text-[11px] text-[var(--shn-primary)]">PDF / ZPL</span>
+                    </div>
+                    <p className="mt-1.5 text-sm font-bold text-[var(--shn-ink-primary)]">
+                      {isAr ? 'إصدار فوري • متابعة المسار • إدارة المرتجعات' : 'Instant Labels • Live Milestones • Returns'}
                     </p>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-[var(--shn-radius-md)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="rounded-[var(--shn-radius-md)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-4 transition-colors hover:border-[var(--shn-primary-border)]">
                       <p className="text-xs text-[var(--shn-ink-muted)]">
-                        {isAr ? 'إصدار البوالص' : 'Label Issuance'}
+                        {isAr ? 'المحفظة المالية' : 'SAR Wallet'}
                       </p>
-                      <p className="mt-1 text-sm font-bold text-[var(--shn-primary)]">PDF / ZPL</p>
+                      <p className="mt-1 text-sm font-bold text-emerald-600">
+                        {isAr ? 'تسوية COD وقيود مزدوجة' : 'COD & Double-Entry'}
+                      </p>
                     </div>
-                    <div className="rounded-[var(--shn-radius-md)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-4">
+                    <div className="rounded-[var(--shn-radius-md)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-4 transition-colors hover:border-[var(--shn-primary-border)]">
                       <p className="text-xs text-[var(--shn-ink-muted)]">
-                        {isAr ? 'تسوية COD' : 'COD Settlement'}
+                        {isAr ? 'التقارير والمستودعات' : 'Reports & Warehouses'}
                       </p>
-                      <p className="mt-1 text-sm font-bold text-emerald-600">SAR Wallet</p>
+                      <p className="mt-1 text-sm font-bold text-[var(--shn-primary)]">
+                        {isAr ? 'مخزون • منتجات • أتمتة' : 'Inventory • Products • Rules'}
+                      </p>
                     </div>
                   </div>
                 </div>
