@@ -13,6 +13,7 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
+import { SimpleBarChart } from '@/components/charts/AnalyticsCharts';
 import { useLocale } from '@/components/layout/LocaleProvider';
 import {
   Alert,
@@ -311,6 +312,24 @@ export default function AdminOverviewPage() {
           </>
         ) : null}
       </div>
+
+      {overview ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{dict.admin.analyticsTitle}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <SimpleBarChart
+              emptyLabel={dict.common.noData}
+              data={[
+                { label: dict.adminAnalyticsPage.merchantsTotal, value: overview.platformOverview.totalMerchants },
+                { label: dict.adminAnalyticsPage.activeSubs, value: overview.platformOverview.activeMerchants },
+                { label: dict.adminAnalyticsPage.totalShipments, value: overview.shippingOperations.totalShipments },
+              ]}
+            />
+          </CardContent>
+        </Card>
+      ) : null}
 
       {/* Recent Audit Logs */}
       <Card>

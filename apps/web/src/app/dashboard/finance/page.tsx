@@ -9,6 +9,7 @@ import type {
   WalletSummaryDto,
   WalletTransactionDto,
 } from '@shahnati/shared';
+import { SimpleBarChart } from '@/components/charts/AnalyticsCharts';
 import { useLocale } from '@/components/layout/LocaleProvider';
 import {
   Alert,
@@ -114,6 +115,24 @@ export default function MerchantFinancePage() {
           </CardContent>
         </Card>
       </div>
+
+      {wallet ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{t.title}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <SimpleBarChart
+              emptyLabel={dict.common.noData}
+              data={[
+                { label: t.availableBalance, value: Number(wallet.availableBalance) || 0 },
+                { label: t.pendingCodBalance, value: Number(wallet.pendingCodBalance) || 0 },
+                { label: t.reservedBalance, value: Number(wallet.reservedBalance) || 0 },
+              ]}
+            />
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Tabs
         activeTab={activeTab}

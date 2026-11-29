@@ -19,9 +19,25 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'شحنتي | Shahnati — Enterprise Shipping Aggregation',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'https://shahnati-web.onrender.com'),
+  title: 'شحنتي | Shahnati — منصة تجميع وإدارة الشحن للمتاجر',
   description:
-    'منصة شحنتي لتجميع وإدارة خدمات الشحن والتوصيل في المملكة العربية السعودية',
+    'أدر جميع شركات الشحن وبوالص التوصيل، قارن الأسعار الفورية، وتابع تسويات الدفع عند الاستلام (COD) والمحفظة المالية من منصة واحدة.',
+  openGraph: {
+    type: 'website',
+    locale: 'ar_SA',
+    url: 'https://shahnati-web.onrender.com',
+    siteName: 'شحنتي | SHAHNATI',
+    title: 'شحنتي | منصة تجميع وإدارة الشحن للمتاجر الإلكترونية',
+    description:
+      'قارن أسعار الشحن الفورية، أصدر بوالص PDF، تتبع شحناتك لحظياً، واضبط محفظتك المالية وتسويات COD في منصة واحدة.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'شحنتي | Shahnati — Enterprise Shipping Aggregation',
+    description:
+      'منصة شحنتي لتجميع وإدارة خدمات الشحن والتوصيل في المملكة العربية السعودية.',
+  },
 };
 
 export default function RootLayout({

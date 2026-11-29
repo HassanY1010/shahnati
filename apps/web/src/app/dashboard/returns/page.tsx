@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Plus, RotateCcw, Search } from 'lucide-react';
 import type { PaginatedResponse, ReturnRequestDto, ReturnStatusType } from '@shahnati/shared';
+import { SimpleDonutChart } from '@/components/charts/AnalyticsCharts';
 import { useLocale } from '@/components/layout/LocaleProvider';
 import {
   Alert,
@@ -11,6 +12,8 @@ import {
   Button,
   Card,
   CardContent,
+  CardHeader,
+  CardTitle,
   EmptyState,
   Input,
   PageHeader,
@@ -117,6 +120,27 @@ export default function ReturnsListPage() {
       />
 
       {error ? <Alert variant="danger">{error}</Alert> : null}
+
+      {returnsList.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              {dict.returnsPage.title}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <SimpleDonutChart
+              emptyLabel={dict.common.noData}
+              data={Object.entries(
+                returnsList.reduce<Record<string, number>>((acc, r) => {
+                  acc[r.status] = (acc[r.status] ?? 0) + 1;
+                  return acc;
+                }, {}),
+              ).map(([status, count]) => ({ label: status, value: count }))}
+            />
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card>
         <CardContent className="pt-6 space-y-4">

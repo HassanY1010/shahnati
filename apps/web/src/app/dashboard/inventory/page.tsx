@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Boxes, Plus } from 'lucide-react';
+import { SimpleBarChart } from '@/components/charts/AnalyticsCharts';
 import { useLocale } from '@/components/layout/LocaleProvider';
 import {
   Alert,
@@ -150,6 +151,25 @@ export default function InventoryPage() {
                 <Button type="submit">{dict.common.save}</Button>
               </div>
             </form>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {items.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              {isAr ? 'مستويات المخزون الحالية' : 'Current Stock Levels'}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <SimpleBarChart
+              emptyLabel={dict.common.noData}
+              data={items.slice(0, 8).map((item) => ({
+                label: item.product.sku,
+                value: item.quantity,
+              }))}
+            />
           </CardContent>
         </Card>
       ) : null}

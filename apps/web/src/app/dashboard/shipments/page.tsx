@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Package, Plus, RefreshCw, Search } from 'lucide-react';
 import type { PaginatedResponse, ShipmentDto, ShipmentStatusType } from '@shahnati/shared';
+import { SimpleBarChart } from '@/components/charts/AnalyticsCharts';
 import { useLocale } from '@/components/layout/LocaleProvider';
 import {
   Alert,
@@ -11,6 +12,8 @@ import {
   Button,
   Card,
   CardContent,
+  CardHeader,
+  CardTitle,
   EmptyState,
   Input,
   PageHeader,
@@ -163,6 +166,30 @@ export default function ShipmentsListPage() {
 
       {error ? <Alert variant="danger">{error}</Alert> : null}
       {syncNotice ? <Alert variant="info">{syncNotice}</Alert> : null}
+
+      {shipments.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              {locale === 'ar' ? 'توزيع حالات الشحنات' : 'Shipments by Status'}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <SimpleBarChart
+              emptyLabel={dict.common.noData}
+              data={Object.entries(
+                shipments.reduce<Record<string, number>>((acc, s) => {
+                  acc[s.shipmentStatus] = (acc[s.shipmentStatus] ?? 0) + 1;
+                  return acc;
+                }, {}),
+              ).map(([status, count]) => ({
+                label: t.statusLabels[status] ?? status,
+                value: count,
+              }))}
+            />
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card>
         <CardContent className="pt-6 space-y-4">

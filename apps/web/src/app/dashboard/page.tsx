@@ -12,6 +12,10 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react';
+import {
+  SimpleBarChart,
+  SimpleDonutChart,
+} from '@/components/charts/AnalyticsCharts';
 import { useLocale } from '@/components/layout/LocaleProvider';
 import {
   Alert,
@@ -266,6 +270,56 @@ export default function DashboardOverviewPage() {
             </Card>
           </div>
         ) : null
+      ) : null}
+
+      {/* Analytics Charts (only shown if analytics:read is granted) */}
+      {canViewAnalytics && overview ? (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">
+                {locale === 'ar' ? 'توزيع حالات الشحنات' : 'Shipment Status Distribution'}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <SimpleDonutChart
+                emptyLabel={dict.common.noData}
+                data={[
+                  {
+                    label: dict.shipmentsPage.statusLabels.IN_TRANSIT ?? 'In Progress',
+                    value: overview.shipments.inProgress,
+                  },
+                  {
+                    label: dict.shipmentsPage.statusLabels.DELIVERED ?? 'Delivered',
+                    value: overview.shipments.delivered,
+                  },
+                  {
+                    label: dict.shipmentsPage.statusLabels.FAILED ?? 'Failed',
+                    value: overview.shipments.failed,
+                  },
+                ].filter((d) => d.value > 0)}
+              />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">
+                {locale === 'ar' ? 'ملخص حالات الطلبات' : 'Orders Breakdown'}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <SimpleBarChart
+                emptyLabel={dict.common.noData}
+                data={[
+                  { label: locale === 'ar' ? 'جديد' : 'New', value: overview.orders.new },
+                  { label: locale === 'ar' ? 'مكتمل' : 'Completed', value: overview.orders.completed },
+                  { label: locale === 'ar' ? 'ملغي' : 'Canceled', value: overview.orders.canceled },
+                ]}
+              />
+            </CardContent>
+          </Card>
+        </div>
       ) : null}
 
       {/* Quick Actions (filtered by permissions) */}
