@@ -1,0 +1,37 @@
+{
+  "name": "shahnati",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SHAHNATI — Enterprise Shipping Aggregation SaaS Platform",
+  "packageManager": "pnpm@10.33.1",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @shahnati/api --filter @shahnati/web dev",
+    "dev:api": "pnpm --filter @shahnati/api dev",
+    "dev:web": "pnpm --filter @shahnati/web dev",
+    "build": "pnpm --filter @shahnati/shared build && pnpm --filter @shahnati/api build && pnpm --filter @shahnati/web build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "prisma:generate": "pnpm --filter @shahnati/api prisma:generate",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,js,mjs,json,css,md}\" \"packages/**/*.{ts,json,md}\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "argon2",
+      "prisma",
+      "esbuild",
+      "msgpackr-extract"
+    ]
+  }
+}

@@ -1,0 +1,1687 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum MerchantStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum MembershipStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum RoleScope {
+  PLATFORM
+  TENANT
+}
+
+enum StorePlatform {
+  SALLA
+  ZID
+  SHOPIFY
+  CUSTOM_API
+  MANUAL
+}
+
+enum StoreStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum StoreIntegrationStatus {
+  NOT_CONNECTED
+  CONNECTED
+  ERROR
+  DISABLED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  READY_FOR_SHIPPING
+  CANCELLED
+}
+
+enum PaymentMethod {
+  PREPAID
+  COD
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum OrderSource {
+  MANUAL
+  STORE_SYNC
+  CSV_IMPORT
+  XLSX_IMPORT
+  API
+}
+
+enum ImportJobStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum CarrierEnvironment {
+  DEMO
+  SANDBOX
+  PRODUCTION
+}
+
+enum CarrierStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum CarrierAccountStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum CarrierConnectionStatus {
+  NOT_CONFIGURED
+  SIMULATED_READY
+  CONNECTED
+  ERROR
+  DISABLED
+}
+
+enum WebhookEventStatus {
+  RECEIVED
+  PROCESSED
+  REJECTED
+  FAILED
+}
+
+enum RateSource {
+  CARRIER_API
+  RATE_CARD
+  DEMO_SIMULATED
+}
+
+enum QuoteStatus {
+  VALID
+  EXPIRED
+  REJECTED
+  FAILED
+}
+
+enum MarkupType {
+  FLAT
+  PERCENT
+}
+
+enum ServiceDeliveryType {
+  EXPRESS
+  STANDARD
+  ECONOMY
+}
+
+enum ShipmentStatus {
+  DRAFT
+  PENDING_BOOKING
+  BOOKING
+  BOOKED
+  BOOKING_UNKNOWN
+  LABEL_PENDING
+  LABEL_READY
+  FAILED
+  CANCEL_PENDING
+  CANCELLED
+  PICKED_UP
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERY_FAILED
+  DELIVERED
+  RETURNED
+}
+
+enum TrackingEventType {
+  SHIPMENT_CREATED
+  PICKED_UP
+  IN_TRANSIT
+  ARRIVED_AT_FACILITY
+  OUT_FOR_DELIVERY
+  DELIVERY_ATTEMPT_FAILED
+  DELIVERED
+  RETURN_INITIATED
+  RETURNED_TO_SENDER
+  EXCEPTION
+  UNKNOWN
+}
+
+enum TrackingEventSource {
+  WEBHOOK
+  POLLING
+  MANUAL
+  DEMO
+}
+
+enum TrackingSyncStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum ReturnStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  LABEL_PENDING
+  LABEL_READY
+  PICKUP_SCHEDULED
+  IN_TRANSIT
+  RECEIVED
+  INSPECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum LedgerAccountCategory {
+  ASSET
+  LIABILITY
+  REVENUE
+  EXPENSE
+}
+
+enum PostingDirection {
+  DEBIT
+  CREDIT
+}
+
+enum JournalReferenceType {
+  SHIPMENT_CHARGE
+  COD_COLLECTION
+  COD_REMITTANCE
+  WALLET_TOPUP
+  RETURN_REFUND
+  SETTLEMENT_RESERVE
+  SETTLEMENT_PAYOUT
+  SETTLEMENT_RELEASE
+  REVERSAL
+  ADJUSTMENT
+}
+
+enum WalletTransactionType {
+  TOPUP
+  SHIPMENT_CHARGE
+  COD_PENDING
+  COD_SETTLED
+  RESERVE
+  RELEASE
+  PAYOUT
+  REFUND
+  REVERSAL
+}
+
+enum CodStatus {
+  PENDING
+  COLLECTED
+  PARTIALLY_REMITTED
+  REMITTED
+  SETTLED
+  FAILED
+  DISPUTED
+  REVERSED
+}
+
+enum SettlementStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  PAID
+  REJECTED
+  CANCELLED
+}
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+  QUARTERLY
+  CUSTOM
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+  CANCELED
+  EXPIRED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  OPEN
+  PAID
+  VOID
+  OVERDUE
+}
+
+enum PaymentAttemptStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+}
+
+enum NotificationDeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED_UNCONFIGURED
+  SKIPPED_PREFERENCE
+}
+
+enum LabelFormat {
+  PDF
+  ZPL
+}
+
+enum LabelStatus {
+  PENDING
+  READY
+  FAILED
+}
+
+enum ShipmentOperationType {
+  CREATE_REQUESTED
+  CARRIER_BOOKING_REQUESTED
+  CARRIER_BOOKING_CONFIRMED
+  CARRIER_BOOKING_UNKNOWN
+  LABEL_REQUESTED
+  LABEL_STORED
+  CANCEL_REQUESTED
+  CANCEL_CONFIRMED
+  FAILED
+}
+
+model SystemSetting {
+  key         String   @id
+  value       Json
+  description String?
+  updatedBy   String?  @map("updated_by")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}
+
+model User {
+  id              String           @id @default(uuid()) @db.Uuid
+  email           String           @unique
+  phone           String?
+  passwordHash    String           @map("password_hash")
+  fullName        String           @map("full_name")
+  isActive        Boolean          @default(true) @map("is_active")
+  emailVerifiedAt DateTime?        @map("email_verified_at")
+  lastLoginAt     DateTime?        @map("last_login_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  userRoles       UserRole[]
+  memberships     MerchantMember[]
+  refreshSessions RefreshSession[]
+
+  @@index([isActive])
+  @@map("users")
+}
+
+model Merchant {
+  id                String         @id @default(uuid()) @db.Uuid
+  name              String
+  slug              String         @unique
+  status            MerchantStatus @default(ACTIVE)
+  businessType      String?        @map("business_type")
+  email             String?
+  phone             String?
+  city              String?
+  address           String?
+  vatNumber         String?        @map("vat_number")
+  crNumber          String?        @map("cr_number")
+  settings          Json?
+  suspendedAt       DateTime?      @map("suspended_at")
+  suspendedByUserId String?        @map("suspended_by_user_id") @db.Uuid
+  suspensionReason  String?        @map("suspension_reason")
+  isDemoData        Boolean        @default(false) @map("is_demo_data")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  members         MerchantMember[]
+  auditLogs       AuditLog[]
+  stores          Store[]
+  customers       Customer[]
+  orders          Order[]
+  orderImportJobs OrderImportJob[]
+  carrierAccounts CarrierAccount[]
+  shippingRates   ShippingRate[]
+  pricingConfig   ShippingPricingConfig?
+  shippingQuotes  ShippingQuote[]
+  shipments       Shipment[]
+  returnRequests  ReturnRequest[]
+  wallet          Wallet?
+  ledgerAccounts  LedgerAccount[]
+  codCollections  CodCollection[]
+  settlements     Settlement[]
+  subscriptions   MerchantSubscription[]
+  invoices        SubscriptionInvoice[]
+  notifications   Notification[]
+
+  @@index([status])
+  @@index([name])
+  @@map("merchants")
+}
+
+model Store {
+  id                   String                 @id @default(uuid()) @db.Uuid
+  merchantId           String                 @map("merchant_id") @db.Uuid
+  name                 String
+  platform             StorePlatform
+  externalStoreId      String?                @map("external_store_id")
+  storeUrl             String?                @map("store_url")
+  businessType         String?                @map("business_type")
+  city                 String?
+  status               StoreStatus            @default(ACTIVE)
+  integrationStatus    StoreIntegrationStatus @default(NOT_CONNECTED) @map("integration_status")
+  encryptedCredentials String?                @map("encrypted_credentials")
+  settings             Json?
+  lastSyncAt           DateTime?              @map("last_sync_at")
+  lastSyncStatus       String?                @map("last_sync_status")
+  lastSyncError        String?                @map("last_sync_error")
+  deletedAt            DateTime?              @map("deleted_at")
+  createdAt            DateTime               @default(now()) @map("created_at")
+  updatedAt            DateTime               @updatedAt @map("updated_at")
+
+  merchant   Merchant         @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  orders     Order[]
+  importJobs OrderImportJob[]
+
+  @@unique([merchantId, platform, externalStoreId])
+  @@index([merchantId, status])
+  @@map("stores")
+}
+
+model Customer {
+  id         String   @id @default(uuid()) @db.Uuid
+  merchantId String   @map("merchant_id") @db.Uuid
+  name       String
+  phone      String
+  email      String?
+  city       String?
+  address    String?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  orders   Order[]
+
+  @@unique([merchantId, phone])
+  @@index([merchantId, name])
+  @@map("customers")
+}
+
+model Order {
+  id                 String        @id @default(uuid()) @db.Uuid
+  merchantId         String        @map("merchant_id") @db.Uuid
+  storeId            String?       @map("store_id") @db.Uuid
+  customerId         String?       @map("customer_id") @db.Uuid
+  orderNumber        String        @map("order_number")
+  externalOrderId    String?       @map("external_order_id")
+  status             OrderStatus   @default(PENDING)
+  paymentMethod      PaymentMethod @default(PREPAID) @map("payment_method")
+  paymentStatus      PaymentStatus @default(PENDING) @map("payment_status")
+  subtotal           Decimal       @db.Decimal(12, 2)
+  shippingAmount     Decimal       @default(0) @map("shipping_amount") @db.Decimal(12, 2)
+  discountAmount     Decimal       @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  taxAmount          Decimal       @default(0) @map("tax_amount") @db.Decimal(12, 2)
+  totalAmount        Decimal       @map("total_amount") @db.Decimal(12, 2)
+  currency           String        @default("SAR")
+  customerNotes      String?       @map("customer_notes")
+  cancellationReason String?       @map("cancellation_reason")
+  cancelledAt        DateTime?     @map("cancelled_at")
+  source             OrderSource   @default(MANUAL)
+  idempotencyKey     String?       @map("idempotency_key")
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+
+  merchant Merchant    @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  store    Store?      @relation(fields: [storeId], references: [id], onDelete: SetNull)
+  customer Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  items    OrderItem[]
+
+  @@unique([merchantId, orderNumber])
+  @@unique([merchantId, idempotencyKey])
+  @@unique([merchantId, storeId, externalOrderId])
+  @@index([merchantId, status])
+  @@index([merchantId, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                String  @id @default(uuid()) @db.Uuid
+  orderId           String  @map("order_id") @db.Uuid
+  name              String
+  sku               String?
+  externalProductId String? @map("external_product_id")
+  quantity          Int
+  unitPrice         Decimal @map("unit_price") @db.Decimal(12, 2)
+  discountAmount    Decimal @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  taxAmount         Decimal @default(0) @map("tax_amount") @db.Decimal(12, 2)
+  totalAmount       Decimal @map("total_amount") @db.Decimal(12, 2)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model OrderImportJob {
+  id             String          @id @default(uuid()) @db.Uuid
+  merchantId     String          @map("merchant_id") @db.Uuid
+  actorUserId    String          @map("actor_user_id") @db.Uuid
+  storeId        String?         @map("store_id") @db.Uuid
+  fileName       String          @map("file_name")
+  fileType       String          @map("file_type")
+  fileSizeBytes  Int             @map("file_size_bytes")
+  storagePath    String          @map("storage_path")
+  idempotencyKey String          @map("idempotency_key")
+  status         ImportJobStatus @default(QUEUED)
+  totalRows      Int             @default(0) @map("total_rows")
+  successCount   Int             @default(0) @map("success_count")
+  failedCount    Int             @default(0) @map("failed_count")
+  skippedCount   Int             @default(0) @map("skipped_count")
+  rowErrors      Json?           @map("row_errors")
+  errorMessage   String?         @map("error_message")
+  startedAt      DateTime?       @map("started_at")
+  completedAt    DateTime?       @map("completed_at")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  store    Store?   @relation(fields: [storeId], references: [id], onDelete: SetNull)
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([merchantId, createdAt])
+  @@map("order_import_jobs")
+}
+
+model Carrier {
+  id            String             @id @default(uuid()) @db.Uuid
+  code          String             @unique
+  nameAr        String             @map("name_ar")
+  nameEn        String             @map("name_en")
+  descriptionAr String?            @map("description_ar")
+  descriptionEn String?            @map("description_en")
+  environment   CarrierEnvironment @default(DEMO)
+  isDemo        Boolean            @default(false) @map("is_demo")
+  status        CarrierStatus      @default(ACTIVE)
+  adapterKey    String             @map("adapter_key")
+  createdAt     DateTime           @default(now()) @map("created_at")
+  updatedAt     DateTime           @updatedAt @map("updated_at")
+
+  capability       CarrierCapability?
+  accounts         CarrierAccount[]
+  webhookEvents    CarrierWebhookEvent[]
+  syncLogs         CarrierSyncLog[]
+  shippingServices ShippingService[]
+  shippingRates    ShippingRate[]
+  shippingQuotes   ShippingQuote[]
+  shipments        Shipment[]
+  trackingEvents   TrackingEvent[]
+  trackingSyncJobs TrackingSyncJob[]
+  ledgerAccounts   LedgerAccount[]
+  codCollections   CodCollection[]
+  codRemittances   CodRemittance[]
+
+  @@index([status, isDemo])
+  @@map("carriers")
+}
+
+model CarrierCapability {
+  id                     String   @id @default(uuid()) @db.Uuid
+  carrierId              String   @unique @map("carrier_id") @db.Uuid
+  supportsCreateShipment Boolean  @default(false) @map("supports_create_shipment")
+  supportsCancelShipment Boolean  @default(false) @map("supports_cancel_shipment")
+  supportsTracking       Boolean  @default(false) @map("supports_tracking")
+  supportsLabels         Boolean  @default(false) @map("supports_labels")
+  supportsReturns        Boolean  @default(false) @map("supports_returns")
+  supportsCod            Boolean  @default(false) @map("supports_cod")
+  supportsWebhooks       Boolean  @default(false) @map("supports_webhooks")
+  maxWeightKg            Decimal  @default(30) @map("max_weight_kg") @db.Decimal(10, 3)
+  supportedRegions       Json?    @map("supported_regions")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  carrier Carrier @relation(fields: [carrierId], references: [id], onDelete: Cascade)
+
+  @@map("carrier_capabilities")
+}
+
+model CarrierAccount {
+  id                   String                  @id @default(uuid()) @db.Uuid
+  merchantId           String                  @map("merchant_id") @db.Uuid
+  carrierId            String                  @map("carrier_id") @db.Uuid
+  accountLabel         String                  @map("account_label")
+  externalAccountId    String?                 @map("external_account_id")
+  status               CarrierAccountStatus    @default(ACTIVE)
+  connectionStatus     CarrierConnectionStatus @default(NOT_CONFIGURED) @map("connection_status")
+  encryptedCredentials String?                 @map("encrypted_credentials")
+  settings             Json?
+  lastTestedAt         DateTime?               @map("last_tested_at")
+  lastTestMessage      String?                 @map("last_test_message")
+  deletedAt            DateTime?               @map("deleted_at")
+  createdAt            DateTime                @default(now()) @map("created_at")
+  updatedAt            DateTime                @updatedAt @map("updated_at")
+
+  merchant Merchant         @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  carrier  Carrier          @relation(fields: [carrierId], references: [id], onDelete: Restrict)
+  syncLogs CarrierSyncLog[]
+
+  @@unique([merchantId, carrierId, accountLabel])
+  @@index([merchantId, status])
+  @@map("carrier_accounts")
+}
+
+model CarrierWebhookEvent {
+  id              String             @id @default(uuid()) @db.Uuid
+  carrierId       String             @map("carrier_id") @db.Uuid
+  carrierCode     String             @map("carrier_code")
+  externalEventId String             @map("external_event_id")
+  eventType       String             @map("event_type")
+  signatureValid  Boolean            @default(false) @map("signature_valid")
+  status          WebhookEventStatus @default(RECEIVED)
+  payload         Json
+  errorMessage    String?            @map("error_message")
+  receivedAt      DateTime           @default(now()) @map("received_at")
+  processedAt     DateTime?          @map("processed_at")
+
+  carrier Carrier @relation(fields: [carrierId], references: [id], onDelete: Cascade)
+
+  @@unique([carrierId, externalEventId])
+  @@index([carrierCode, receivedAt])
+  @@map("carrier_webhook_events")
+}
+
+model CarrierSyncLog {
+  id               String   @id @default(uuid()) @db.Uuid
+  carrierId        String   @map("carrier_id") @db.Uuid
+  carrierAccountId String?  @map("carrier_account_id") @db.Uuid
+  merchantId       String?  @map("merchant_id") @db.Uuid
+  operation        String
+  isSuccess        Boolean  @map("is_success")
+  durationMs       Int      @map("duration_ms")
+  errorCategory    String?  @map("error_category")
+  message          String?
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  carrier        Carrier         @relation(fields: [carrierId], references: [id], onDelete: Cascade)
+  carrierAccount CarrierAccount? @relation(fields: [carrierAccountId], references: [id], onDelete: SetNull)
+
+  @@index([merchantId, createdAt])
+  @@index([carrierId, createdAt])
+  @@map("carrier_sync_logs")
+}
+
+model ShippingZone {
+  id        String   @id @default(uuid()) @db.Uuid
+  code      String   @unique
+  nameAr    String   @map("name_ar")
+  nameEn    String   @map("name_en")
+  cities    Json
+  isRemote  Boolean  @default(false) @map("is_remote")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  originRules      ShippingRateRule[] @relation("OriginZone")
+  destinationRules ShippingRateRule[] @relation("DestinationZone")
+
+  @@index([isActive])
+  @@map("shipping_zones")
+}
+
+model ShippingService {
+  id                       String              @id @default(uuid()) @db.Uuid
+  carrierId                String              @map("carrier_id") @db.Uuid
+  code                     String
+  nameAr                   String              @map("name_ar")
+  nameEn                   String              @map("name_en")
+  deliveryType             ServiceDeliveryType @default(STANDARD) @map("delivery_type")
+  volumetricDivisor        Int                 @default(5000) @map("volumetric_divisor")
+  minChargeableWeightKg    Decimal             @default(0.5) @map("min_chargeable_weight_kg") @db.Decimal(10, 3)
+  estimatedDaysMin         Int?                @map("estimated_days_min")
+  estimatedDaysMax         Int?                @map("estimated_days_max")
+  isActive                 Boolean             @default(true) @map("is_active")
+  createdAt                DateTime            @default(now()) @map("created_at")
+  updatedAt                DateTime            @updatedAt @map("updated_at")
+
+  carrier        Carrier         @relation(fields: [carrierId], references: [id], onDelete: Cascade)
+  shippingRates  ShippingRate[]
+  shippingQuotes ShippingQuote[]
+
+  @@unique([carrierId, code])
+  @@index([carrierId, isActive])
+  @@map("shipping_services")
+}
+
+model ShippingRate {
+  id         String     @id @default(uuid()) @db.Uuid
+  merchantId String?    @map("merchant_id") @db.Uuid
+  carrierId  String     @map("carrier_id") @db.Uuid
+  serviceId  String     @map("service_id") @db.Uuid
+  name       String
+  source     RateSource @default(RATE_CARD)
+  currency   String     @default("SAR")
+  isActive   Boolean    @default(true) @map("is_active")
+  validFrom  DateTime?  @map("valid_from")
+  validTo    DateTime?  @map("valid_to")
+  createdAt  DateTime   @default(now()) @map("created_at")
+  updatedAt  DateTime   @updatedAt @map("updated_at")
+
+  merchant Merchant?          @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  carrier  Carrier            @relation(fields: [carrierId], references: [id], onDelete: Cascade)
+  service  ShippingService    @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  rules    ShippingRateRule[]
+
+  @@index([merchantId, isActive])
+  @@index([carrierId, serviceId, isActive])
+  @@map("shipping_rates")
+}
+
+model ShippingRateRule {
+  id                   String   @id @default(uuid()) @db.Uuid
+  rateId               String   @map("rate_id") @db.Uuid
+  originZoneId         String?  @map("origin_zone_id") @db.Uuid
+  destinationZoneId    String?  @map("destination_zone_id") @db.Uuid
+  minWeightKg          Decimal  @default(0) @map("min_weight_kg") @db.Decimal(10, 3)
+  maxWeightKg          Decimal  @default(50) @map("max_weight_kg") @db.Decimal(10, 3)
+  baseWeightKg         Decimal  @default(5) @map("base_weight_kg") @db.Decimal(10, 3)
+  basePrice            Decimal  @map("base_price") @db.Decimal(12, 2)
+  extraKgPrice         Decimal  @default(0) @map("extra_kg_price") @db.Decimal(12, 2)
+  remoteAreaFee        Decimal  @default(0) @map("remote_area_fee") @db.Decimal(12, 2)
+  codFeeFlat           Decimal  @default(0) @map("cod_fee_flat") @db.Decimal(12, 2)
+  codFeePercent        Decimal  @default(0) @map("cod_fee_percent") @db.Decimal(6, 4)
+  fuelSurchargePercent Decimal  @default(0) @map("fuel_surcharge_percent") @db.Decimal(6, 4)
+  insurancePercent     Decimal  @default(0) @map("insurance_percent") @db.Decimal(6, 4)
+  isActive             Boolean  @default(true) @map("is_active")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  rate            ShippingRate  @relation(fields: [rateId], references: [id], onDelete: Cascade)
+  originZone      ShippingZone? @relation("OriginZone", fields: [originZoneId], references: [id], onDelete: SetNull)
+  destinationZone ShippingZone? @relation("DestinationZone", fields: [destinationZoneId], references: [id], onDelete: SetNull)
+
+  @@index([rateId, isActive])
+  @@map("shipping_rate_rules")
+}
+
+model ShippingPricingConfig {
+  id          String     @id @default(uuid()) @db.Uuid
+  merchantId  String     @unique @map("merchant_id") @db.Uuid
+  markupType  MarkupType @default(FLAT) @map("markup_type")
+  markupValue Decimal    @default(0) @map("markup_value") @db.Decimal(12, 2)
+  vatPercent  Decimal    @default(15) @map("vat_percent") @db.Decimal(5, 2)
+  applyVat    Boolean    @default(true) @map("apply_vat")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@map("shipping_pricing_configs")
+}
+
+model ShippingQuote {
+  id                   String        @id @default(uuid()) @db.Uuid
+  merchantId           String        @map("merchant_id") @db.Uuid
+  orderId              String?       @map("order_id") @db.Uuid
+  carrierId            String        @map("carrier_id") @db.Uuid
+  serviceId            String?       @map("service_id") @db.Uuid
+  requestHash          String        @map("request_hash")
+  idempotencyKey       String?       @map("idempotency_key")
+  originCity           String        @map("origin_city")
+  destinationCity      String        @map("destination_city")
+  actualWeightKg       Decimal       @map("actual_weight_kg") @db.Decimal(10, 3)
+  volumetricWeightKg   Decimal       @map("volumetric_weight_kg") @db.Decimal(10, 3)
+  chargeableWeightKg   Decimal       @map("chargeable_weight_kg") @db.Decimal(10, 3)
+  paymentMethod        PaymentMethod @map("payment_method")
+  codAmount            Decimal       @default(0) @map("cod_amount") @db.Decimal(12, 2)
+  basePrice            Decimal       @map("base_price") @db.Decimal(12, 2)
+  additionalCharges    Decimal       @default(0) @map("additional_charges") @db.Decimal(12, 2)
+  markupAmount         Decimal       @default(0) @map("markup_amount") @db.Decimal(12, 2)
+  subtotalBeforeVat    Decimal       @map("subtotal_before_vat") @db.Decimal(12, 2)
+  vatAmount            Decimal       @default(0) @map("vat_amount") @db.Decimal(12, 2)
+  totalPrice           Decimal       @map("total_price") @db.Decimal(12, 2)
+  currency             String        @default("SAR")
+  estimatedDaysMin     Int?          @map("estimated_days_min")
+  estimatedDaysMax     Int?          @map("estimated_days_max")
+  source               RateSource
+  isDemo               Boolean       @default(false) @map("is_demo")
+  status               QuoteStatus   @default(VALID)
+  failureReason        String?       @map("failure_reason")
+  calculationBreakdown Json          @map("calculation_breakdown")
+  expiresAt            DateTime      @map("expires_at")
+  createdAt            DateTime      @default(now()) @map("created_at")
+
+  merchant Merchant            @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  carrier  Carrier             @relation(fields: [carrierId], references: [id], onDelete: Restrict)
+  service  ShippingService?    @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  items    ShippingQuoteItem[]
+
+  @@unique([merchantId, idempotencyKey, carrierId, serviceId])
+  @@index([merchantId, createdAt])
+  @@index([merchantId, orderId])
+  @@map("shipping_quotes")
+}
+
+model ShippingQuoteItem {
+  id       String  @id @default(uuid()) @db.Uuid
+  quoteId  String  @map("quote_id") @db.Uuid
+  code     String
+  labelAr  String  @map("label_ar")
+  labelEn  String  @map("label_en")
+  amount   Decimal @db.Decimal(12, 2)
+  taxable  Boolean @default(true)
+
+  quote ShippingQuote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  @@index([quoteId])
+  @@map("shipping_quote_items")
+}
+
+model Shipment {
+  id                     String         @id @default(uuid()) @db.Uuid
+  merchantId             String         @map("merchant_id") @db.Uuid
+  orderId                String         @map("order_id") @db.Uuid
+  carrierId              String         @map("carrier_id") @db.Uuid
+  carrierAccountId       String?        @map("carrier_account_id") @db.Uuid
+  shippingQuoteId        String         @map("shipping_quote_id") @db.Uuid
+  serviceId              String?        @map("service_id") @db.Uuid
+  internalShipmentNumber String         @unique @map("internal_shipment_number")
+  carrierReference       String?        @map("carrier_reference")
+  trackingNumber         String?        @map("tracking_number")
+  shipmentStatus         ShipmentStatus @default(DRAFT) @map("shipment_status")
+  paymentType            PaymentMethod  @map("payment_type")
+  declaredValue          Decimal        @default(0) @map("declared_value") @db.Decimal(12, 2)
+  shippingCost           Decimal        @map("shipping_cost") @db.Decimal(12, 2)
+  currency               String         @default("SAR")
+  isDemo                 Boolean        @default(false) @map("is_demo")
+  pickupAddress          Json           @map("pickup_address")
+  deliveryAddress        Json           @map("delivery_address")
+  packageSnapshot        Json           @map("package_snapshot")
+  idempotencyKey         String?        @map("idempotency_key")
+  bookingIdempotencyKey  String?        @map("booking_idempotency_key")
+  bookedAt              DateTime?      @map("booked_at")
+  cancelledAt           DateTime?      @map("cancelled_at")
+  deliveredAt           DateTime?      @map("delivered_at")
+  lastTrackingEventAt   DateTime?      @map("last_tracking_event_at")
+  lastTrackingSyncAt    DateTime?      @map("last_tracking_sync_at")
+  lastTrackingSyncStatus String?       @map("last_tracking_sync_status")
+  lastTrackingSyncError  String?       @map("last_tracking_sync_error")
+  createdAt             DateTime       @default(now()) @map("created_at")
+  updatedAt             DateTime       @updatedAt @map("updated_at")
+
+  merchant         Merchant                @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  carrier          Carrier                 @relation(fields: [carrierId], references: [id], onDelete: Restrict)
+  items            ShipmentItem[]
+  label            ShipmentLabel?
+  operations       ShipmentOperation[]
+  statusHistory    ShipmentStatusHistory[]
+  trackingEvents   TrackingEvent[]
+  trackingSyncJobs TrackingSyncJob[]
+  returns          ReturnRequest[]
+
+  @@unique([merchantId, idempotencyKey])
+  @@unique([carrierId, trackingNumber])
+  @@index([merchantId, shipmentStatus])
+  @@index([merchantId, orderId])
+  @@index([carrierId, carrierReference])
+  @@map("shipments")
+}
+
+model ShipmentItem {
+  id          String  @id @default(uuid()) @db.Uuid
+  shipmentId  String  @map("shipment_id") @db.Uuid
+  orderItemId String? @map("order_item_id") @db.Uuid
+  name        String
+  sku         String?
+  quantity    Int
+  unitPrice   Decimal @map("unit_price") @db.Decimal(12, 2)
+  totalAmount Decimal @map("total_amount") @db.Decimal(12, 2)
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId])
+  @@map("shipment_items")
+}
+
+model ShipmentLabel {
+  id             String      @id @default(uuid()) @db.Uuid
+  shipmentId     String      @unique @map("shipment_id") @db.Uuid
+  merchantId     String      @map("merchant_id") @db.Uuid
+  storageBucket  String      @map("storage_bucket")
+  storagePath    String      @map("storage_path")
+  fileType       String      @map("file_type")
+  fileSize       Int         @map("file_size")
+  labelFormat    LabelFormat @default(PDF) @map("label_format")
+  checksumSha256 String      @map("checksum_sha256")
+  source         RateSource
+  status         LabelStatus @default(PENDING)
+  generatedAt    DateTime?   @map("generated_at")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([merchantId, shipmentId])
+  @@map("shipment_labels")
+}
+
+model ShipmentOperation {
+  id             String                @id @default(uuid()) @db.Uuid
+  shipmentId     String                @map("shipment_id") @db.Uuid
+  merchantId     String                @map("merchant_id") @db.Uuid
+  operationType  ShipmentOperationType @map("operation_type")
+  idempotencyKey String?               @map("idempotency_key")
+  isSuccess      Boolean               @map("is_success")
+  requestMeta    Json?                 @map("request_meta")
+  responseMeta   Json?                 @map("response_meta")
+  errorMessage   String?               @map("error_message")
+  createdAt      DateTime              @default(now()) @map("created_at")
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId, createdAt])
+  @@index([merchantId, createdAt])
+  @@map("shipment_operations")
+}
+
+model ShipmentStatusHistory {
+  id          String          @id @default(uuid()) @db.Uuid
+  shipmentId  String          @map("shipment_id") @db.Uuid
+  fromStatus  ShipmentStatus? @map("from_status")
+  toStatus    ShipmentStatus  @map("to_status")
+  actorUserId String?         @map("actor_user_id") @db.Uuid
+  source      String
+  reason      String?
+  metadata    Json?
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId, createdAt])
+  @@map("shipment_status_history")
+}
+
+model TrackingEvent {
+  id             String              @id @default(uuid()) @db.Uuid
+  shipmentId     String              @map("shipment_id") @db.Uuid
+  merchantId     String              @map("merchant_id") @db.Uuid
+  carrierId      String              @map("carrier_id") @db.Uuid
+  trackingNumber String              @map("tracking_number")
+  eventType      TrackingEventType   @map("event_type")
+  originalStatus String              @map("original_status")
+  descriptionAr  String?             @map("description_ar")
+  descriptionEn  String?             @map("description_en")
+  location       String?
+  eventTimestamp DateTime            @map("event_timestamp")
+  source         TrackingEventSource
+  rawPayload     Json?               @map("raw_payload")
+  idempotencyKey String              @map("idempotency_key")
+  createdAt      DateTime            @default(now()) @map("created_at")
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  carrier  Carrier  @relation(fields: [carrierId], references: [id], onDelete: Restrict)
+
+  @@unique([shipmentId, idempotencyKey])
+  @@index([merchantId, shipmentId, eventTimestamp])
+  @@index([carrierId, trackingNumber])
+  @@map("tracking_events")
+}
+
+model TrackingSyncJob {
+  id             String             @id @default(uuid()) @db.Uuid
+  shipmentId     String             @map("shipment_id") @db.Uuid
+  merchantId     String             @map("merchant_id") @db.Uuid
+  carrierId      String             @map("carrier_id") @db.Uuid
+  status         TrackingSyncStatus @default(PENDING)
+  idempotencyKey String?            @map("idempotency_key")
+  eventsIngested Int                @default(0) @map("events_ingested")
+  errorMessage   String?            @map("error_message")
+  startedAt      DateTime?          @map("started_at")
+  completedAt    DateTime?          @map("completed_at")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  carrier  Carrier  @relation(fields: [carrierId], references: [id], onDelete: Restrict)
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([merchantId, shipmentId, createdAt])
+  @@map("tracking_sync_jobs")
+}
+
+model ReturnRequest {
+  id                     String       @id @default(uuid()) @db.Uuid
+  merchantId             String       @map("merchant_id") @db.Uuid
+  originalShipmentId     String       @map("original_shipment_id") @db.Uuid
+  originalOrderId        String       @map("original_order_id") @db.Uuid
+  returnNumber           String       @unique @map("return_number")
+  reason                 String
+  customerNotes          String?      @map("customer_notes")
+  status                 ReturnStatus @default(REQUESTED)
+  rejectionReason        String?      @map("rejection_reason")
+  cancellationReason     String?      @map("cancellation_reason")
+  inspectionNotes        String?      @map("inspection_notes")
+  returnTrackingNumber   String?      @map("return_tracking_number")
+  returnCarrierReference String?      @map("return_carrier_reference")
+  isDemo                 Boolean      @default(false) @map("is_demo")
+  idempotencyKey         String?      @map("idempotency_key")
+  requestedAt            DateTime     @default(now()) @map("requested_at")
+  approvedAt             DateTime?    @map("approved_at")
+  rejectedAt             DateTime?    @map("rejected_at")
+  receivedAt             DateTime?    @map("received_at")
+  inspectedAt            DateTime?    @map("inspected_at")
+  completedAt            DateTime?    @map("completed_at")
+  cancelledAt            DateTime?    @map("cancelled_at")
+  createdByUserId        String?      @map("created_by_user_id") @db.Uuid
+  updatedByUserId        String?      @map("updated_by_user_id") @db.Uuid
+  createdAt              DateTime     @default(now()) @map("created_at")
+  updatedAt              DateTime     @updatedAt @map("updated_at")
+
+  merchant         Merchant              @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  originalShipment Shipment              @relation(fields: [originalShipmentId], references: [id], onDelete: Restrict)
+  items            ReturnItem[]
+  label            ReturnLabel?
+  statusHistory    ReturnStatusHistory[]
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([merchantId, status, createdAt])
+  @@index([merchantId, originalShipmentId])
+  @@map("return_requests")
+}
+
+model ReturnItem {
+  id              String  @id @default(uuid()) @db.Uuid
+  returnRequestId String  @map("return_request_id") @db.Uuid
+  shipmentItemId  String  @map("shipment_item_id") @db.Uuid
+  orderItemId     String? @map("order_item_id") @db.Uuid
+  name            String
+  sku             String?
+  quantity        Int
+  condition       String?
+
+  returnRequest ReturnRequest @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
+
+  @@index([returnRequestId])
+  @@map("return_items")
+}
+
+model ReturnLabel {
+  id              String      @id @default(uuid()) @db.Uuid
+  returnRequestId String      @unique @map("return_request_id") @db.Uuid
+  merchantId      String      @map("merchant_id") @db.Uuid
+  storageBucket   String      @map("storage_bucket")
+  storagePath     String      @map("storage_path")
+  fileType        String      @map("file_type")
+  fileSize        Int         @map("file_size")
+  labelFormat     LabelFormat @default(PDF) @map("label_format")
+  checksumSha256  String      @map("checksum_sha256")
+  source          RateSource
+  status          LabelStatus @default(PENDING)
+  generatedAt     DateTime?   @map("generated_at")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  returnRequest ReturnRequest @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
+
+  @@index([merchantId, returnRequestId])
+  @@map("return_labels")
+}
+
+model ReturnStatusHistory {
+  id              String        @id @default(uuid()) @db.Uuid
+  returnRequestId String        @map("return_request_id") @db.Uuid
+  merchantId      String        @map("merchant_id") @db.Uuid
+  fromStatus      ReturnStatus? @map("from_status")
+  toStatus        ReturnStatus  @map("to_status")
+  actorUserId     String?       @map("actor_user_id") @db.Uuid
+  source          String
+  reason          String?
+  createdAt       DateTime      @default(now()) @map("created_at")
+
+  returnRequest ReturnRequest @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
+
+  @@index([returnRequestId, createdAt])
+  @@map("return_status_history")
+}
+
+model LedgerAccount {
+  id            String                @id @default(uuid()) @db.Uuid
+  accountKey    String                @unique @map("account_key")
+  code          String
+  nameAr        String                @map("name_ar")
+  nameEn        String                @map("name_en")
+  category      LedgerAccountCategory
+  normalBalance PostingDirection      @map("normal_balance")
+  currency      String                @default("SAR")
+  merchantId    String?               @map("merchant_id") @db.Uuid
+  carrierId     String?               @map("carrier_id") @db.Uuid
+  isActive      Boolean               @default(true) @map("is_active")
+  createdAt     DateTime              @default(now()) @map("created_at")
+
+  merchant Merchant?       @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  carrier  Carrier?        @relation(fields: [carrierId], references: [id], onDelete: Restrict)
+  postings LedgerPosting[]
+
+  @@index([merchantId])
+  @@index([carrierId])
+  @@index([category])
+  @@map("ledger_accounts")
+}
+
+model JournalEntry {
+  id              String               @id @default(uuid()) @db.Uuid
+  entryNumber     String               @unique @map("entry_number")
+  tenantScopeKey  String               @map("tenant_scope_key")
+  merchantId      String?              @map("merchant_id") @db.Uuid
+  referenceType   JournalReferenceType @map("reference_type")
+  referenceId     String               @map("reference_id")
+  reversesEntryId String?              @unique @map("reverses_entry_id") @db.Uuid
+  idempotencyKey  String               @map("idempotency_key")
+  currency        String               @default("SAR")
+  description     String
+  reason          String?
+  actorUserId     String?              @map("actor_user_id") @db.Uuid
+  postedAt        DateTime             @default(now()) @map("posted_at")
+  createdAt       DateTime             @default(now()) @map("created_at")
+
+  reversesEntry     JournalEntry?      @relation("EntryReversal", fields: [reversesEntryId], references: [id], onDelete: Restrict)
+  reversedBy        JournalEntry?      @relation("EntryReversal")
+  postings          LedgerPosting[]
+  walletTransaction WalletTransaction?
+
+  @@unique([tenantScopeKey, idempotencyKey])
+  @@index([merchantId, postedAt])
+  @@index([referenceType, referenceId])
+  @@map("journal_entries")
+}
+
+model LedgerPosting {
+  id             String           @id @default(uuid()) @db.Uuid
+  journalEntryId String           @map("journal_entry_id") @db.Uuid
+  accountId      String           @map("account_id") @db.Uuid
+  direction      PostingDirection
+  amount         Decimal          @db.Decimal(12, 2)
+  currency       String           @default("SAR")
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  journalEntry JournalEntry  @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+  account      LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([journalEntryId])
+  @@index([accountId, createdAt])
+  @@map("ledger_postings")
+}
+
+model Wallet {
+  id                String   @id @default(uuid()) @db.Uuid
+  merchantId        String   @unique @map("merchant_id") @db.Uuid
+  availableBalance  Decimal  @default(0) @map("available_balance") @db.Decimal(12, 2)
+  pendingCodBalance Decimal  @default(0) @map("pending_cod_balance") @db.Decimal(12, 2)
+  reservedBalance   Decimal  @default(0) @map("reserved_balance") @db.Decimal(12, 2)
+  currency          String   @default("SAR")
+  version           Int      @default(1)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  merchant     Merchant            @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  transactions WalletTransaction[]
+
+  @@map("wallets")
+}
+
+model WalletTransaction {
+  id             String                @id @default(uuid()) @db.Uuid
+  walletId       String                @map("wallet_id") @db.Uuid
+  merchantId     String                @map("merchant_id") @db.Uuid
+  journalEntryId String                @unique @map("journal_entry_id") @db.Uuid
+  type           WalletTransactionType
+  direction      PostingDirection
+  amount         Decimal               @db.Decimal(12, 2)
+  balanceAfter   Decimal               @map("balance_after") @db.Decimal(12, 2)
+  currency       String                @default("SAR")
+  idempotencyKey String                @map("idempotency_key")
+  description    String
+  createdAt      DateTime              @default(now()) @map("created_at")
+
+  wallet         Wallet          @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  journalEntry   JournalEntry    @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+  settlementItem SettlementItem?
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([walletId, createdAt])
+  @@index([merchantId, createdAt])
+  @@map("wallet_transactions")
+}
+
+model ShipmentFinancialRecord {
+  id                String   @id @default(uuid()) @db.Uuid
+  shipmentId        String   @unique @map("shipment_id") @db.Uuid
+  merchantId        String   @map("merchant_id") @db.Uuid
+  quoteEstimate     Decimal  @map("quote_estimate") @db.Decimal(12, 2)
+  actualCarrierCost Decimal  @map("actual_carrier_cost") @db.Decimal(12, 2)
+  merchantCharge    Decimal  @map("merchant_charge") @db.Decimal(12, 2)
+  platformRevenue   Decimal  @map("platform_revenue") @db.Decimal(12, 2)
+  vatLiability      Decimal  @map("vat_liability") @db.Decimal(12, 2)
+  codFee            Decimal  @default(0) @map("cod_fee") @db.Decimal(12, 2)
+  remoteAreaFee     Decimal  @default(0) @map("remote_area_fee") @db.Decimal(12, 2)
+  currency          String   @default("SAR")
+  journalEntryId    String   @map("journal_entry_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@index([merchantId, createdAt])
+  @@map("shipment_financial_records")
+}
+
+model CodCollection {
+  id              String    @id @default(uuid()) @db.Uuid
+  merchantId      String    @map("merchant_id") @db.Uuid
+  shipmentId      String    @unique @map("shipment_id") @db.Uuid
+  orderId         String    @map("order_id") @db.Uuid
+  carrierId       String    @map("carrier_id") @db.Uuid
+  expectedAmount  Decimal   @map("expected_amount") @db.Decimal(12, 2)
+  collectedAmount Decimal?  @map("collected_amount") @db.Decimal(12, 2)
+  remittedAmount  Decimal   @default(0) @map("remitted_amount") @db.Decimal(12, 2)
+  currency        String    @default("SAR")
+  status          CodStatus @default(PENDING)
+  source          String?
+  proofReference  String?   @map("proof_reference")
+  collectedAt     DateTime? @map("collected_at")
+  journalEntryId  String?   @map("journal_entry_id") @db.Uuid
+  idempotencyKey  String?   @map("idempotency_key")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  merchant        Merchant            @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  carrier         Carrier             @relation(fields: [carrierId], references: [id], onDelete: Restrict)
+  remittanceItems CodRemittanceItem[]
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([merchantId, status])
+  @@index([carrierId, status])
+  @@map("cod_collections")
+}
+
+model CodRemittance {
+  id                  String   @id @default(uuid()) @db.Uuid
+  carrierId           String   @map("carrier_id") @db.Uuid
+  remittanceReference String   @unique @map("remittance_reference")
+  totalAmount         Decimal  @map("total_amount") @db.Decimal(12, 2)
+  currency            String   @default("SAR")
+  remittedAt          DateTime @default(now()) @map("remitted_at")
+  recordedByUserId    String?  @map("recorded_by_user_id") @db.Uuid
+  journalEntryId      String?  @map("journal_entry_id") @db.Uuid
+  notes               String?
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  carrier Carrier             @relation(fields: [carrierId], references: [id], onDelete: Restrict)
+  items   CodRemittanceItem[]
+
+  @@index([carrierId, remittedAt])
+  @@map("cod_remittances")
+}
+
+model CodRemittanceItem {
+  id              String  @id @default(uuid()) @db.Uuid
+  remittanceId    String  @map("remittance_id") @db.Uuid
+  codCollectionId String  @map("cod_collection_id") @db.Uuid
+  amount          Decimal @db.Decimal(12, 2)
+
+  remittance    CodRemittance @relation(fields: [remittanceId], references: [id], onDelete: Cascade)
+  codCollection CodCollection @relation(fields: [codCollectionId], references: [id], onDelete: Restrict)
+
+  @@unique([remittanceId, codCollectionId])
+  @@index([codCollectionId])
+  @@map("cod_remittance_items")
+}
+
+model ReturnRefund {
+  id              String   @id @default(uuid()) @db.Uuid
+  returnRequestId String   @unique @map("return_request_id") @db.Uuid
+  merchantId      String   @map("merchant_id") @db.Uuid
+  refundAmount    Decimal  @map("refund_amount") @db.Decimal(12, 2)
+  currency        String   @default("SAR")
+  journalEntryId  String   @map("journal_entry_id") @db.Uuid
+  idempotencyKey  String   @map("idempotency_key")
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([merchantId, createdAt])
+  @@map("return_refunds")
+}
+
+model Settlement {
+  id                    String           @id @default(uuid()) @db.Uuid
+  merchantId            String           @map("merchant_id") @db.Uuid
+  settlementNumber      String           @unique @map("settlement_number")
+  periodStart           DateTime         @map("period_start")
+  periodEnd             DateTime         @map("period_end")
+  openingBalance        Decimal          @map("opening_balance") @db.Decimal(12, 2)
+  grossCredits          Decimal          @map("gross_credits") @db.Decimal(12, 2)
+  totalDeductions       Decimal          @map("total_deductions") @db.Decimal(12, 2)
+  netPayoutAmount       Decimal          @map("net_payout_amount") @db.Decimal(12, 2)
+  closingBalance        Decimal          @map("closing_balance") @db.Decimal(12, 2)
+  currency              String           @default("SAR")
+  status                SettlementStatus @default(DRAFT)
+  paymentReference      String?          @map("payment_reference")
+  paidAt                DateTime?        @map("paid_at")
+  approvedByUserId      String?          @map("approved_by_user_id") @db.Uuid
+  approvedAt            DateTime?        @map("approved_at")
+  createdByUserId       String?          @map("created_by_user_id") @db.Uuid
+  idempotencyKey        String?          @map("idempotency_key")
+  reserveJournalEntryId String?          @map("reserve_journal_entry_id") @db.Uuid
+  payoutJournalEntryId  String?          @map("payout_journal_entry_id") @db.Uuid
+  notes                 String?
+  createdAt             DateTime         @default(now()) @map("created_at")
+  updatedAt             DateTime         @updatedAt @map("updated_at")
+
+  merchant Merchant         @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  items    SettlementItem[]
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([merchantId, status, createdAt])
+  @@map("settlements")
+}
+
+model SettlementItem {
+  id                  String                @id @default(uuid()) @db.Uuid
+  settlementId        String                @map("settlement_id") @db.Uuid
+  walletTransactionId String                @unique @map("wallet_transaction_id") @db.Uuid
+  type                WalletTransactionType
+  amount              Decimal               @db.Decimal(12, 2)
+  description         String
+
+  settlement        Settlement        @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  walletTransaction WalletTransaction @relation(fields: [walletTransactionId], references: [id], onDelete: Restrict)
+
+  @@index([settlementId])
+  @@map("settlement_items")
+}
+
+model SubscriptionPlan {
+  id                  String       @id @default(uuid()) @db.Uuid
+  code                String       @unique
+  nameAr              String       @map("name_ar")
+  nameEn              String       @map("name_en")
+  descriptionAr       String?      @map("description_ar")
+  descriptionEn       String?      @map("description_en")
+  price               Decimal      @db.Decimal(12, 2)
+  currency            String       @default("SAR")
+  billingCycle        BillingCycle @default(MONTHLY) @map("billing_cycle")
+  trialDays           Int          @default(0) @map("trial_days")
+  gracePeriodDays     Int          @default(3) @map("grace_period_days")
+  maxStores           Int?         @map("max_stores")
+  maxMonthlyShipments Int?         @map("max_monthly_shipments")
+  maxMonthlyOrders    Int?         @map("max_monthly_orders")
+  maxTeamMembers      Int?         @map("max_team_members")
+  features            Json?
+  version             Int          @default(1)
+  isActive            Boolean      @default(true) @map("is_active")
+  createdAt           DateTime     @default(now()) @map("created_at")
+  updatedAt           DateTime     @updatedAt @map("updated_at")
+
+  subscriptions MerchantSubscription[]
+
+  @@index([isActive, billingCycle])
+  @@map("subscription_plans")
+}
+
+model MerchantSubscription {
+  id                 String             @id @default(uuid()) @db.Uuid
+  merchantId         String             @map("merchant_id") @db.Uuid
+  planId             String             @map("plan_id") @db.Uuid
+  status             SubscriptionStatus @default(TRIALING)
+  billingCycle       BillingCycle       @map("billing_cycle")
+  planSnapshot       Json               @map("plan_snapshot")
+  currentPeriodStart DateTime           @map("current_period_start")
+  currentPeriodEnd   DateTime           @map("current_period_end")
+  trialEndsAt        DateTime?          @map("trial_ends_at")
+  graceEndsAt        DateTime?          @map("grace_ends_at")
+  cancelAtPeriodEnd  Boolean            @default(false) @map("cancel_at_period_end")
+  canceledAt         DateTime?          @map("canceled_at")
+  cancellationReason String?            @map("cancellation_reason")
+  pendingPlanId      String?            @map("pending_plan_id") @db.Uuid
+  idempotencyKey     String?            @map("idempotency_key")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  merchant Merchant              @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  plan     SubscriptionPlan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+  history  SubscriptionHistory[]
+  invoices SubscriptionInvoice[]
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([merchantId, status])
+  @@map("merchant_subscriptions")
+}
+
+model SubscriptionHistory {
+  id             String              @id @default(uuid()) @db.Uuid
+  subscriptionId String              @map("subscription_id") @db.Uuid
+  merchantId     String              @map("merchant_id") @db.Uuid
+  fromStatus     SubscriptionStatus? @map("from_status")
+  toStatus       SubscriptionStatus  @map("to_status")
+  fromPlanId     String?             @map("from_plan_id") @db.Uuid
+  toPlanId       String?             @map("to_plan_id") @db.Uuid
+  actorUserId    String?             @map("actor_user_id") @db.Uuid
+  source         String
+  reason         String?
+  createdAt      DateTime            @default(now()) @map("created_at")
+
+  subscription MerchantSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId, createdAt])
+  @@index([merchantId, createdAt])
+  @@map("subscription_history")
+}
+
+model SubscriptionInvoice {
+  id             String        @id @default(uuid()) @db.Uuid
+  merchantId     String        @map("merchant_id") @db.Uuid
+  subscriptionId String        @map("subscription_id") @db.Uuid
+  invoiceNumber  String        @unique @map("invoice_number")
+  status         InvoiceStatus @default(OPEN)
+  planCode       String        @map("plan_code")
+  planNameAr     String        @map("plan_name_ar")
+  planNameEn     String        @map("plan_name_en")
+  periodStart    DateTime      @map("period_start")
+  periodEnd      DateTime      @map("period_end")
+  subtotal       Decimal       @db.Decimal(12, 2)
+  discountAmount Decimal       @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  taxRatePercent Decimal       @default(0) @map("tax_rate_percent") @db.Decimal(5, 2)
+  taxAmount      Decimal       @default(0) @map("tax_amount") @db.Decimal(12, 2)
+  totalAmount    Decimal       @map("total_amount") @db.Decimal(12, 2)
+  currency       String        @default("SAR")
+  dueAt          DateTime      @map("due_at")
+  paidAt         DateTime?     @map("paid_at")
+  voidedAt       DateTime?     @map("voided_at")
+  idempotencyKey String?       @map("idempotency_key")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  merchant     Merchant              @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  subscription MerchantSubscription  @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  payments     SubscriptionPayment[]
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([merchantId, status, createdAt])
+  @@map("subscription_invoices")
+}
+
+model SubscriptionPayment {
+  id               String               @id @default(uuid()) @db.Uuid
+  invoiceId        String               @map("invoice_id") @db.Uuid
+  merchantId       String               @map("merchant_id") @db.Uuid
+  amount           Decimal              @db.Decimal(12, 2)
+  currency         String               @default("SAR")
+  status           PaymentAttemptStatus
+  method           String
+  paymentReference String?              @map("payment_reference")
+  failureReason    String?              @map("failure_reason")
+  recordedByUserId String?              @map("recorded_by_user_id") @db.Uuid
+  idempotencyKey   String               @map("idempotency_key")
+  attemptedAt      DateTime             @default(now()) @map("attempted_at")
+  createdAt        DateTime             @default(now()) @map("created_at")
+
+  invoice SubscriptionInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([invoiceId, createdAt])
+  @@map("subscription_payments")
+}
+
+model Notification {
+  id             String    @id @default(uuid()) @db.Uuid
+  merchantId     String    @map("merchant_id") @db.Uuid
+  userId         String?   @map("user_id") @db.Uuid
+  type           String
+  titleAr        String    @map("title_ar")
+  titleEn        String    @map("title_en")
+  bodyAr         String    @map("body_ar")
+  bodyEn         String    @map("body_en")
+  referenceType  String?   @map("reference_type")
+  referenceId    String?   @map("reference_id")
+  isRead         Boolean   @default(false) @map("is_read")
+  readAt         DateTime? @map("read_at")
+  idempotencyKey String?   @map("idempotency_key")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([merchantId, userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id               String   @id @default(uuid()) @db.Uuid
+  merchantId       String   @map("merchant_id") @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  notificationType String   @map("notification_type")
+  inAppEnabled     Boolean  @default(true) @map("in_app_enabled")
+  emailEnabled     Boolean  @default(true) @map("email_enabled")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@unique([merchantId, userId, notificationType])
+  @@map("notification_preferences")
+}
+
+model NotificationDeliveryLog {
+  id                String                     @id @default(uuid()) @db.Uuid
+  notificationId    String?                    @map("notification_id") @db.Uuid
+  merchantId        String                     @map("merchant_id") @db.Uuid
+  userId            String?                    @map("user_id") @db.Uuid
+  channel           NotificationChannel
+  recipientEmail    String?                    @map("recipient_email")
+  notificationType  String                     @map("notification_type")
+  status            NotificationDeliveryStatus @default(PENDING)
+  attempts          Int                        @default(0)
+  providerMessageId String?                    @map("provider_message_id")
+  errorMessage      String?                    @map("error_message")
+  idempotencyKey    String                     @map("idempotency_key")
+  lastAttemptAt     DateTime?                  @map("last_attempt_at")
+  sentAt            DateTime?                  @map("sent_at")
+  createdAt         DateTime                   @default(now()) @map("created_at")
+  updatedAt         DateTime                   @updatedAt @map("updated_at")
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([merchantId, status, createdAt])
+  @@map("notification_delivery_logs")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  merchantId  String?  @map("merchant_id") @db.Uuid
+  action      String
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id")
+  ipAddress   String?  @map("ip_address")
+  userAgent   String?  @map("user_agent")
+  metadata    Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  merchant Merchant? @relation(fields: [merchantId], references: [id], onDelete: SetNull)
+
+  @@index([merchantId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId])
+  @@index([action])
+  @@map("audit_logs")
+}
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  code        String           @unique
+  nameAr      String           @map("name_ar")
+  nameEn      String           @map("name_en")
+  scope       RoleScope
+  isSystem    Boolean          @default(true) @map("is_system")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+  memberships     MerchantMember[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  code        String           @unique
+  module      String
+  description String?
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  rolePermissions RolePermission[]
+
+  @@index([module])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  userId    String   @map("user_id") @db.Uuid
+  roleId    String   @map("role_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model MerchantMember {
+  id         String           @id @default(uuid()) @db.Uuid
+  merchantId String           @map("merchant_id") @db.Uuid
+  userId     String           @map("user_id") @db.Uuid
+  roleId     String           @map("role_id") @db.Uuid
+  isOwner    Boolean          @default(false) @map("is_owner")
+  status     MembershipStatus @default(ACTIVE)
+  createdAt  DateTime         @default(now()) @map("created_at")
+  updatedAt  DateTime         @updatedAt @map("updated_at")
+
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     Role     @relation(fields: [roleId], references: [id])
+
+  @@unique([merchantId, userId])
+  @@index([userId, status])
+  @@map("merchant_members")
+}
+
+model RefreshSession {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String    @map("user_id") @db.Uuid
+  tokenHash           String    @unique @map("token_hash")
+  familyId            String    @map("family_id") @db.Uuid
+  expiresAt           DateTime  @map("expires_at")
+  revokedAt           DateTime? @map("revoked_at")
+  graceExpiresAt      DateTime? @map("grace_expires_at")
+  replacedBySessionId String?   @map("replaced_by_session_id") @db.Uuid
+  userAgent           String?   @map("user_agent")
+  ipAddress           String?   @map("ip_address")
+  createdAt           DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+  @@map("refresh_sessions")
+}
+
+enum ReportType {
+  ORDERS
+  SHIPMENTS
+  CARRIER_PERFORMANCE
+  RETURNS
+  COD
+  FINANCIAL_TRANSACTIONS
+  INVOICES_PAYMENTS
+  SUBSCRIPTIONS
+  MERCHANT_PERFORMANCE
+  PLATFORM_OVERVIEW
+}
+
+enum ReportExportFormat {
+  CSV
+  XLSX
+  PDF
+}
+
+enum ReportJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model ReportExportJob {
+  id              String             @id @default(uuid()) @db.Uuid
+  merchantId      String?            @map("merchant_id") @db.Uuid
+  requestedByUserId String           @map("requested_by_user_id") @db.Uuid
+  scope           String             @default("MERCHANT")
+  reportType      ReportType         @map("report_type")
+  format          ReportExportFormat
+  status          ReportJobStatus    @default(PENDING)
+  filters         Json               @default("{}")
+  rowCount        Int?               @map("row_count")
+  fileSizeBytes   Int?               @map("file_size_bytes")
+  storageBucket   String?            @map("storage_bucket")
+  storagePath     String?            @map("storage_path")
+  checksumSha256  String?            @map("checksum_sha256")
+  errorMessage    String?            @map("error_message")
+  idempotencyKey  String?            @map("idempotency_key")
+  expiresAt       DateTime?          @map("expires_at")
+  completedAt     DateTime?          @map("completed_at")
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+
+  @@unique([merchantId, idempotencyKey])
+  @@index([merchantId, createdAt])
+  @@index([status, createdAt])
+  @@map("report_export_jobs")
+}

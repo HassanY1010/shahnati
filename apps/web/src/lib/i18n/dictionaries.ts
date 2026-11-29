@@ -1,0 +1,1639 @@
+import type { SupportedLocale } from '@shahnati/shared';
+
+export interface NavItemCopy {
+  label: string;
+  description: string;
+}
+
+export interface AppDictionary {
+  brandName: string;
+  brandEn: string;
+  brandTagline: string;
+  common: {
+    switchLang: string;
+    loading: string;
+    close: string;
+    cancel: string;
+    confirm: string;
+    save: string;
+    backToOverview: string;
+    backToHome: string;
+    previous: string;
+    next: string;
+    showingPage: string;
+    noData: string;
+    previewModeBadge: string;
+    collapseSidebar: string;
+    expandSidebar: string;
+    openMenu: string;
+  };
+  nav: {
+    architecture: string;
+    capabilities: string;
+    systemStatus: string;
+    dashboardLink: string;
+    designSystemLink: string;
+    groups: {
+      operations: string;
+      logistics: string;
+      financeAndAdmin: string;
+    };
+    items: {
+      overview: NavItemCopy;
+      shipments: NavItemCopy;
+      orders: NavItemCopy;
+      carriers: NavItemCopy;
+      rates: NavItemCopy;
+      labels: NavItemCopy;
+      tracking: NavItemCopy;
+      returns: NavItemCopy;
+      finance: NavItemCopy;
+      reports: NavItemCopy;
+      stores: NavItemCopy;
+      settings: NavItemCopy;
+    };
+  };
+  accountMenu: {
+    previewUser: string;
+    previewRole: string;
+    previewNotice: string;
+    profile: string;
+    preferences: string;
+    designSystem: string;
+  };
+  auth: {
+    loginTitle: string;
+    loginSubtitle: string;
+    registerTitle: string;
+    registerSubtitle: string;
+    emailLabel: string;
+    passwordLabel: string;
+    fullNameLabel: string;
+    phoneLabel: string;
+    merchantNameLabel: string;
+    loginAction: string;
+    registerAction: string;
+    logoutAction: string;
+    noAccount: string;
+    hasAccount: string;
+    sessionChecking: string;
+    genericError: string;
+  };
+  merchantMgmt: {
+    profileTitle: string;
+    profileSubtitle: string;
+    nameLabel: string;
+    slugLabel: string;
+    businessTypeLabel: string;
+    emailLabel: string;
+    phoneLabel: string;
+    cityLabel: string;
+    addressLabel: string;
+    vatLabel: string;
+    crLabel: string;
+    saveSuccess: string;
+    membersTitle: string;
+    membersSubtitle: string;
+    addMemberBtn: string;
+    addMemberTitle: string;
+    memberEmailLabel: string;
+    roleLabel: string;
+    statusLabel: string;
+    joinedAtLabel: string;
+    actionsLabel: string;
+    searchPlaceholder: string;
+    removeConfirmTitle: string;
+    removeConfirmBody: string;
+    removeBtn: string;
+    suspendBtn: string;
+    activateBtn: string;
+    ownerBadge: string;
+  };
+  admin: {
+    shellTitle: string;
+    overviewTitle: string;
+    overviewSubtitle: string;
+    merchantsTitle: string;
+    merchantsSubtitle: string;
+    merchantDetailTitle: string;
+    usersTitle: string;
+    usersSubtitle: string;
+    auditTitle: string;
+    forbiddenTitle: string;
+    forbiddenDescription: string;
+    suspendModalTitle: string;
+    suspendReasonLabel: string;
+    reactivateAction: string;
+    suspendAction: string;
+    deactivateUserAction: string;
+    activateUserAction: string;
+    membersCountLabel: string;
+    lastLoginLabel: string;
+    allStatuses: string;
+  };
+  storesPage: {
+    title: string;
+    subtitle: string;
+    addBtn: string;
+    nameLabel: string;
+    platformLabel: string;
+    externalIdLabel: string;
+    urlLabel: string;
+    integrationLabel: string;
+    testConnBtn: string;
+    credsBtn: string;
+    credsTitle: string;
+    apiKeyLabel: string;
+    webhookSecretLabel: string;
+  };
+  ordersPage: {
+    title: string;
+    subtitle: string;
+    createBtn: string;
+    importBtn: string;
+    orderNumberLabel: string;
+    customerNameLabel: string;
+    customerPhoneLabel: string;
+    paymentMethodLabel: string;
+    totalLabel: string;
+    itemNameLabel: string;
+    qtyLabel: string;
+    unitPriceLabel: string;
+    cancelBtn: string;
+    cancelReasonLabel: string;
+    importTitle: string;
+    importSubtitle: string;
+    uploadBtn: string;
+    fileLabel: string;
+    jobsHistoryTitle: string;
+    rowsSummary: string;
+  };
+  carriersPage: {
+    title: string;
+    subtitle: string;
+    availableTitle: string;
+    accountsTitle: string;
+    demoBadge: string;
+    addAccountBtn: string;
+    accountLabel: string;
+    externalIdLabel: string;
+    connectionStatusLabel: string;
+    testSimBtn: string;
+    disableBtn: string;
+    enableBtn: string;
+    deleteBtn: string;
+    deleteConfirmTitle: string;
+    deleteConfirmBody: string;
+    capabilitiesTitle: string;
+    maxWeightLabel: string;
+    credentialsNote: string;
+  };
+  ratesPage: {
+    title: string;
+    subtitle: string;
+    originCityLabel: string;
+    destCityLabel: string;
+    weightLabel: string;
+    dimensionsLabel: string;
+    codAmountLabel: string;
+    calculateBtn: string;
+    cheapestBadge: string;
+    fastestBadge: string;
+    balancedBadge: string;
+    basePriceLabel: string;
+    additionalLabel: string;
+    vatLabel: string;
+    totalLabel: string;
+    etaLabel: string;
+    sourceLabel: string;
+    expiresLabel: string;
+    breakdownTitle: string;
+    zonesTab: string;
+    compareTab: string;
+    demoDisclaimer: string;
+  };
+  shipmentsPage: {
+    title: string;
+    subtitle: string;
+    createBtn: string;
+    searchPlaceholder: string;
+    allStatuses: string;
+    trackingNumber: string;
+    orderNumber: string;
+    carrier: string;
+    status: string;
+    labelStatus: string;
+    totalPrice: string;
+    actions: string;
+    viewBtn: string;
+    noShipments: string;
+    demoBadge: string;
+    newTitle: string;
+    newSubtitle: string;
+    selectOrder: string;
+    selectOrderPlaceholder: string;
+    pickupAddressSection: string;
+    deliveryAddressSection: string;
+    nameLabel: string;
+    phoneLabel: string;
+    countryLabel: string;
+    cityLabel: string;
+    streetLabel: string;
+    calculateQuotesBtn: string;
+    calculatingQuotes: string;
+    selectQuoteLabel: string;
+    submitCreateBtn: string;
+    creatingBtn: string;
+    backToList: string;
+    detailsTitle: string;
+    bookShipmentBtn: string;
+    bookingShipment: string;
+    generateLabelBtn: string;
+    generatingLabel: string;
+    downloadLabelBtn: string;
+    downloadingLabel: string;
+    cancelShipmentBtn: string;
+    cancellingShipment: string;
+    cancelReasonLabel: string;
+    confirmCancelBtn: string;
+    closeBtn: string;
+    statusHistoryTitle: string;
+    operationsTitle: string;
+    financialSummaryTitle: string;
+    addressesTitle: string;
+    itemsTitle: string;
+    bookingUnknownWarning: string;
+    demoLabelNotice: string;
+  };
+  trackingSection: {
+    title: string;
+    syncBtn: string;
+    syncingBtn: string;
+    noEvents: string;
+    lastSyncLabel: string;
+    syncStatusLabel: string;
+    demoSourceBadge: string;
+    realSourceBadge: string;
+  };
+  returnsPage: {
+    title: string;
+    subtitle: string;
+    createBtn: string;
+    searchPlaceholder: string;
+    allStatuses: string;
+    returnNumber: string;
+    reasonLabel: string;
+    statusLabel: string;
+    trackingLabel: string;
+    requestedAtLabel: string;
+    actions: string;
+    viewBtn: string;
+    noReturns: string;
+    demoBadge: string;
+    newTitle: string;
+    newSubtitle: string;
+    selectShipment: string;
+    selectShipmentPlaceholder: string;
+    customerNotesLabel: string;
+    itemsToReturnTitle: string;
+    quantityLabel: string;
+    conditionLabel: string;
+    submitCreateBtn: string;
+    creatingBtn: string;
+    backToList: string;
+    detailsTitle: string;
+    approveBtn: string;
+    rejectBtn: string;
+    cancelBtn: string;
+    receiveBtn: string;
+    inspectBtn: string;
+    completeBtn: string;
+    generateLabelBtn: string;
+    downloadLabelBtn: string;
+    inspectionNotesLabel: string;
+    timelineTitle: string;
+    closeBtn: string;
+    confirmBtn: string;
+  };
+  financePage: {
+    title: string;
+    subtitle: string;
+    availableBalance: string;
+    pendingCodBalance: string;
+    reservedBalance: string;
+    transactionsTab: string;
+    codTab: string;
+    settlementsTab: string;
+    amountLabel: string;
+    directionLabel: string;
+    balanceAfterLabel: string;
+    descriptionLabel: string;
+    dateLabel: string;
+    codExpected: string;
+    codCollected: string;
+    codRemitted: string;
+    statusLabel: string;
+    settlementNumber: string;
+    netPayout: string;
+    downloadStatement: string;
+    noData: string;
+  };
+  adminFinancePage: {
+    title: string;
+    subtitle: string;
+    walletsTab: string;
+    settlementsTab: string;
+    reconciliationTab: string;
+    merchantLabel: string;
+    discrepanciesCount: string;
+    approveBtn: string;
+    payBtn: string;
+    paymentRefLabel: string;
+    runReconciliationBtn: string;
+    noDiscrepancies: string;
+  };
+  subscriptionsPage: {
+    title: string;
+    subtitle: string;
+    plansTab: string;
+    currentTab: string;
+    invoicesTab: string;
+    subscribeBtn: string;
+    switchPlanBtn: string;
+    cancelBtn: string;
+    statusLabel: string;
+    billingCycleLabel: string;
+    periodEndLabel: string;
+    invoiceNumber: string;
+    amountLabel: string;
+    noData: string;
+  };
+  notificationsPage: {
+    title: string;
+    subtitle: string;
+    inboxTab: string;
+    preferencesTab: string;
+    unreadLabel: string;
+    markAllReadBtn: string;
+    markReadBtn: string;
+    inAppLabel: string;
+    emailLabel: string;
+    saveBtn: string;
+    noNotifications: string;
+  };
+  adminSubscriptionsPage: {
+    title: string;
+    subtitle: string;
+    plansTab: string;
+    subscriptionsTab: string;
+    invoicesTab: string;
+    createPlanBtn: string;
+    recordPaymentBtn: string;
+    paymentRefLabel: string;
+    activateBtn: string;
+    suspendBtn: string;
+  };
+  analyticsReportsPage: {
+    title: string;
+    subtitle: string;
+    presetLabel: string;
+    customFrom: string;
+    customTo: string;
+    applyBtn: string;
+    emptyState: string;
+    errorState: string;
+    loadingState: string;
+    kpis: {
+      totalOrders: string;
+      totalShipments: string;
+      deliveryRate: string;
+      shippingCost: string;
+      codCollected: string;
+      walletAvailable: string;
+      returnsTotal: string;
+    };
+    charts: {
+      ordersTrend: string;
+      carrierCostComparison: string;
+      shipmentDistribution: string;
+    };
+    reportsSectionTitle: string;
+    reportTypeLabel: string;
+    exportCsv: string;
+    exportXlsx: string;
+    exportPdf: string;
+    exportsTitle: string;
+    downloadBtn: string;
+  };
+  adminAnalyticsPage: {
+    title: string;
+    subtitle: string;
+    merchantsTotal: string;
+    activeSubs: string;
+    collectedRevenue: string;
+    pendingInvoices: string;
+    totalShipments: string;
+    operationalHealth: string;
+    exportPlatformReport: string;
+  };
+  hero: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    primaryCta: string;
+    secondaryCta: string;
+    dashboardCta: string;
+    designSystemCta: string;
+  };
+  pillars: {
+    heading: string;
+    items: Array<{ title: string; description: string }>;
+  };
+  statusPanel: {
+    title: string;
+    checking: string;
+    unreachable: string;
+    apiLabel: string;
+    dbLabel: string;
+    redisLabel: string;
+    storageLabel: string;
+    timezoneLabel: string;
+    currencyLabel: string;
+    statusMap: Record<'ok' | 'degraded' | 'up' | 'down' | 'not_configured', string>;
+  };
+  dashboard: {
+    title: string;
+    subtitle: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    emptyAction: string;
+    emptySecondaryAction: string;
+    futureModuleTitle: string;
+    futureModuleDescription: string;
+    structureNote: string;
+  };
+  notFound: {
+    code: string;
+    title: string;
+    description: string;
+    action: string;
+  };
+  designSystem: {
+    title: string;
+    subtitle: string;
+    tabs: {
+      controls: string;
+      feedback: string;
+      data: string;
+    };
+    sampleTable: {
+      colRef: string;
+      colType: string;
+      colStatus: string;
+      emptyText: string;
+    };
+    sampleModal: {
+      trigger: string;
+      title: string;
+      body: string;
+    };
+    sampleToast: {
+      trigger: string;
+      title: string;
+      description: string;
+    };
+  };
+  footer: {
+    copyright: string;
+    phaseNote: string;
+  };
+}
+
+export const dictionaries: Record<SupportedLocale, AppDictionary> = {
+  ar: {
+    brandName: 'شحنتي',
+    brandEn: 'SHAHNATI',
+    brandTagline: 'منصة تجميع وإدارة الشحن المؤسسية',
+    common: {
+      switchLang: 'English',
+      loading: 'جاري التحميل...',
+      close: 'إغلاق',
+      cancel: 'إلغاء',
+      confirm: 'تأكيد',
+      save: 'حفظ',
+      backToOverview: 'العودة إلى نظرة عامة',
+      backToHome: 'العودة إلى الرئيسية',
+      previous: 'السابق',
+      next: 'التالي',
+      showingPage: 'صفحة',
+      noData: 'لا توجد بيانات متاحة',
+      previewModeBadge: 'هيكل واجهة — المرحلة 2',
+      collapseSidebar: 'طي القائمة الجانبية',
+      expandSidebar: 'توسيع القائمة الجانبية',
+      openMenu: 'فتح قائمة التنقل',
+    },
+    nav: {
+      architecture: 'البنية التشغيلية',
+      capabilities: 'القدرات الأساسية',
+      systemStatus: 'حالة النظام',
+      dashboardLink: 'لوحة التحكم (Shell)',
+      designSystemLink: 'نظام التصميم',
+      groups: {
+        operations: 'العمليات الأساسية',
+        logistics: 'الشبكة اللوجستية',
+        financeAndAdmin: 'المالية والإدارة',
+      },
+      items: {
+        overview: {
+          label: 'نظرة عامة',
+          description: 'ملخص حالة مساحة العمل والتنقل السريع بين الوحدات.',
+        },
+        shipments: {
+          label: 'الشحنات',
+          description: 'إنشاء ومتابعة دورة حياة الشحنات.',
+        },
+        orders: {
+          label: 'الطلبات',
+          description: 'إدارة واستيراد طلبات المتاجر الإلكترونية.',
+        },
+        carriers: {
+          label: 'شركات الشحن',
+          description: 'إدارة مزودي الشحن والخدمات المرتبطة.',
+        },
+        rates: {
+          label: 'التسعير والمقارنة',
+          description: 'مقارنة عروض الأسعار وأوقات التوصيل.',
+        },
+        labels: {
+          label: 'البوالص',
+          description: 'إصدار وتحميل بوالص الشحن PDF.',
+        },
+        tracking: {
+          label: 'التتبع',
+          description: 'متابعة مسار الشحنات والأحداث الزمنية.',
+        },
+        returns: {
+          label: 'المرتجعات',
+          description: 'إدارة طلبات الإرجاع وتكاليفها.',
+        },
+        finance: {
+          label: 'الإدارة المالية',
+          description: 'المحفظة، القيود المزدوجة، COD والتسويات.',
+        },
+        reports: {
+          label: 'التقارير',
+          description: 'تحليلات الأداء والتكاليف والربحية.',
+        },
+        stores: {
+          label: 'إدارة المتجر',
+          description: 'ربط وإدارة المتاجر الإلكترونية.',
+        },
+        settings: {
+          label: 'الإعدادات',
+          description: 'إعدادات الحساب واللغة والتفضيلات.',
+        },
+      },
+    },
+    accountMenu: {
+      previewUser: 'معاينة حساب تاجر',
+      previewRole: 'واجهة بصرية (بدون مصادقة)',
+      previewNotice: 'قائمة الحساب للعرض الهيكلي فقط في المرحلة 2.',
+      profile: 'الملف الشخصي (لاحقاً)',
+      preferences: 'تفضيلات النظام',
+      designSystem: 'مكتبة المكونات',
+    },
+    auth: {
+      loginTitle: 'تسجيل الدخول إلى شحنتي',
+      loginSubtitle: 'أدخل بيانات حسابك للوصول إلى لوحة إدارة الشحن.',
+      registerTitle: 'إنشاء حساب تاجر جديد',
+      registerSubtitle: 'أنشئ حسابك ومساحة عمل متجرك للبدء في إدارة الشحنات.',
+      emailLabel: 'البريد الإلكتروني',
+      passwordLabel: 'كلمة المرور',
+      fullNameLabel: 'الاسم الكامل',
+      phoneLabel: 'رقم الجوال (اختياري)',
+      merchantNameLabel: 'اسم المتجر / الشركة',
+      loginAction: 'تسجيل الدخول',
+      registerAction: 'إنشاء الحساب',
+      logoutAction: 'تسجيل الخروج',
+      noAccount: 'ليس لديك حساب؟ أنشئ حساب تاجر جديد',
+      hasAccount: 'لديك حساب بالفعل؟ تسجيل الدخول',
+      sessionChecking: 'جاري التحقق من الجلسة...',
+      genericError: 'تعذر إتمام الطلب، يرجى التحقق من البيانات والمحاولة مجدداً.',
+    },
+    merchantMgmt: {
+      profileTitle: 'إعدادات وملف التاجر',
+      profileSubtitle: 'إدارة بيانات النشاط التجاري، المعرف الفريد (Slug)، ومعلومات التواصل.',
+      nameLabel: 'اسم التاجر / المتجر',
+      slugLabel: 'المعرف الفريد (Slug)',
+      businessTypeLabel: 'نوع النشاط',
+      emailLabel: 'البريد الرسمي',
+      phoneLabel: 'رقم الهاتف',
+      cityLabel: 'المدينة',
+      addressLabel: 'العنوان الوطني / التفصيلي',
+      vatLabel: 'الرقم الضريبي (VAT)',
+      crLabel: 'السجل التجاري',
+      saveSuccess: 'تم حفظ بيانات التاجر بنجاح.',
+      membersTitle: 'أعضاء فريق التاجر',
+      membersSubtitle: 'إدارة المستخدمين المرتبطين بالمتجر وأدوارهم وصلاحياتهم.',
+      addMemberBtn: 'إضافة عضو',
+      addMemberTitle: 'إضافة عضو إلى التاجر',
+      memberEmailLabel: 'البريد الإلكتروني للمستخدم المسجل',
+      roleLabel: 'الدور',
+      statusLabel: 'الحالة',
+      joinedAtLabel: 'تاريخ الانضمام',
+      actionsLabel: 'الإجراءات',
+      searchPlaceholder: 'بحث بالاسم أو البريد...',
+      removeConfirmTitle: 'تأكيد إزالة العضوية',
+      removeConfirmBody: 'سيتم فك ارتباط المستخدم بهذا التاجر دون حذف حسابه الشخصي.',
+      removeBtn: 'إزالة',
+      suspendBtn: 'تعليق',
+      activateBtn: 'تفعيل',
+      ownerBadge: 'المالك',
+    },
+    admin: {
+      shellTitle: 'إدارة المنصة المركزية',
+      overviewTitle: 'لوحة إدارة المنصة',
+      overviewSubtitle: 'إدارة التجار والمستخدمين وسجلات التدقيق المركزية.',
+      merchantsTitle: 'إدارة التجار',
+      merchantsSubtitle: 'عرض وبحث وتصفية حسابات التجار والتحكم بحالتها.',
+      merchantDetailTitle: 'تفاصيل التاجر',
+      usersTitle: 'إدارة المستخدمين',
+      usersSubtitle: 'عرض حسابات المستخدمين وعضوياتهم وتفعيلها أو تعطيلها.',
+      auditTitle: 'سجل التدقيق (Audit Logs)',
+      forbiddenTitle: 'غير مصرح بالوصول (403)',
+      forbiddenDescription: 'هذه المنطقة مخصصة لمسؤولي المنصة المخولين فقط.',
+      suspendModalTitle: 'تعليق حساب التاجر',
+      suspendReasonLabel: 'سبب التعليق (مطلوب)',
+      reactivateAction: 'إعادة التفعيل',
+      suspendAction: 'تعليق التاجر',
+      deactivateUserAction: 'تعطيل الحساب',
+      activateUserAction: 'تفعيل الحساب',
+      membersCountLabel: 'الأعضاء',
+      lastLoginLabel: 'آخر دخول',
+      allStatuses: 'جميع الحالات',
+    },
+    storesPage: {
+      title: 'إدارة المتاجر',
+      subtitle: 'إضافة وإدارة المتاجر الإلكترونية وربطها مع شحنتي.',
+      addBtn: 'إضافة متجر',
+      nameLabel: 'اسم المتجر',
+      platformLabel: 'المنصة',
+      externalIdLabel: 'معرف المتجر الخارجي',
+      urlLabel: 'رابط المتجر',
+      integrationLabel: 'حالة التكامل',
+      testConnBtn: 'فحص الاتصال',
+      credsBtn: 'بيانات الربط',
+      credsTitle: 'حفظ بيانات الربط المشفرة',
+      apiKeyLabel: 'مفتاح API / Token',
+      webhookSecretLabel: 'سر Webhook / Manager Token',
+    },
+    ordersPage: {
+      title: 'إدارة الطلبات',
+      subtitle: 'إنشاء ومتابعة واستيراد طلبات التاجر.',
+      createBtn: 'إنشاء طلب',
+      importBtn: 'استيراد CSV / XLSX',
+      orderNumberLabel: 'رقم الطلب',
+      customerNameLabel: 'اسم العميل',
+      customerPhoneLabel: 'جوال العميل',
+      paymentMethodLabel: 'طريقة الدفع',
+      totalLabel: 'الإجمالي (SAR)',
+      itemNameLabel: 'اسم المنتج',
+      qtyLabel: 'الكمية',
+      unitPriceLabel: 'سعر الوحدة',
+      cancelBtn: 'إلغاء الطلب',
+      cancelReasonLabel: 'سبب الإلغاء',
+      importTitle: 'استيراد الطلبات من ملف',
+      importSubtitle: 'رفع ملف CSV أو XLSX لمعالجته عبر المهام الخلفية ومنع التكرار.',
+      uploadBtn: 'بدء الاستيراد',
+      fileLabel: 'ملف الطلبات (.csv أو .xlsx)',
+      jobsHistoryTitle: 'سجل مهام الاستيراد',
+      rowsSummary: 'النتيجة',
+    },
+    carriersPage: {
+      title: 'شركات الشحن ومحرك التكامل',
+      subtitle: 'استعراض مزودي الشحن المتاحين وإدارة حسابات الربط الخاصة بالتاجر.',
+      availableTitle: 'مزودو الشحن المتاحون',
+      accountsTitle: 'حسابات الشحن المرتبطة بالتاجر',
+      demoBadge: 'محاكاة تجريبية (DEMO)',
+      addAccountBtn: 'إضافة حساب شحن',
+      accountLabel: 'اسم الحساب التعريفي',
+      externalIdLabel: 'معرف الحساب الخارجي (اختياري)',
+      connectionStatusLabel: 'حالة الاتصال',
+      testSimBtn: 'اختبار الاتصال المحاكى',
+      disableBtn: 'تعطيل',
+      enableBtn: 'تفعيل',
+      deleteBtn: 'حذف',
+      deleteConfirmTitle: 'تأكيد حذف حساب الشحن',
+      deleteConfirmBody: 'سيتم تعطيل الحساب وإزالته من القائمة دون التأثير على السجلات التاريخية.',
+      capabilitiesTitle: 'قدرات المزود المدعومة',
+      maxWeightLabel: 'الحد الأقصى للوزن (كجم)',
+      credentialsNote: 'يتم تشفير بيانات الاعتماد بـ AES-256-GCM ولا تُعرض بعد الحفظ.',
+    },
+    ratesPage: {
+      title: 'حاسبة ومقارنة أسعار الشحن',
+      subtitle: 'حساب عروض الأسعار من الخادم ومقارنة التكلفة ومدة التوصيل ومكونات الضريبة.',
+      originCityLabel: 'مدينة الاستلام',
+      destCityLabel: 'مدينة التسليم',
+      weightLabel: 'الوزن الفعلي (كجم)',
+      dimensionsLabel: 'الأبعاد سم (طول × عرض × ارتفاع)',
+      codAmountLabel: 'مبلغ الدفع عند الاستلام (SAR)',
+      calculateBtn: 'حساب ومقارنة الأسعار',
+      cheapestBadge: 'الأقل تكلفة',
+      fastestBadge: 'الأسرع توصيلاً',
+      balancedBadge: 'الأفضل توازناً',
+      basePriceLabel: 'الأساسي',
+      additionalLabel: 'الإضافات',
+      vatLabel: 'الضريبة (VAT)',
+      totalLabel: 'الإجمالي',
+      etaLabel: 'مدة التوصيل',
+      sourceLabel: 'المصدر',
+      expiresLabel: 'الصلاحية',
+      breakdownTitle: 'تفاصيل مكونات السعر',
+      zonesTab: 'مناطق الشحن',
+      compareTab: 'مقارنة الأسعار',
+      demoDisclaimer: 'الأسعار المعروضة للمزودين التجريبيين (DEMO_SIMULATED) هي أسعار محاكاة وليست عروضاً تجارية حقيقية.',
+    },
+    shipmentsPage: {
+      title: 'الشحنات والملصقات',
+      subtitle: 'إدارة دورة حياة الشحنات، الحجز لدى شركات الشحن، وتوليد ملصقات الشحن.',
+      createBtn: 'إنشاء شحنة جديدة',
+      searchPlaceholder: 'بحث برقم التتبع أو رقم الشحنة أو الطلب...',
+      allStatuses: 'جميع الحالات',
+      trackingNumber: 'رقم التتبع',
+      orderNumber: 'رقم الطلب',
+      carrier: 'شركة الشحن',
+      status: 'حالة الشحنة',
+      labelStatus: 'حالة الملصق',
+      totalPrice: 'التكلفة الإجمالية',
+      actions: 'إجراءات',
+      viewBtn: 'التفاصيل',
+      noShipments: 'لا توجد شحنات مطابقة حتى الآن.',
+      demoBadge: 'تجريبي DEMO',
+      newTitle: 'إنشاء شحنة جديدة',
+      newSubtitle: 'اختر طلباً واحسب عروض الأسعار المعتمدة لإنشاء مسودة شحنة.',
+      selectOrder: 'الطلب',
+      selectOrderPlaceholder: 'اختر طلباً...',
+      pickupAddressSection: 'عنوان الاستلام (المرسل)',
+      deliveryAddressSection: 'عنوان التسليم (المستلم)',
+      nameLabel: 'الاسم',
+      phoneLabel: 'رقم الهاتف',
+      countryLabel: 'الدولة',
+      cityLabel: 'المدينة',
+      streetLabel: 'العنوان التفصيلي',
+      calculateQuotesBtn: 'حساب عروض الأسعار',
+      calculatingQuotes: 'جاري حساب الأسعار...',
+      selectQuoteLabel: 'اختر عرض السعر',
+      submitCreateBtn: 'إنشاء الشحنة',
+      creatingBtn: 'جاري الإنشاء...',
+      backToList: 'العودة إلى الشحنات',
+      detailsTitle: 'تفاصيل الشحنة',
+      bookShipmentBtn: 'حجز الشحنة لدى الناقل',
+      bookingShipment: 'جاري الحجز...',
+      generateLabelBtn: 'توليد ملصق الشحن (PDF)',
+      generatingLabel: 'جاري توليد الملصق...',
+      downloadLabelBtn: 'تحميل الملصق',
+      downloadingLabel: 'جاري التحميل...',
+      cancelShipmentBtn: 'إلغاء الشحنة',
+      cancellingShipment: 'جاري الإلغاء...',
+      cancelReasonLabel: 'سبب الإلغاء',
+      confirmCancelBtn: 'تأكيد الإلغاء',
+      closeBtn: 'إغلاق',
+      statusHistoryTitle: 'سجل حالات الشحنة',
+      operationsTitle: 'سجل العمليات التقنية',
+      financialSummaryTitle: 'الملخص المالي',
+      addressesTitle: 'عناوين الاستلام والتسليم',
+      itemsTitle: 'عناصر الشحنة',
+      bookingUnknownWarning: 'نتيجة الحجز غير مؤكدة لدى شركة الشحن (BOOKING_UNKNOWN). يُمنع إعادة الإرسال التلقائي قبل التحقق.',
+      demoLabelNotice: 'تنبيه: هذا ملصق شحن تجريبي للمحاكاة فقط (DEMO SIMULATED) ولا يُستخدم للشحن الفعلي.',
+    },
+    trackingSection: {
+      title: 'تتبع الشحنة والأحداث',
+      syncBtn: 'تحديث التتبع',
+      syncingBtn: 'جاري التحديث...',
+      noEvents: 'لا توجد أحداث تتبع مسجلة بعد.',
+      lastSyncLabel: 'آخر مزامنة',
+      syncStatusLabel: 'حالة المزامنة',
+      demoSourceBadge: 'تتبع تجريبي DEMO',
+      realSourceBadge: 'حقيقي',
+    },
+    returnsPage: {
+      title: 'إدارة المرتجعات (RMA)',
+      subtitle: 'إنشاء ومتابعة طلبات الإرجاع وفحصها وإصدار ملصقات الإرجاع.',
+      createBtn: 'طلب إرجاع جديد',
+      searchPlaceholder: 'بحث برقم المرتجع أو السبب أو رقم التتبع...',
+      allStatuses: 'جميع الحالات',
+      returnNumber: 'رقم المرتجع',
+      reasonLabel: 'سبب الإرجاع',
+      statusLabel: 'الحالة',
+      trackingLabel: 'تتبع الإرجاع',
+      requestedAtLabel: 'تاريخ الطلب',
+      actions: 'إجراءات',
+      viewBtn: 'التفاصيل',
+      noReturns: 'لا توجد طلبات إرجاع مطابقة.',
+      demoBadge: 'تجريبي DEMO',
+      newTitle: 'إنشاء طلب إرجاع جديد',
+      newSubtitle: 'اختر الشحنة والكميات المطلوب إرجاعها (ضمن الحدود المشحونة).',
+      selectShipment: 'الشحنة الأصلية',
+      selectShipmentPlaceholder: 'اختر شحنة...',
+      customerNotesLabel: 'ملاحظات إضافية',
+      itemsToReturnTitle: 'المنتجات والكميات',
+      quantityLabel: 'الكمية المرتجعة',
+      conditionLabel: 'الحالة (اختياري)',
+      submitCreateBtn: 'إرسال طلب الإرجاع',
+      creatingBtn: 'جاري الإرسال...',
+      backToList: 'العودة إلى المرتجعات',
+      detailsTitle: 'تفاصيل المرتجع',
+      approveBtn: 'موافقة',
+      rejectBtn: 'رفض',
+      cancelBtn: 'إلغاء',
+      receiveBtn: 'تأكيد الاستلام',
+      inspectBtn: 'تسجيل الفحص',
+      completeBtn: 'إتمام المرتجع',
+      generateLabelBtn: 'إصدار ملصق الإرجاع (PDF)',
+      downloadLabelBtn: 'تحميل ملصق الإرجاع',
+      inspectionNotesLabel: 'ملاحظات الفحص',
+      timelineTitle: 'سجل حالات المرتجع',
+      closeBtn: 'إغلاق',
+      confirmBtn: 'تأكيد',
+    },
+    financePage: {
+      title: 'المالية والمحفظة والتسويات',
+      subtitle: 'متابعة الرصيد المستحق، تحصيلات الدفع عند الاستلام، وكشوفات التسوية من دفتر الأستاذ.',
+      availableBalance: 'الرصيد المتاح',
+      pendingCodBalance: 'COD قيد التحويل',
+      reservedBalance: 'الرصيد المحجوز للتسوية',
+      transactionsTab: 'سجل المعاملات',
+      codTab: 'تحصيلات COD',
+      settlementsTab: 'التسويات المالية',
+      amountLabel: 'المبلغ',
+      directionLabel: 'الاتجاه',
+      balanceAfterLabel: 'الرصيد بعد العملية',
+      descriptionLabel: 'الوصف',
+      dateLabel: 'التاريخ',
+      codExpected: 'المتوقع',
+      codCollected: 'المحصل',
+      codRemitted: 'المحول',
+      statusLabel: 'الحالة',
+      settlementNumber: 'رقم التسوية',
+      netPayout: 'صافي التحويل',
+      downloadStatement: 'تحميل كشف التسوية',
+      noData: 'لا توجد سجلات مالية حالياً.',
+    },
+    adminFinancePage: {
+      title: 'الإدارة المالية المركزية',
+      subtitle: 'أرصدة التجار، اعتماد التسويات، والمطابقة المحاسبية لدفتر الأستاذ.',
+      walletsTab: 'محافظ التجار',
+      settlementsTab: 'التسويات',
+      reconciliationTab: 'المطابقة المحاسبية',
+      merchantLabel: 'التاجر',
+      discrepanciesCount: 'عدد الفروقات المكتشفة',
+      approveBtn: 'اعتماد',
+      payBtn: 'تسجيل الدفع',
+      paymentRefLabel: 'مرجع الحوالة البنكية',
+      runReconciliationBtn: 'تشغيل المطابقة',
+      noDiscrepancies: 'لا توجد فروقات بين دفتر الأستاذ والأرصدة.',
+    },
+    subscriptionsPage: {
+      title: 'الاشتراكات والخطط والفواتير',
+      subtitle: 'إدارة باقة الاشتراك الحالية، حدود الاستخدام، وسجل الفواتير.',
+      plansTab: 'الباقات المتاحة',
+      currentTab: 'الاشتراك الحالي',
+      invoicesTab: 'الفواتير والمدفوعات',
+      subscribeBtn: 'ابدأ الاشتراك',
+      switchPlanBtn: 'تغيير الباقة',
+      cancelBtn: 'إلغاء الاشتراك',
+      statusLabel: 'الحالة',
+      billingCycleLabel: 'دورة الفوترة',
+      periodEndLabel: 'نهاية الفترة',
+      invoiceNumber: 'رقم الفاتورة',
+      amountLabel: 'المبلغ',
+      noData: 'لا توجد بيانات اشتراك أو فواتير حالياً.',
+    },
+    notificationsPage: {
+      title: 'مركز الإشعارات والتفضيلات',
+      subtitle: 'متابعة تنبيهات الاشتراكات والفواتير والشحنات وإدارة قنوات الإرسال.',
+      inboxTab: 'الإشعارات',
+      preferencesTab: 'تفضيلات الإشعارات',
+      unreadLabel: 'غير مقروء',
+      markAllReadBtn: 'تحديد الكل كمقروء',
+      markReadBtn: 'تحديد كمقروء',
+      inAppLabel: 'داخل التطبيق',
+      emailLabel: 'البريد الإلكتروني',
+      saveBtn: 'حفظ',
+      noNotifications: 'لا توجد إشعارات حالياً.',
+    },
+    adminSubscriptionsPage: {
+      title: 'إدارة خطط واشتراكات المنصة',
+      subtitle: 'إنشاء وتعديل الباقات، متابعة اشتراكات التجار، وتسجيل المدفوعات اليدوية.',
+      plansTab: 'الخطط',
+      subscriptionsTab: 'اشتراكات التجار',
+      invoicesTab: 'الفواتير',
+      createPlanBtn: 'إنشاء خطة جديدة',
+      recordPaymentBtn: 'تسجيل سداد يدوي',
+      paymentRefLabel: 'مرجع السداد',
+      activateBtn: 'تفعيل',
+      suspendBtn: 'تعليق',
+    },
+    analyticsReportsPage: {
+      title: 'التحليلات والتقارير',
+      subtitle: 'مؤشرات الأداء الحقيقية للطلبات والشحنات والمحفظة وتصدير التقارير',
+      presetLabel: 'الفترة الزمنية',
+      customFrom: 'من تاريخ',
+      customTo: 'إلى تاريخ',
+      applyBtn: 'تطبيق',
+      emptyState: 'لا توجد بيانات ضمن الفترة الزمنية المحددة',
+      errorState: 'تعذر تحميل بيانات التحليلات، يرجى المحاولة مجدداً',
+      loadingState: 'جاري تحميل التحليلات...',
+      kpis: {
+        totalOrders: 'إجمالي الطلبات',
+        totalShipments: 'إجمالي الشحنات',
+        deliveryRate: 'معدل التسليم',
+        shippingCost: 'تكلفة الشحن',
+        codCollected: 'تحصيل الدفع عند الاستلام',
+        walletAvailable: 'الرصيد المتاح',
+        returnsTotal: 'طلبات الإرجاع',
+      },
+      charts: {
+        ordersTrend: 'تطور الطلبات',
+        carrierCostComparison: 'التكلفة حسب شركة الشحن',
+        shipmentDistribution: 'توزيع حالات الشحنات',
+      },
+      reportsSectionTitle: 'محرك التقارير والتصدير',
+      reportTypeLabel: 'نوع التقرير',
+      exportCsv: 'تصدير CSV',
+      exportXlsx: 'تصدير XLSX',
+      exportPdf: 'تصدير PDF',
+      exportsTitle: 'سجل عمليات التصدير',
+      downloadBtn: 'تنزيل',
+    },
+    adminAnalyticsPage: {
+      title: 'تحليلات المنصة المركزية',
+      subtitle: 'نظرة شاملة على التجار والعمليات وإيرادات الاشتراكات وصحة البنية التحتية',
+      merchantsTotal: 'إجمالي التجار',
+      activeSubs: 'الاشتراكات النشطة',
+      collectedRevenue: 'إيرادات الاشتراكات المحصلة',
+      pendingInvoices: 'فواتير مفتوحة (غير محصلة)',
+      totalShipments: 'إجمالي الشحنات',
+      operationalHealth: 'الصحة التشغيلية',
+      exportPlatformReport: 'تصدير تقرير المنصة',
+    },
+    hero: {
+      badge: 'المرحلة 2 — نظام التصميم وهيكل التطبيق',
+      title: 'إدارة مركزية لشركات الشحن والعمليات اللوجستية في السوق السعودي',
+      subtitle:
+        'منصة شحنتي توحّد مقارنة الأسعار، إصدار البوالص، تتبع الشحنات، وإدارة الدفع عند الاستلام والتسويات المالية في نظام واحد دقيق ومبني للمتاجر والشركات.',
+      primaryCta: 'فحص جاهزية الخادم',
+      secondaryCta: 'توثيق المعمارية',
+      dashboardCta: 'استعراض لوحة التحكم',
+      designSystemCta: 'مكتبة التصميم (UI)',
+    },
+    pillars: {
+      heading: 'ركائز المنصة الهندسية',
+      items: [
+        {
+          title: 'تعدد المستأجرين وعزل البيانات',
+          description: 'فصل كامل لبيانات كل تاجر ومتاجره ومحافظه وبوالصه على مستوى الخادم وقاعدة البيانات.',
+        },
+        {
+          title: 'محرك ربط شركات الشحن الموحد',
+          description: 'واجهة CarrierAdapter قياسية لمقارنة الأسعار، إصدار البوالص، وتتبع الشحنات من لوحة واحدة.',
+        },
+        {
+          title: 'نظام مالي مزدوج القيد بالريال السعودي',
+          description: 'تسجيل ذري للقيود المحاسبية وفصل أموال التجار عن إيرادات المنصة ومستحقات الناقلين.',
+        },
+      ],
+    },
+    statusPanel: {
+      title: 'الحالة الحية للبنية التحتية (Live Health)',
+      checking: 'جاري فحص اتصال الخادم...',
+      unreachable: 'تعذر الاتصال بخادم API المحلي',
+      apiLabel: 'خادم API',
+      dbLabel: 'قاعدة البيانات (PostgreSQL)',
+      redisLabel: 'قوائم الانتظار (Redis / BullMQ)',
+      storageLabel: 'تخزين البوالص (Supabase)',
+      timezoneLabel: 'المنطقة الزمنية',
+      currencyLabel: 'العملة الافتراضية',
+      statusMap: {
+        ok: 'يعمل',
+        degraded: 'متدهور جزئياً',
+        up: 'متصل',
+        down: 'غير متصل',
+        not_configured: 'غير مهيأ بعد',
+      },
+    },
+    dashboard: {
+      title: 'نظرة عامة — هيكل لوحة التحكم',
+      subtitle: 'هيكل التشغيل الموحد لمنصة شحنتي (بدون بيانات تشغيلية وهمية).',
+      emptyTitle: 'مساحة العمل جاهزة لبناء الوحدات التجارية',
+      emptyDescription:
+        'هذه الواجهة تمثل الهيكل المعتمد لـ Application Shell ونظام التصميم في المرحلة الثانية. سيتم ربط البيانات الفعلية من PostgreSQL عند تنفيذ مراحل المصادقة والطلبات والشحن والمالية.',
+      emptyAction: 'استعراض مكونات نظام التصميم',
+      emptySecondaryAction: 'عرض صفحة حالة الخادم',
+      futureModuleTitle: 'هذه الوحدة قيد التخطيط للمراحل القادمة',
+      futureModuleDescription:
+        'تم تجهيز مسار التنقل وهيكل الصفحة لهذا القسم ضمن Application Shell. لا توجد بيانات تشغيلية أو عمليات مفعلة في المرحلة 2.',
+      structureNote: 'مسار هيكلي جاهز للربط البرمجي في المراحل اللاحقة.',
+    },
+    notFound: {
+      code: '404',
+      title: 'الصفحة غير موجودة',
+      description: 'تعذر العثور على المسار المطلوب داخل منصة شحنتي. تأكد من الرابط أو عُد إلى لوحة التحكم.',
+      action: 'العودة إلى لوحة التحكم',
+    },
+    designSystem: {
+      title: 'نظام التصميم (SHAHNATI Design System)',
+      subtitle: 'مكتبة المكونات الأساسية، حقول النماذج، الجداول، وحالات التفاعل باللغتين العربية والإنجليزية.',
+      tabs: {
+        controls: 'الأزرار والنماذج',
+        feedback: 'التنبيهات والنوافذ',
+        data: 'الجداول والحالات الفارغة',
+      },
+      sampleTable: {
+        colRef: 'المرجع الهيكلي',
+        colType: 'نوع المكون',
+        colStatus: 'حالة الجاهزية',
+        emptyText: 'جدول مهيأ للربط بالبيانات الحقيقية لاحقاً',
+      },
+      sampleModal: {
+        trigger: 'فتح نافذة حوار (Modal)',
+        title: 'نموذج نافذة تفاعلية',
+        body: 'تدعم هذه النافذة الإغلاق بزر Escape، وضبط التركيز، والاتجاهين RTL وLTR تلقائياً.',
+      },
+      sampleToast: {
+        trigger: 'عرض إشعار Toast',
+        title: 'تم التحقق من الإشعار',
+        description: 'مكون الإشعارات يعمل بتناسق كامل مع الاتجاهين العربي والإنجليزي.',
+      },
+    },
+    footer: {
+      copyright: '© شحنتي — منصة تجميع خدمات الشحن',
+      phaseNote: 'المرحلة 2 — نظام التصميم وهيكل التطبيق',
+    },
+  },
+  en: {
+    brandName: 'Shahnati',
+    brandEn: 'SHAHNATI',
+    brandTagline: 'Enterprise Shipping Aggregation Platform',
+    common: {
+      switchLang: 'العربية',
+      loading: 'Loading...',
+      close: 'Close',
+      cancel: 'Cancel',
+      confirm: 'Confirm',
+      save: 'Save',
+      backToOverview: 'Back to Overview',
+      backToHome: 'Back to Home',
+      previous: 'Previous',
+      next: 'Next',
+      showingPage: 'Page',
+      noData: 'No data available',
+      previewModeBadge: 'UI Shell — Phase 2',
+      collapseSidebar: 'Collapse sidebar',
+      expandSidebar: 'Expand sidebar',
+      openMenu: 'Open navigation menu',
+    },
+    nav: {
+      architecture: 'Architecture',
+      capabilities: 'Capabilities',
+      systemStatus: 'System Status',
+      dashboardLink: 'Dashboard Shell',
+      designSystemLink: 'Design System',
+      groups: {
+        operations: 'Core Operations',
+        logistics: 'Logistics Network',
+        financeAndAdmin: 'Finance & Admin',
+      },
+      items: {
+        overview: {
+          label: 'Overview',
+          description: 'Workspace shell overview and structural navigation.',
+        },
+        shipments: {
+          label: 'Shipments',
+          description: 'Create and track full shipment lifecycles.',
+        },
+        orders: {
+          label: 'Orders',
+          description: 'Manage and import e-commerce orders.',
+        },
+        carriers: {
+          label: 'Carriers',
+          description: 'Configure shipping providers and services.',
+        },
+        rates: {
+          label: 'Rates & Comparison',
+          description: 'Compare carrier rates and delivery SLAs.',
+        },
+        labels: {
+          label: 'Labels',
+          description: 'Generate and download PDF shipping labels.',
+        },
+        tracking: {
+          label: 'Tracking',
+          description: 'Monitor shipment timelines and events.',
+        },
+        returns: {
+          label: 'Returns',
+          description: 'Manage return requests and return costs.',
+        },
+        finance: {
+          label: 'Finance & Ledger',
+          description: 'Wallet, double-entry ledger, COD, and settlements.',
+        },
+        reports: {
+          label: 'Reports',
+          description: 'Operational, cost, and margin analytics.',
+        },
+        stores: {
+          label: 'Store Management',
+          description: 'Connect and manage online storefronts.',
+        },
+        settings: {
+          label: 'Settings',
+          description: 'Account, locale, and workspace preferences.',
+        },
+      },
+    },
+    accountMenu: {
+      previewUser: 'Merchant Account Preview',
+      previewRole: 'Visual Shell Only (No Auth)',
+      previewNotice: 'Account menu is a visual placeholder in Phase 2.',
+      profile: 'Profile (Upcoming)',
+      preferences: 'Preferences',
+      designSystem: 'UI Component Library',
+    },
+    auth: {
+      loginTitle: 'Sign in to Shahnati',
+      loginSubtitle: 'Enter your credentials to access your shipping workspace.',
+      registerTitle: 'Create Merchant Account',
+      registerSubtitle: 'Register your user account and primary merchant workspace.',
+      emailLabel: 'Email Address',
+      passwordLabel: 'Password',
+      fullNameLabel: 'Full Name',
+      phoneLabel: 'Phone Number (Optional)',
+      merchantNameLabel: 'Store / Company Name',
+      loginAction: 'Sign In',
+      registerAction: 'Create Account',
+      logoutAction: 'Sign Out',
+      noAccount: "Don't have an account? Create merchant account",
+      hasAccount: 'Already have an account? Sign in',
+      sessionChecking: 'Verifying session...',
+      genericError: 'Unable to complete request. Please check your details and try again.',
+    },
+    merchantMgmt: {
+      profileTitle: 'Merchant Profile & Settings',
+      profileSubtitle: 'Manage business details, unique slug, and contact information.',
+      nameLabel: 'Merchant / Store Name',
+      slugLabel: 'Unique Slug',
+      businessTypeLabel: 'Business Type',
+      emailLabel: 'Business Email',
+      phoneLabel: 'Phone Number',
+      cityLabel: 'City',
+      addressLabel: 'Address',
+      vatLabel: 'VAT Number',
+      crLabel: 'CR Number',
+      saveSuccess: 'Merchant profile updated successfully.',
+      membersTitle: 'Merchant Team Members',
+      membersSubtitle: 'Manage team members, roles, and access status for this merchant.',
+      addMemberBtn: 'Add Member',
+      addMemberTitle: 'Add Member to Merchant',
+      memberEmailLabel: 'Registered User Email',
+      roleLabel: 'Role',
+      statusLabel: 'Status',
+      joinedAtLabel: 'Joined At',
+      actionsLabel: 'Actions',
+      searchPlaceholder: 'Search by name or email...',
+      removeConfirmTitle: 'Confirm Member Removal',
+      removeConfirmBody: 'This removes the user membership from this merchant without deleting their account.',
+      removeBtn: 'Remove',
+      suspendBtn: 'Suspend',
+      activateBtn: 'Activate',
+      ownerBadge: 'Owner',
+    },
+    admin: {
+      shellTitle: 'Platform Administration',
+      overviewTitle: 'Platform Admin Overview',
+      overviewSubtitle: 'Manage platform merchants, users, and immutable audit logs.',
+      merchantsTitle: 'Merchants Management',
+      merchantsSubtitle: 'Search, filter, inspect, and control merchant account statuses.',
+      merchantDetailTitle: 'Merchant Details',
+      usersTitle: 'Users Management',
+      usersSubtitle: 'Inspect user accounts, memberships, and activate or deactivate access.',
+      auditTitle: 'Audit Logs',
+      forbiddenTitle: 'Access Denied (403)',
+      forbiddenDescription: 'This area is restricted to authorized platform administrators.',
+      suspendModalTitle: 'Suspend Merchant Account',
+      suspendReasonLabel: 'Suspension Reason (Required)',
+      reactivateAction: 'Reactivate',
+      suspendAction: 'Suspend Merchant',
+      deactivateUserAction: 'Deactivate',
+      activateUserAction: 'Activate',
+      membersCountLabel: 'Members',
+      lastLoginLabel: 'Last Login',
+      allStatuses: 'All Statuses',
+    },
+    storesPage: {
+      title: 'Stores Management',
+      subtitle: 'Connect and manage online storefronts and integration readiness.',
+      addBtn: 'Add Store',
+      nameLabel: 'Store Name',
+      platformLabel: 'Platform',
+      externalIdLabel: 'External Store ID',
+      urlLabel: 'Store URL',
+      integrationLabel: 'Integration Status',
+      testConnBtn: 'Test Connection',
+      credsBtn: 'Credentials',
+      credsTitle: 'Save Encrypted Credentials',
+      apiKeyLabel: 'API Key / Access Token',
+      webhookSecretLabel: 'Webhook Secret / Manager Token',
+    },
+    ordersPage: {
+      title: 'Orders Management',
+      subtitle: 'Create, filter, manage, and import merchant orders.',
+      createBtn: 'Create Order',
+      importBtn: 'Import CSV / XLSX',
+      orderNumberLabel: 'Order Number',
+      customerNameLabel: 'Customer Name',
+      customerPhoneLabel: 'Customer Phone',
+      paymentMethodLabel: 'Payment Method',
+      totalLabel: 'Total (SAR)',
+      itemNameLabel: 'Item Name',
+      qtyLabel: 'Qty',
+      unitPriceLabel: 'Unit Price',
+      cancelBtn: 'Cancel Order',
+      cancelReasonLabel: 'Cancellation Reason',
+      importTitle: 'Import Orders from File',
+      importSubtitle: 'Upload a CSV or XLSX file for idempotent background processing.',
+      uploadBtn: 'Start Import',
+      fileLabel: 'Orders File (.csv or .xlsx)',
+      jobsHistoryTitle: 'Import Jobs History',
+      rowsSummary: 'Summary',
+    },
+    carriersPage: {
+      title: 'Shipping Carriers & Integration Engine',
+      subtitle: 'Browse available carriers and manage your merchant carrier accounts.',
+      availableTitle: 'Available Carriers',
+      accountsTitle: 'Merchant Carrier Accounts',
+      demoBadge: 'DEMO / Simulated',
+      addAccountBtn: 'Add Carrier Account',
+      accountLabel: 'Account Label',
+      externalIdLabel: 'External Account ID (Optional)',
+      connectionStatusLabel: 'Connection Status',
+      testSimBtn: 'Test Simulated Connection',
+      disableBtn: 'Disable',
+      enableBtn: 'Enable',
+      deleteBtn: 'Delete',
+      deleteConfirmTitle: 'Confirm Account Deletion',
+      deleteConfirmBody: 'This will disable and remove the carrier account while preserving historical logs.',
+      capabilitiesTitle: 'Supported Carrier Capabilities',
+      maxWeightLabel: 'Max Weight (kg)',
+      credentialsNote: 'Credentials are encrypted with AES-256-GCM and never displayed after saving.',
+    },
+    ratesPage: {
+      title: 'Shipping Rates & Comparison Engine',
+      subtitle: 'Calculate server-verified carrier quotes and compare total cost, ETA, and VAT breakdown.',
+      originCityLabel: 'Origin City',
+      destCityLabel: 'Destination City',
+      weightLabel: 'Actual Weight (kg)',
+      dimensionsLabel: 'Dimensions cm (L × W × H)',
+      codAmountLabel: 'COD Amount (SAR)',
+      calculateBtn: 'Calculate & Compare Rates',
+      cheapestBadge: 'Cheapest',
+      fastestBadge: 'Fastest',
+      balancedBadge: 'Best Balanced',
+      basePriceLabel: 'Base',
+      additionalLabel: 'Extras',
+      vatLabel: 'VAT',
+      totalLabel: 'Total',
+      etaLabel: 'Estimated Delivery',
+      sourceLabel: 'Source',
+      expiresLabel: 'Expires',
+      breakdownTitle: 'Quote Cost Breakdown',
+      zonesTab: 'Shipping Zones',
+      compareTab: 'Rate Comparison',
+      demoDisclaimer: 'Quotes from Demo Carriers (DEMO_SIMULATED) are simulated estimates, not live commercial carrier tariffs.',
+    },
+    shipmentsPage: {
+      title: 'Shipments & Labels',
+      subtitle: 'Manage shipment lifecycle, carrier booking, and shipping label generation.',
+      createBtn: 'Create Shipment',
+      searchPlaceholder: 'Search tracking number, reference, or order...',
+      allStatuses: 'All Statuses',
+      trackingNumber: 'Tracking #',
+      orderNumber: 'Order #',
+      carrier: 'Carrier',
+      status: 'Status',
+      labelStatus: 'Label',
+      totalPrice: 'Total Price',
+      actions: 'Actions',
+      viewBtn: 'View',
+      noShipments: 'No shipments found.',
+      demoBadge: 'DEMO',
+      newTitle: 'Create New Shipment',
+      newSubtitle: 'Select an order and calculate server-verified quotes to create a shipment.',
+      selectOrder: 'Order',
+      selectOrderPlaceholder: 'Select an order...',
+      pickupAddressSection: 'Pickup Address (Sender)',
+      deliveryAddressSection: 'Delivery Address (Recipient)',
+      nameLabel: 'Name',
+      phoneLabel: 'Phone',
+      countryLabel: 'Country',
+      cityLabel: 'City',
+      streetLabel: 'Street Address',
+      calculateQuotesBtn: 'Calculate Quotes',
+      calculatingQuotes: 'Calculating...',
+      selectQuoteLabel: 'Select Quote',
+      submitCreateBtn: 'Create Shipment',
+      creatingBtn: 'Creating...',
+      backToList: 'Back to Shipments',
+      detailsTitle: 'Shipment Details',
+      bookShipmentBtn: 'Book with Carrier',
+      bookingShipment: 'Booking...',
+      generateLabelBtn: 'Generate Label (PDF)',
+      generatingLabel: 'Generating Label...',
+      downloadLabelBtn: 'Download Label',
+      downloadingLabel: 'Downloading...',
+      cancelShipmentBtn: 'Cancel Shipment',
+      cancellingShipment: 'Cancelling...',
+      cancelReasonLabel: 'Cancellation Reason',
+      confirmCancelBtn: 'Confirm Cancellation',
+      closeBtn: 'Close',
+      statusHistoryTitle: 'Status History',
+      operationsTitle: 'Carrier Operations Log',
+      financialSummaryTitle: 'Financial Summary',
+      addressesTitle: 'Pickup & Delivery Addresses',
+      itemsTitle: 'Shipment Items',
+      bookingUnknownWarning: 'Carrier booking outcome is unknown (BOOKING_UNKNOWN). Do not blindly retry before verification.',
+      demoLabelNotice: 'Notice: This is a simulated DEMO shipping label and is not valid for real physical transit.',
+    },
+    trackingSection: {
+      title: 'Shipment Tracking & Events',
+      syncBtn: 'Sync Tracking',
+      syncingBtn: 'Syncing...',
+      noEvents: 'No tracking events recorded yet.',
+      lastSyncLabel: 'Last Sync',
+      syncStatusLabel: 'Sync Status',
+      demoSourceBadge: 'DEMO Tracking',
+      realSourceBadge: 'LIVE',
+    },
+    returnsPage: {
+      title: 'Returns Management (RMA)',
+      subtitle: 'Create, review, inspect, and issue shipping labels for return requests.',
+      createBtn: 'New Return Request',
+      searchPlaceholder: 'Search return number, reason, or tracking...',
+      allStatuses: 'All Statuses',
+      returnNumber: 'Return #',
+      reasonLabel: 'Reason',
+      statusLabel: 'Status',
+      trackingLabel: 'Return Tracking #',
+      requestedAtLabel: 'Requested At',
+      actions: 'Actions',
+      viewBtn: 'View',
+      noReturns: 'No return requests found.',
+      demoBadge: 'DEMO',
+      newTitle: 'Create Return Request',
+      newSubtitle: 'Select an eligible shipment and quantities within shipped limits.',
+      selectShipment: 'Original Shipment',
+      selectShipmentPlaceholder: 'Select a shipment...',
+      customerNotesLabel: 'Customer Notes',
+      itemsToReturnTitle: 'Items & Quantities',
+      quantityLabel: 'Return Qty',
+      conditionLabel: 'Condition (optional)',
+      submitCreateBtn: 'Submit Return Request',
+      creatingBtn: 'Submitting...',
+      backToList: 'Back to Returns',
+      detailsTitle: 'Return Request Details',
+      approveBtn: 'Approve',
+      rejectBtn: 'Reject',
+      cancelBtn: 'Cancel',
+      receiveBtn: 'Mark Received',
+      inspectBtn: 'Record Inspection',
+      completeBtn: 'Complete Return',
+      generateLabelBtn: 'Generate Return Label (PDF)',
+      downloadLabelBtn: 'Download Return Label',
+      inspectionNotesLabel: 'Inspection Notes',
+      timelineTitle: 'Return Status Timeline',
+      closeBtn: 'Close',
+      confirmBtn: 'Confirm',
+    },
+    financePage: {
+      title: 'Finance, Wallet & Settlements',
+      subtitle: 'Track ledger-backed balances, COD collections, and settlement statements.',
+      availableBalance: 'Available Balance',
+      pendingCodBalance: 'Pending COD',
+      reservedBalance: 'Reserved for Settlement',
+      transactionsTab: 'Transactions',
+      codTab: 'COD Collections',
+      settlementsTab: 'Settlements',
+      amountLabel: 'Amount',
+      directionLabel: 'Direction',
+      balanceAfterLabel: 'Balance After',
+      descriptionLabel: 'Description',
+      dateLabel: 'Date',
+      codExpected: 'Expected',
+      codCollected: 'Collected',
+      codRemitted: 'Remitted',
+      statusLabel: 'Status',
+      settlementNumber: 'Settlement #',
+      netPayout: 'Net Payout',
+      downloadStatement: 'Download Statement',
+      noData: 'No financial records found.',
+    },
+    adminFinancePage: {
+      title: 'Platform Financial Control',
+      subtitle: 'Merchant wallets, settlement approvals, and double-entry reconciliation.',
+      walletsTab: 'Merchant Wallets',
+      settlementsTab: 'Settlements',
+      reconciliationTab: 'Reconciliation',
+      merchantLabel: 'Merchant',
+      discrepanciesCount: 'Discrepancies Found',
+      approveBtn: 'Approve',
+      payBtn: 'Mark Paid',
+      paymentRefLabel: 'Bank Payment Reference',
+      runReconciliationBtn: 'Run Reconciliation',
+      noDiscrepancies: 'No ledger or balance discrepancies detected.',
+    },
+    subscriptionsPage: {
+      title: 'Subscriptions, Plans & Invoices',
+      subtitle: 'Manage your active plan, usage entitlements, and billing invoices.',
+      plansTab: 'Available Plans',
+      currentTab: 'Current Subscription',
+      invoicesTab: 'Invoices & Payments',
+      subscribeBtn: 'Subscribe',
+      switchPlanBtn: 'Switch Plan',
+      cancelBtn: 'Cancel Subscription',
+      statusLabel: 'Status',
+      billingCycleLabel: 'Billing Cycle',
+      periodEndLabel: 'Period Ends',
+      invoiceNumber: 'Invoice #',
+      amountLabel: 'Amount',
+      noData: 'No subscription or invoice records found.',
+    },
+    notificationsPage: {
+      title: 'Notification Center & Preferences',
+      subtitle: 'Review subscription, invoice, and shipment alerts and configure channels.',
+      inboxTab: 'Notifications',
+      preferencesTab: 'Preferences',
+      unreadLabel: 'Unread',
+      markAllReadBtn: 'Mark All Read',
+      markReadBtn: 'Mark Read',
+      inAppLabel: 'In-App',
+      emailLabel: 'Email',
+      saveBtn: 'Save',
+      noNotifications: 'No notifications yet.',
+    },
+    adminSubscriptionsPage: {
+      title: 'Platform Plans & Subscriptions',
+      subtitle: 'Create and version plans, manage merchant subscriptions, and record manual payments.',
+      plansTab: 'Plans',
+      subscriptionsTab: 'Merchant Subscriptions',
+      invoicesTab: 'Invoices',
+      createPlanBtn: 'Create Plan',
+      recordPaymentBtn: 'Record Manual Payment',
+      paymentRefLabel: 'Payment Reference',
+      activateBtn: 'Activate',
+      suspendBtn: 'Suspend',
+    },
+    analyticsReportsPage: {
+      title: 'Analytics & Reports',
+      subtitle: 'Real-time operational KPIs across orders, shipments, COD, wallet, and exports',
+      presetLabel: 'Date Range',
+      customFrom: 'From',
+      customTo: 'To',
+      applyBtn: 'Apply',
+      emptyState: 'No records found for the selected date range',
+      errorState: 'Failed to load analytics data. Please try again.',
+      loadingState: 'Loading analytics...',
+      kpis: {
+        totalOrders: 'Total Orders',
+        totalShipments: 'Total Shipments',
+        deliveryRate: 'Delivery Rate',
+        shippingCost: 'Shipping Cost',
+        codCollected: 'COD Collected',
+        walletAvailable: 'Available Balance',
+        returnsTotal: 'Returns',
+      },
+      charts: {
+        ordersTrend: 'Orders Trend',
+        carrierCostComparison: 'Shipping Cost by Carrier',
+        shipmentDistribution: 'Shipment Status Distribution',
+      },
+      reportsSectionTitle: 'Reports & Export Engine',
+      reportTypeLabel: 'Report Type',
+      exportCsv: 'Export CSV',
+      exportXlsx: 'Export XLSX',
+      exportPdf: 'Export PDF',
+      exportsTitle: 'Export Jobs History',
+      downloadBtn: 'Download',
+    },
+    adminAnalyticsPage: {
+      title: 'Platform Admin Analytics',
+      subtitle: 'Centralized view of merchants, shipping operations, subscription revenue, and health',
+      merchantsTotal: 'Total Merchants',
+      activeSubs: 'Active Subscriptions',
+      collectedRevenue: 'Collected Subscription Revenue',
+      pendingInvoices: 'Open Invoices (Uncollected)',
+      totalShipments: 'Total Shipments',
+      operationalHealth: 'Operational Health',
+      exportPlatformReport: 'Export Platform Report',
+    },
+    hero: {
+      badge: 'Phase 2 — Design System & Application Shell',
+      title: 'Centralized Carrier Aggregation & Logistics Operations for Saudi Commerce',
+      subtitle:
+        'Shahnati unifies rate comparison, shipping label issuance, shipment tracking, and double-entry COD financial settlements in one precision-engineered platform.',
+      primaryCta: 'Verify API Health',
+      secondaryCta: 'Architecture Blueprint',
+      dashboardCta: 'Open Dashboard Shell',
+      designSystemCta: 'Design System (UI)',
+    },
+    pillars: {
+      heading: 'Core Engineering Pillars',
+      items: [
+        {
+          title: 'Strict Multi-Tenant Isolation',
+          description: 'Server-enforced isolation for every merchant’s orders, shipments, wallets, and private labels.',
+        },
+        {
+          title: 'Unified Carrier Integration Engine',
+          description: 'Standardized CarrierAdapter contract for multi-carrier rates, labels, and tracking events.',
+        },
+        {
+          title: 'Double-Entry SAR Financial Ledger',
+          description: 'Atomic ledger postings separating merchant liabilities from platform revenue and carrier payables.',
+        },
+      ],
+    },
+    statusPanel: {
+      title: 'Live Infrastructure Health',
+      checking: 'Checking API connectivity...',
+      unreachable: 'Unable to reach backend API',
+      apiLabel: 'API Service',
+      dbLabel: 'Database (PostgreSQL)',
+      redisLabel: 'Queues (Redis / BullMQ)',
+      storageLabel: 'Label Storage (Supabase)',
+      timezoneLabel: 'Default Timezone',
+      currencyLabel: 'Default Currency',
+      statusMap: {
+        ok: 'Operational',
+        degraded: 'Degraded',
+        up: 'Connected',
+        down: 'Disconnected',
+        not_configured: 'Not Configured',
+      },
+    },
+    dashboard: {
+      title: 'Overview — Application Shell',
+      subtitle: 'Unified operational shell for Shahnati (no mock operational data).',
+      emptyTitle: 'Workspace Shell Ready for Business Modules',
+      emptyDescription:
+        'This view demonstrates the Phase 2 Application Shell and Design System. Live PostgreSQL metrics and workflows will be wired in upcoming phases.',
+      emptyAction: 'Inspect Design System',
+      emptySecondaryAction: 'View Live API Health',
+      futureModuleTitle: 'Module Scheduled for Upcoming Phase',
+      futureModuleDescription:
+        'Navigation routing and shell layout are prepared for this section. No operational data or business logic is active in Phase 2.',
+      structureNote: 'Structural route ready for backend integration.',
+    },
+    notFound: {
+      code: '404',
+      title: 'Page Not Found',
+      description: 'The requested route does not exist in Shahnati. Check the URL or return to the dashboard shell.',
+      action: 'Return to Dashboard',
+    },
+    designSystem: {
+      title: 'SHAHNATI Design System',
+      subtitle: 'Reusable UI primitives, form controls, tables, and interactive states in Arabic RTL and English LTR.',
+      tabs: {
+        controls: 'Buttons & Forms',
+        feedback: 'Alerts & Modals',
+        data: 'Tables & Empty States',
+      },
+      sampleTable: {
+        colRef: 'Structural Ref',
+        colType: 'Component Type',
+        colStatus: 'Readiness',
+        emptyText: 'Table primitive ready for real data binding',
+      },
+      sampleModal: {
+        trigger: 'Open Dialog Modal',
+        title: 'Interactive Dialog Preview',
+        body: 'Supports Escape key dismissal, accessible ARIA attributes, and automatic RTL/LTR alignment.',
+      },
+      sampleToast: {
+        trigger: 'Trigger Toast Notification',
+        title: 'Notification Verified',
+        description: 'Toast notifications adapt cleanly to both Arabic RTL and English LTR layouts.',
+      },
+    },
+    footer: {
+      copyright: '© Shahnati — Enterprise Shipping Aggregation',
+      phaseNote: 'Phase 2 — Design System & Application Shell',
+    },
+  },
+};
+
+export function getDirection(locale: SupportedLocale): 'rtl' | 'ltr' {
+  return locale === 'ar' ? 'rtl' : 'ltr';
+}
