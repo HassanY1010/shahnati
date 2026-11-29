@@ -14,6 +14,7 @@ import { HealthModule } from './modules/health/health.module';
 import { MerchantsModule } from './modules/merchants/merchants.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { PublicModule } from './modules/public/public.module';
 import { RatesModule } from './modules/rates/rates.module';
 import { ReturnsModule } from './modules/returns/returns.module';
 import { ShipmentsModule } from './modules/shipments/shipments.module';
@@ -79,6 +80,7 @@ import { StorageModule } from './storage/storage.module';
     AnalyticsModule,
     AdminModule,
     HealthModule,
+    PublicModule,
   ],
   providers: [
     {

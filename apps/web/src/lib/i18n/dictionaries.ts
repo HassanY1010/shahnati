@@ -509,6 +509,11 @@ export interface AppDictionary {
   };
   landing: {
     nav: {
+      home: string;
+      solutions: string;
+      calculator: string;
+      about: string;
+      track: string;
       features: string;
       howItWorks: string;
       getStarted: string;
@@ -1112,6 +1117,11 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
     },
     landing: {
       nav: {
+        home: 'الرئيسية',
+        solutions: 'الحلول',
+        calculator: 'حاسبة الأسعار',
+        about: 'قصتنا',
+        track: 'تتبع شحنتك',
         features: 'المزايا',
         howItWorks: 'كيف تعمل المنصة',
         getStarted: 'إنشاء حساب',
@@ -1760,6 +1770,11 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
     },
     landing: {
       nav: {
+        home: 'Home',
+        solutions: 'Solutions',
+        calculator: 'Rate Calculator',
+        about: 'Our Story',
+        track: 'Track Shipment',
         features: 'Features',
         howItWorks: 'How It Works',
         getStarted: 'Create Account',
