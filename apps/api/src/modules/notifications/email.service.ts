@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { DependencyStatus } from '@resala/shared';
+import type { DependencyStatus } from '@shahnati/shared';
 import type { EnvConfig } from '../../config/env.validation';
 
 export interface EmailSendResult {

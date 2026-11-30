@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { DependencyStatus } from '@resala/shared';
+import type { DependencyStatus } from '@shahnati/shared';
 import { Queue, Worker, type Job } from 'bullmq';
 import Redis from 'ioredis';
 import type { EnvConfig } from '../config/env.validation';

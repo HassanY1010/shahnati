@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { DependencyStatus } from '@resala/shared';
+import type { DependencyStatus } from '@shahnati/shared';
 import type { EnvConfig } from '../config/env.validation';
 
 @Injectable()
