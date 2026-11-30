@@ -1,4 +1,4 @@
-# SHAHNATI — Carrier Integration Engine (Phase 6)
+# RESALA — Carrier Integration Engine (Phase 6)
 
 ## 1. Carrier Adapter Architecture
 All shipping providers integrate through the unified `CarrierAdapter` contract (`apps/api/src/modules/carriers/adapters/carrier-adapter.interface.ts`):

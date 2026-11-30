@@ -70,7 +70,7 @@ describeIfDb('Phase 5: Stores, Credentials, Orders & CSV/XLSX Import PostgreSQL 
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p5-merchant-a@shahnati.sa',
+        email: 'p5-merchant-a@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant A',
         merchantName: 'Riyadh Store A',
@@ -82,7 +82,7 @@ describeIfDb('Phase 5: Stores, Credentials, Orders & CSV/XLSX Import PostgreSQL 
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p5-merchant-b@shahnati.sa',
+        email: 'p5-merchant-b@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant B',
         merchantName: 'Jeddah Store B',
@@ -94,7 +94,7 @@ describeIfDb('Phase 5: Stores, Credentials, Orders & CSV/XLSX Import PostgreSQL 
     const regStaff = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p5-staff@shahnati.sa',
+        email: 'p5-staff@resala.sa',
         password: 'StaffPass#2026',
         fullName: 'Staff A',
         merchantName: 'Staff Temp',
@@ -105,7 +105,7 @@ describeIfDb('Phase 5: Stores, Credentials, Orders & CSV/XLSX Import PostgreSQL 
     await request(app.getHttpServer())
       .post('/api/v1/merchant/members')
       .set('Authorization', `Bearer ${merchantAToken}`)
-      .send({ email: 'p5-staff@shahnati.sa', roleCode: 'MERCHANT_STAFF' })
+      .send({ email: 'p5-staff@resala.sa', roleCode: 'MERCHANT_STAFF' })
       .catch(() => undefined);
 
     // Attach staff directly if MerchantsModule wasn't imported in this test module

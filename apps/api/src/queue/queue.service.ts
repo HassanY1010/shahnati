@@ -1,11 +1,11 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { DependencyStatus } from '@shahnati/shared';
+import type { DependencyStatus } from '@resala/shared';
 import { Queue, Worker, type Job } from 'bullmq';
 import Redis from 'ioredis';
 import type { EnvConfig } from '../config/env.validation';
 
-export const SYSTEM_QUEUE_NAME = 'shahnati-system';
+export const SYSTEM_QUEUE_NAME = 'resala-system';
 
 @Injectable()
 export class QueueService implements OnModuleInit, OnModuleDestroy {

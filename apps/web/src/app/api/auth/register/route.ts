@@ -8,7 +8,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent': request.headers.get('user-agent') ?? 'shahnati-bff',
+        'User-Agent': request.headers.get('user-agent') ?? 'resala-bff',
       },
       body: JSON.stringify(body),
     });

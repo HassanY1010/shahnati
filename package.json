@@ -1,22 +1,22 @@
 {
-  "name": "shahnati",
+  "name": "resala",
   "version": "0.1.0",
   "private": true,
-  "description": "SHAHNATI — Enterprise Shipping Aggregation SaaS Platform",
+  "description": "RESALA — Enterprise Shipping Aggregation SaaS Platform",
   "packageManager": "pnpm@10.33.1",
   "engines": {
     "node": ">=20.0.0",
     "pnpm": ">=10.0.0"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @shahnati/api --filter @shahnati/web dev",
-    "dev:api": "pnpm --filter @shahnati/api dev",
-    "dev:web": "pnpm --filter @shahnati/web dev",
-    "build": "pnpm --filter @shahnati/shared build && pnpm --filter @shahnati/api build && pnpm --filter @shahnati/web build",
+    "dev": "pnpm --parallel --filter @resala/api --filter @resala/web dev",
+    "dev:api": "pnpm --filter @resala/api dev",
+    "dev:web": "pnpm --filter @resala/web dev",
+    "build": "pnpm --filter @resala/shared build && pnpm --filter @resala/api build && pnpm --filter @resala/web build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "prisma:generate": "pnpm --filter @shahnati/api prisma:generate",
+    "prisma:generate": "pnpm --filter @resala/api prisma:generate",
     "format:check": "prettier --check \"apps/**/*.{ts,tsx,js,mjs,json,css,md}\" \"packages/**/*.{ts,json,md}\""
   },
   "devDependencies": {

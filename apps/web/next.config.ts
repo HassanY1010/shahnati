@@ -22,7 +22,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@shahnati/shared'],
+  transpilePackages: ['@resala/shared'],
   poweredByHeader: false,
   async headers() {
     return [

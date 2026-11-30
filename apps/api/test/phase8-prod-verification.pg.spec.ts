@@ -96,7 +96,7 @@ describeIfDb('Phase 8: Final Production Verification (BullMQ & Private Label Acc
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p8-prod-a@shahnati.sa',
+        email: 'p8-prod-a@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Prod Merchant A',
         merchantName: 'Prod Store A',
@@ -109,7 +109,7 @@ describeIfDb('Phase 8: Final Production Verification (BullMQ & Private Label Acc
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p8-prod-b@shahnati.sa',
+        email: 'p8-prod-b@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Prod Merchant B',
         merchantName: 'Prod Store B',
@@ -311,17 +311,17 @@ describeIfDb('Phase 8: Final Production Verification (BullMQ & Private Label Acc
       stgSvc.isProd = true;
       svc.bookingQueue = {
         add: async (name, data, opts) => {
-          enqueuedJobs.push({ queue: 'shahnati-shipment-bookings', name, data, opts });
+          enqueuedJobs.push({ queue: 'resala-shipment-bookings', name, data, opts });
         },
       };
       svc.labelQueue = {
         add: async (name, data, opts) => {
-          enqueuedJobs.push({ queue: 'shahnati-shipment-labels', name, data, opts });
+          enqueuedJobs.push({ queue: 'resala-shipment-labels', name, data, opts });
         },
       };
       svc.cancelQueue = {
         add: async (name, data, opts) => {
-          enqueuedJobs.push({ queue: 'shahnati-shipment-cancellations', name, data, opts });
+          enqueuedJobs.push({ queue: 'resala-shipment-cancellations', name, data, opts });
         },
       };
 
@@ -336,7 +336,7 @@ describeIfDb('Phase 8: Final Production Verification (BullMQ & Private Label Acc
         expect(bookRes.body.shipmentStatus).toBe('PENDING_BOOKING');
         expect(createSpy).not.toHaveBeenCalled();
         expect(enqueuedJobs).toHaveLength(1);
-        expect(enqueuedJobs[0]?.queue).toBe('shahnati-shipment-bookings');
+        expect(enqueuedJobs[0]?.queue).toBe('resala-shipment-bookings');
 
         // Worker executes booking job + re-delivery is idempotent
         await shipmentsService.processBookingJob(shipmentId, merchantAId, merchantAUserId, {});
@@ -353,7 +353,7 @@ describeIfDb('Phase 8: Final Production Verification (BullMQ & Private Label Acc
 
         expect(labelRes.body.status).toBe('LABEL_PENDING');
         expect(enqueuedJobs).toHaveLength(2);
-        expect(enqueuedJobs[1]?.queue).toBe('shahnati-shipment-labels');
+        expect(enqueuedJobs[1]?.queue).toBe('resala-shipment-labels');
 
         // Worker executes label job + re-delivery is idempotent
         await shipmentsService.processLabelGeneration(
@@ -381,7 +381,7 @@ describeIfDb('Phase 8: Final Production Verification (BullMQ & Private Label Acc
         expect(cancelRes.body.shipmentStatus).toBe('CANCEL_PENDING');
         expect(cancelSpy).not.toHaveBeenCalled();
         expect(enqueuedJobs).toHaveLength(3);
-        expect(enqueuedJobs[2]?.queue).toBe('shahnati-shipment-cancellations');
+        expect(enqueuedJobs[2]?.queue).toBe('resala-shipment-cancellations');
 
         // Worker executes cancel job + re-delivery is idempotent
         await shipmentsService.processCancellationJob(
@@ -457,7 +457,7 @@ describeIfDb('Phase 8: Final Production Verification (BullMQ & Private Label Acc
 
       const createSignedUrlSpy = jest.fn(async (path: string, expiresIn: number) => ({
         data: {
-          signedUrl: `https://supabase.test/storage/v1/object/sign/shahnati-private/${path}?token=abc&expires=${expiresIn}`,
+          signedUrl: `https://supabase.test/storage/v1/object/sign/resala-private/${path}?token=abc&expires=${expiresIn}`,
         },
         error: null,
       }));

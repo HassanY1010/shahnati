@@ -86,7 +86,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p11-merchant-a@shahnati.sa',
+        email: 'p11-merchant-a@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant A',
         merchantName: 'Sub Store A',
@@ -99,7 +99,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p11-merchant-b@shahnati.sa',
+        email: 'p11-merchant-b@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant B',
         merchantName: 'Sub Store B',
@@ -111,7 +111,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
     const regAdmin = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p11-admin@shahnati.sa',
+        email: 'p11-admin@resala.sa',
         password: 'AdminPass#2026',
         fullName: 'Platform Admin',
         merchantName: 'Admin Org',
@@ -124,7 +124,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
     });
     const adminLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'p11-admin@shahnati.sa', password: 'AdminPass#2026' })
+      .send({ email: 'p11-admin@resala.sa', password: 'AdminPass#2026' })
       .expect(200);
     adminToken = adminLogin.body.accessToken as string;
   }, 30000);
@@ -355,7 +355,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
     const res1 = await notificationsService.dispatchNotification({
       merchantId: merchantAId,
       userId: merchantAUserId,
-      recipientEmail: 'p11-merchant-a@shahnati.sa',
+      recipientEmail: 'p11-merchant-a@resala.sa',
       type: 'INVOICE_OPENED',
       titleAr: 'فاتورة جديدة',
       titleEn: 'New Invoice',
@@ -403,7 +403,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
       notificationsService.dispatchNotification({
         merchantId: merchantAId,
         userId: merchantAUserId,
-        recipientEmail: 'p11-merchant-a@shahnati.sa',
+        recipientEmail: 'p11-merchant-a@resala.sa',
         type: 'PAYMENT_FAILED',
         titleAr: 'فشل السداد',
         titleEn: 'Payment Failed',
@@ -433,7 +433,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
     await notificationsService.processEmailDeliveryJob(failedLog.id, merchantAId, {
       deliveryLogId: failedLog.id,
       merchantId: merchantAId,
-      recipientEmail: 'p11-merchant-a@shahnati.sa',
+      recipientEmail: 'p11-merchant-a@resala.sa',
       titleAr: 'فشل السداد',
       titleEn: 'Payment Failed',
       bodyAr: 'تعذر تحصيل الفاتورة',
@@ -442,7 +442,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
     await notificationsService.processEmailDeliveryJob(failedLog.id, merchantAId, {
       deliveryLogId: failedLog.id,
       merchantId: merchantAId,
-      recipientEmail: 'p11-merchant-a@shahnati.sa',
+      recipientEmail: 'p11-merchant-a@resala.sa',
       titleAr: 'فشل السداد',
       titleEn: 'Payment Failed',
       bodyAr: 'تعذر تحصيل الفاتورة',
@@ -658,7 +658,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
     const queuedRes = await notificationsService.dispatchNotification({
       merchantId: merchantAId,
       userId: merchantAUserId,
-      recipientEmail: 'p11-merchant-a@shahnati.sa',
+      recipientEmail: 'p11-merchant-a@resala.sa',
       type: 'QUEUED_CHECK',
       titleAr: 'اختبار الطابور',
       titleEn: 'Queue Check',
@@ -678,7 +678,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
     await notificationsService.processEmailDeliveryJob(queuedRes.deliveryLog!.id, merchantAId, {
       deliveryLogId: queuedRes.deliveryLog!.id,
       merchantId: merchantAId,
-      recipientEmail: 'p11-merchant-a@shahnati.sa',
+      recipientEmail: 'p11-merchant-a@resala.sa',
       titleAr: 'اختبار الطابور',
       titleEn: 'Queue Check',
       bodyAr: 'تمت الجدولة في الطابور',
@@ -695,7 +695,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
         merchantId: merchantAId,
         userId: merchantAUserId,
         channel: 'EMAIL',
-        recipientEmail: 'p11-merchant-a@shahnati.sa',
+        recipientEmail: 'p11-merchant-a@resala.sa',
         notificationType: 'CRASH_WINDOW_TEST',
         status: 'PENDING',
         idempotencyKey: 'email:notif-p11-crash-window',
@@ -724,7 +724,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
       notificationsService.processEmailDeliveryJob(crashLog.id, merchantAId, {
         deliveryLogId: crashLog.id,
         merchantId: merchantAId,
-        recipientEmail: 'p11-merchant-a@shahnati.sa',
+        recipientEmail: 'p11-merchant-a@resala.sa',
         titleAr: 'اختبار التعطل',
         titleEn: 'Crash Window Test',
         bodyAr: 'اختبار',
@@ -743,7 +743,7 @@ describeIfDb('Phase 11: Subscriptions & Notifications PostgreSQL Integration Tes
     await notificationsService.processEmailDeliveryJob(crashLog.id, merchantAId, {
       deliveryLogId: crashLog.id,
       merchantId: merchantAId,
-      recipientEmail: 'p11-merchant-a@shahnati.sa',
+      recipientEmail: 'p11-merchant-a@resala.sa',
       titleAr: 'اختبار التعطل',
       titleEn: 'Crash Window Test',
       bodyAr: 'اختبار',

@@ -33,7 +33,7 @@ import type {
 } from './dto/return.dto';
 import { assertValidReturnTransition } from './return-state-machine';
 
-export const RETURN_LABEL_QUEUE_NAME = 'shahnati-return-labels';
+export const RETURN_LABEL_QUEUE_NAME = 'resala-return-labels';
 
 interface ReturnLabelJobPayload {
   returnRequestId: string;

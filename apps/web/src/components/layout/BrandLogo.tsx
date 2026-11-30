@@ -23,8 +23,21 @@ export function BrandLogo({ compact = false, href = '/', className }: BrandLogoP
         className,
       )}
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--shn-radius-md)] bg-[var(--shn-primary)] text-white">
-        <PackageCheck className="h-5 w-5" aria-hidden="true" />
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--shn-radius-md)] bg-[#064A9B] text-white">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-5 w-5"
+          aria-hidden="true"
+        >
+          <rect x="2" y="5" width="20" height="14" rx="2.5" />
+          <path d="m2 7 10 6 10-6" />
+          <path d="M16 14h3" />
+        </svg>
       </span>
       {!compact ? (
         <span className="min-w-0">

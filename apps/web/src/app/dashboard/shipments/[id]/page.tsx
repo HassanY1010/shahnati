@@ -1,22 +1,13 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Download,
-  FileText,
-  MapPin,
-  RefreshCw,
-  Send,
-  XCircle,
-} from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, Calculator, Truck } from 'lucide-react';
 import type {
+  PaymentMethodType,
+  RateComparisonResponse,
   ShipmentDto,
-  ShipmentLabelDto,
-  ShipmentTrackingTimelineDto,
 } from '@shahnati/shared';
 import { useLocale } from '@/components/layout/LocaleProvider';
 import {
@@ -29,421 +20,320 @@ import {
   CardTitle,
   FormField,
   Input,
-  Modal,
   PageHeader,
+  Select,
 } from '@/components/ui';
 import { apiFetch } from '@/lib/api-client';
 
-export default function ShipmentDetailPage() {
-  const { id } = useParams<{ id: string }>();
+interface SimpleOrderItem {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  customerPhone: string;
+  shippingCity: string;
+  shippingStreet?: string | null;
+  totalAmount: string;
+  paymentMethod: PaymentMethodType;
+}
+
+export default function NewShipmentPage() {
   const { dict, locale } = useLocale();
   const t = dict.shipmentsPage;
-  const tt = dict.trackingSection;
+  const router = useRouter();
 
-  const [shipment, setShipment] = useState<ShipmentDto | null>(null);
-  const [timeline, setTimeline] = useState<ShipmentTrackingTimelineDto | null>(null);
-  const [syncingTracking, setSyncingTracking] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [actionBusy, setActionBusy] = useState(false);
+  const [orders, setOrders] = useState<SimpleOrderItem[]>([]);
+  const [selectedOrderId, setSelectedOrderId] = useState('');
+
+  const [pickupContactName, setPickupContactName] = useState('مستودع رسالة');
+  const [pickupPhone, setPickupPhone] = useState('+966500000001');
+  const [pickupCity, setPickupCity] = useState('الرياض');
+  const [pickupStreet, setPickupStreet] = useState('طريق الملك فهد');
+
+  const [deliveryContactName, setDeliveryContactName] = useState('');
+  const [deliveryPhone, setDeliveryPhone] = useState('');
+  const [deliveryCity, setDeliveryCity] = useState('جدة');
+  const [deliveryStreet, setDeliveryStreet] = useState('');
+
+  const [quotesResponse, setQuotesResponse] = useState<RateComparisonResponse | null>(null);
+  const [selectedQuoteId, setSelectedQuoteId] = useState('');
+
+  const [calculating, setCalculating] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [cancelModalOpen, setCancelModalOpen] = useState(false);
-  const [cancelReason, setCancelReason] = useState('');
-
-  const loadShipment = useCallback(async () => {
-    if (!id) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const [data, trackData] = await Promise.all([
-        apiFetch<ShipmentDto>(`/shipments/${id}`),
-        apiFetch<ShipmentTrackingTimelineDto>(`/tracking/shipments/${id}`).catch(() => null),
-      ]);
-      setShipment(data);
-      setTimeline(trackData);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load shipment');
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
-
   useEffect(() => {
-    void loadShipment();
-  }, [loadShipment]);
+    void (async () => {
+      try {
+        const res = await apiFetch<{ items: SimpleOrderItem[] }>('/orders?limit=50');
+        setOrders(res.items ?? []);
+      } catch {
+        // Non-blocking: user sees empty select
+      }
+    })();
+  }, []);
 
-  const handleSyncTracking = async () => {
-    if (!shipment || syncingTracking) return;
-    setSyncingTracking(true);
+  const handleOrderChange = (orderId: string) => {
+    setSelectedOrderId(orderId);
+    const found = orders.find((o) => o.id === orderId);
+    if (found) {
+      setDeliveryContactName(found.customerName ?? '');
+      setDeliveryPhone(found.customerPhone ?? '');
+      setDeliveryCity(found.shippingCity || 'جدة');
+      setDeliveryStreet(found.shippingStreet ?? '');
+      setQuotesResponse(null);
+      setSelectedQuoteId('');
+    }
+  };
+
+  const handleCalculateQuotes = async () => {
+    setCalculating(true);
     setError(null);
     try {
-      await apiFetch(`/tracking/shipments/${shipment.id}/sync`, {
+      const selectedOrder = orders.find((o) => o.id === selectedOrderId);
+      const res = await apiFetch<RateComparisonResponse>('/rates/quote', {
         method: 'POST',
-        body: JSON.stringify({}),
+        body: JSON.stringify({
+          orderId: selectedOrderId || undefined,
+          originCity: pickupCity,
+          destinationCity: deliveryCity,
+          actualWeightKg: '2.5',
+          lengthCm: '30',
+          widthCm: '20',
+          heightCm: '15',
+          paymentMethod: selectedOrder?.paymentMethod ?? 'PREPAID',
+          codAmount:
+            selectedOrder?.paymentMethod === 'COD'
+              ? String(selectedOrder.totalAmount)
+              : '0',
+        }),
       });
-      await loadShipment();
+      setQuotesResponse(res);
+      if (res.quotes.length > 0) {
+        setSelectedQuoteId(res.bestBalancedQuoteId ?? res.quotes[0]!.id);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Tracking sync failed');
+      setError(err instanceof Error ? err.message : 'Failed to calculate quotes');
     } finally {
-      setSyncingTracking(false);
+      setCalculating(false);
     }
   };
 
-  const handleBook = async () => {
-    if (!shipment || actionBusy) return;
-    setActionBusy(true);
-    setError(null);
-    try {
-      const updated = await apiFetch<ShipmentDto>(`/shipments/${shipment.id}/book`, {
-        method: 'POST',
-      });
-      setShipment(updated);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Booking failed');
-      await loadShipment();
-    } finally {
-      setActionBusy(false);
-    }
-  };
-
-  const handleGenerateLabel = async () => {
-    if (!shipment || actionBusy) return;
-    setActionBusy(true);
-    setError(null);
-    try {
-      await apiFetch<ShipmentLabelDto>(`/shipments/${shipment.id}/label`, {
-        method: 'POST',
-        body: JSON.stringify({ format: 'PDF' }),
-      });
-      await loadShipment();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Label generation failed');
-    } finally {
-      setActionBusy(false);
-    }
-  };
-
-  const handleDownloadLabel = async () => {
-    if (!shipment || actionBusy) return;
-    setActionBusy(true);
-    setError(null);
-    try {
-      const res = await apiFetch<{ downloadUrl: string }>(
-        `/shipments/${shipment.id}/label`,
-      );
-      window.open(res.downloadUrl, '_blank', 'noopener,noreferrer');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to get label URL');
-    } finally {
-      setActionBusy(false);
-    }
-  };
-
-  const handleConfirmCancel = async (e: React.FormEvent) => {
+  const handleCreateShipment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!shipment || actionBusy || !cancelReason.trim()) return;
-    setActionBusy(true);
+    if (!selectedOrderId || !selectedQuoteId || submitting) return;
+
+    setSubmitting(true);
     setError(null);
     try {
-      const updated = await apiFetch<ShipmentDto>(`/shipments/${shipment.id}/cancel`, {
+      const idempotencyKey =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `ship-${Date.now()}`;
+
+      const created = await apiFetch<ShipmentDto>('/shipments', {
         method: 'POST',
-        body: JSON.stringify({ reason: cancelReason.trim() }),
+        headers: {
+          'Idempotency-Key': idempotencyKey,
+        },
+        body: JSON.stringify({
+          orderId: selectedOrderId,
+          shippingQuoteId: selectedQuoteId,
+          pickupAddress: {
+            contactName: pickupContactName,
+            phone: pickupPhone,
+            city: pickupCity,
+            street: pickupStreet || undefined,
+          },
+          deliveryAddress: {
+            contactName: deliveryContactName,
+            phone: deliveryPhone,
+            city: deliveryCity,
+            street: deliveryStreet || undefined,
+          },
+        }),
       });
-      setShipment(updated);
-      setCancelModalOpen(false);
-      setCancelReason('');
+
+      router.push(`/dashboard/shipments/${created.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Cancellation failed');
-    } finally {
-      setActionBusy(false);
+      setError(err instanceof Error ? err.message : 'Failed to create shipment');
+      setSubmitting(false);
     }
   };
-
-  if (loading) {
-    return <div className="py-16 text-center text-sm text-slate-500">...</div>;
-  }
-
-  if (!shipment) {
-    return (
-      <div className="space-y-4">
-        <Alert variant="danger">{error ?? 'Shipment not found'}</Alert>
-        <Link href="/dashboard/shipments">
-          <Button variant="outline">{t.backToList}</Button>
-        </Link>
-      </div>
-    );
-  }
-
-  const canBook =
-    shipment.shipmentStatus === 'DRAFT' || shipment.shipmentStatus === 'FAILED';
-  const canGenerateLabel =
-    shipment.shipmentStatus === 'BOOKED' &&
-    (!shipment.label || shipment.label.status !== 'READY');
-  const canDownloadLabel = shipment.label?.status === 'READY';
-  const canCancel = ['DRAFT', 'BOOKED', 'LABEL_PENDING', 'LABEL_READY'].includes(
-    shipment.shipmentStatus,
-  );
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`${t.detailsTitle}: ${shipment.internalShipmentNumber}`}
-        description={
-          shipment.trackingNumber
-            ? `${t.trackingNumber}: ${shipment.trackingNumber}`
-            : undefined
-        }
+        title={t.newTitle}
+        description={t.newSubtitle}
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Link href="/dashboard/shipments">
-              <Button variant="outline">
-                <ArrowLeft className="h-4 w-4" />
-                {t.backToList}
-              </Button>
-            </Link>
-            {canBook ? (
-              <Button disabled={actionBusy} onClick={handleBook}>
-                <Send className="h-4 w-4" />
-                {actionBusy ? t.bookingShipment : t.bookShipmentBtn}
-              </Button>
-            ) : null}
-            {canGenerateLabel ? (
-              <Button disabled={actionBusy} onClick={handleGenerateLabel}>
-                <FileText className="h-4 w-4" />
-                {actionBusy ? t.generatingLabel : t.generateLabelBtn}
-              </Button>
-            ) : null}
-            {canDownloadLabel ? (
-              <Button disabled={actionBusy} onClick={handleDownloadLabel}>
-                <Download className="h-4 w-4" />
-                {actionBusy ? t.downloadingLabel : t.downloadLabelBtn}
-              </Button>
-            ) : null}
-            {canCancel ? (
-              <Button
-                variant="danger"
-                disabled={actionBusy}
-                onClick={() => setCancelModalOpen(true)}
-              >
-                <XCircle className="h-4 w-4" />
-                {t.cancelShipmentBtn}
-              </Button>
-            ) : null}
-          </div>
+          <Link href="/dashboard/shipments">
+            <Button variant="outline">
+              <ArrowLeft className="h-4 w-4" />
+              {t.backToList}
+            </Button>
+          </Link>
         }
       />
 
       {error ? <Alert variant="danger">{error}</Alert> : null}
 
-      {shipment.shipmentStatus === 'BOOKING_UNKNOWN' ? (
-        <Alert variant="warning">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>{t.bookingUnknownWarning}</span>
-          </div>
-        </Alert>
-      ) : null}
-
-      {shipment.isDemo ? (
-        <Alert variant="info">{t.demoLabelNotice}</Alert>
-      ) : null}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <form onSubmit={handleCreateShipment} className="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle>{t.financialSummaryTitle}</CardTitle>
+            <CardTitle>{t.selectOrder}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span className="text-slate-500">{t.status}</span>
-              <Badge variant="info">{shipment.shipmentStatus}</Badge>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">{t.carrier}</span>
-              <span className="font-medium">
-                {shipment.carrier
-                  ? locale === 'ar'
-                    ? shipment.carrier.nameAr
-                    : shipment.carrier.nameEn
-                  : shipment.carrierId}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">{t.trackingNumber}</span>
-              <span className="font-mono">{shipment.trackingNumber ?? '—'}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">{t.totalPrice}</span>
-              <span className="font-mono font-semibold">
-                {shipment.shippingCost} {shipment.currency}
-              </span>
-            </div>
+          <CardContent>
+            <FormField label={t.selectOrder} required>
+              <Select
+                value={selectedOrderId}
+                onChange={(e) => handleOrderChange(e.target.value)}
+                options={[
+                  { value: '', label: t.selectOrderPlaceholder },
+                  ...orders.map((o) => ({
+                    value: o.id,
+                    label: `${o.orderNumber} — ${o.customerName} (${o.shippingCity})`,
+                  })),
+                ]}
+              />
+            </FormField>
           </CardContent>
         </Card>
 
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>{t.pickupAddressSection}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <FormField label={t.nameLabel} required>
+                <Input
+                  value={pickupContactName}
+                  onChange={(e) => setPickupContactName(e.target.value)}
+                  required
+                />
+              </FormField>
+              <FormField label={t.phoneLabel} required>
+                <Input
+                  value={pickupPhone}
+                  onChange={(e) => setPickupPhone(e.target.value)}
+                  required
+                />
+              </FormField>
+              <FormField label={t.cityLabel} required>
+                <Input
+                  value={pickupCity}
+                  onChange={(e) => setPickupCity(e.target.value)}
+                  required
+                />
+              </FormField>
+              <FormField label={t.streetLabel}>
+                <Input
+                  value={pickupStreet}
+                  onChange={(e) => setPickupStreet(e.target.value)}
+                />
+              </FormField>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>{t.deliveryAddressSection}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <FormField label={t.nameLabel} required>
+                <Input
+                  value={deliveryContactName}
+                  onChange={(e) => setDeliveryContactName(e.target.value)}
+                  required
+                />
+              </FormField>
+              <FormField label={t.phoneLabel} required>
+                <Input
+                  value={deliveryPhone}
+                  onChange={(e) => setDeliveryPhone(e.target.value)}
+                  required
+                />
+              </FormField>
+              <FormField label={t.cityLabel} required>
+                <Input
+                  value={deliveryCity}
+                  onChange={(e) => setDeliveryCity(e.target.value)}
+                  required
+                />
+              </FormField>
+              <FormField label={t.streetLabel}>
+                <Input
+                  value={deliveryStreet}
+                  onChange={(e) => setDeliveryStreet(e.target.value)}
+                />
+              </FormField>
+            </CardContent>
+          </Card>
+        </div>
+
         <Card>
-          <CardHeader>
-            <CardTitle>{t.addressesTitle}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <div>
-              <p className="font-semibold text-slate-700">{t.pickupAddressSection}</p>
-              <p>
-                {shipment.pickupAddress.contactName} — {shipment.pickupAddress.phone}
-              </p>
-              <p className="text-slate-500">
-                {shipment.pickupAddress.city}
-                {shipment.pickupAddress.street
-                  ? `, ${shipment.pickupAddress.street}`
-                  : ''}
-              </p>
-            </div>
-            <div className="border-t pt-2">
-              <p className="font-semibold text-slate-700">{t.deliveryAddressSection}</p>
-              <p>
-                {shipment.deliveryAddress.contactName} —{' '}
-                {shipment.deliveryAddress.phone}
-              </p>
-              <p className="text-slate-500">
-                {shipment.deliveryAddress.city}
-                {shipment.deliveryAddress.street
-                  ? `, ${shipment.deliveryAddress.street}`
-                  : ''}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>{tt.title}</CardTitle>
-          {shipment.trackingNumber &&
-          !['DELIVERED', 'CANCELLED', 'RETURNED'].includes(shipment.shipmentStatus) ? (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={syncingTracking}
-              onClick={() => void handleSyncTracking()}
-            >
-              <RefreshCw className="h-4 w-4" />
-              {syncingTracking ? tt.syncingBtn : tt.syncBtn}
-            </Button>
-          ) : null}
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {timeline?.lastTrackingSyncAt ? (
-            <div className="text-xs text-slate-500 flex flex-wrap gap-4">
-              <span>
-                {tt.lastSyncLabel}: {new Date(timeline.lastTrackingSyncAt).toLocaleString()}
-              </span>
-              {timeline.lastTrackingSyncStatus ? (
-                <span>
-                  {tt.syncStatusLabel}: {timeline.lastTrackingSyncStatus}
-                </span>
-              ) : null}
-            </div>
-          ) : null}
-          {timeline?.lastTrackingSyncError ? (
-            <Alert variant="warning">{timeline.lastTrackingSyncError}</Alert>
-          ) : null}
-          {!timeline?.events?.length ? (
-            <p className="text-sm text-slate-500">{tt.noEvents}</p>
-          ) : (
-            <div className="space-y-3">
-              {timeline.events.map((ev) => (
-                <div
-                  key={ev.id}
-                  className="flex items-start justify-between border-b pb-3 last:border-0 text-sm"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="info">{ev.eventType}</Badge>
-                      <Badge variant={ev.source === 'DEMO' ? 'warning' : 'success'}>
-                        {ev.source === 'DEMO' ? tt.demoSourceBadge : tt.realSourceBadge}
-                      </Badge>
-                      <span className="text-xs text-slate-400 font-mono">
-                        ({ev.originalStatus})
-                      </span>
-                    </div>
-                    <p className="text-slate-700">
-                      {locale === 'ar'
-                        ? (ev.descriptionAr ?? ev.descriptionEn ?? ev.originalStatus)
-                        : (ev.descriptionEn ?? ev.descriptionAr ?? ev.originalStatus)}
-                    </p>
-                    {ev.location ? (
-                      <p className="text-xs text-slate-500 flex items-center gap-1">
-                        <MapPin className="h-3 w-3" />
-                        {ev.location}
-                      </p>
-                    ) : null}
-                  </div>
-                  <span className="text-xs text-slate-400 font-mono shrink-0">
-                    {new Date(ev.eventTimestamp).toLocaleString()}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t.statusHistoryTitle}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {shipment.statusHistory?.map((h) => (
-              <div
-                key={h.id}
-                className="flex items-center justify-between border-b pb-2 last:border-0 text-sm"
-              >
-                <div>
-                  <span className="font-mono font-medium">
-                    {h.fromStatus ? `${h.fromStatus} → ` : ''}
-                    {h.toStatus}
-                  </span>
-                  {h.reason ? (
-                    <p className="text-xs text-slate-500 mt-0.5">{h.reason}</p>
-                  ) : null}
-                </div>
-                <span className="text-xs text-slate-400 font-mono">
-                  {new Date(h.createdAt).toLocaleString()}
-                </span>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      <Modal
-        open={cancelModalOpen}
-        onClose={() => setCancelModalOpen(false)}
-        title={t.cancelShipmentBtn}
-      >
-        <form onSubmit={handleConfirmCancel} className="space-y-4">
-          <FormField label={t.cancelReasonLabel} required>
-            <Input
-              value={cancelReason}
-              onChange={(e) => setCancelReason(e.target.value)}
-              required
-            />
-          </FormField>
-          <div className="flex justify-end gap-2">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>{t.selectQuoteLabel}</CardTitle>
             <Button
               type="button"
               variant="outline"
-              onClick={() => setCancelModalOpen(false)}
+              disabled={calculating || !pickupCity || !deliveryCity}
+              onClick={handleCalculateQuotes}
             >
-              {t.closeBtn}
+              <Calculator className="h-4 w-4" />
+              {calculating ? t.calculatingQuotes : t.calculateQuotesBtn}
             </Button>
-            <Button type="submit" variant="danger" disabled={actionBusy}>
-              {actionBusy ? t.cancellingShipment : t.confirmCancelBtn}
-            </Button>
-          </div>
-        </form>
-      </Modal>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {quotesResponse?.quotes.map((q) => (
+              <label
+                key={q.id}
+                className={`flex items-center justify-between p-4 rounded-lg border cursor-pointer transition ${
+                  selectedQuoteId === q.id
+                    ? 'border-blue-600 bg-blue-50/40'
+                    : 'border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <input
+                    type="radio"
+                    name="shippingQuoteId"
+                    value={q.id}
+                    checked={selectedQuoteId === q.id}
+                    onChange={() => setSelectedQuoteId(q.id)}
+                  />
+                  <div>
+                    <div className="flex items-center gap-2 font-medium">
+                      <Truck className="h-4 w-4 text-slate-500" />
+                      <span>
+                        {locale === 'ar' ? q.carrierNameAr : q.carrierNameEn}
+                      </span>
+                      {q.isDemo ? (
+                        <Badge variant="warning">{t.demoBadge}</Badge>
+                      ) : null}
+                    </div>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      ETA: {q.estimatedDaysMin}-{q.estimatedDaysMax} d
+                    </p>
+                  </div>
+                </div>
+                <div className="text-end font-mono font-semibold">
+                  {q.totalPrice} {q.currency}
+                </div>
+              </label>
+            ))}
+
+            <div className="pt-4 flex justify-end">
+              <Button
+                type="submit"
+                disabled={submitting || !selectedOrderId || !selectedQuoteId}
+              >
+                {submitting ? t.creatingBtn : t.submitCreateBtn}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </form>
     </div>
   );
 }

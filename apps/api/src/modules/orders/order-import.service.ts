@@ -23,7 +23,7 @@ import { SupabaseStorageService } from '../../storage/supabase-storage.service';
 import { AuditService } from '../audit/audit.module';
 import { OrdersService } from './orders.service';
 
-export const ORDER_IMPORT_QUEUE_NAME = 'shahnati-order-imports';
+export const ORDER_IMPORT_QUEUE_NAME = 'resala-order-imports';
 const MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 interface OrderImportJobPayload {

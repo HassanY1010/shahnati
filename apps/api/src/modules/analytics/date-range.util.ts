@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import type { AnalyticsDatePreset } from '@shahnati/shared';
+import type { AnalyticsDatePreset } from '@resala/shared';
 
 const RIYADH_OFFSET_MS = 3 * 60 * 60 * 1000;
 const MAX_RANGE_DAYS = 366;

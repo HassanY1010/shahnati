@@ -35,7 +35,7 @@ import type {
   UpdatePlanDto,
 } from './dto/subscription.dto';
 
-export const SUBSCRIPTION_LIFECYCLE_QUEUE_NAME = 'shahnati-subscription-lifecycle';
+export const SUBSCRIPTION_LIFECYCLE_QUEUE_NAME = 'resala-subscription-lifecycle';
 
 @Injectable()
 export class SubscriptionsService implements OnModuleInit, OnModuleDestroy {

@@ -8,8 +8,8 @@ describe('i18n dictionaries & RTL direction', () => {
   });
 
   it('provides non-empty brand and status labels for both locales', () => {
-    expect(dictionaries.ar.brandName).toBe('شحنتي');
-    expect(dictionaries.en.brandName).toBe('Shahnati');
+    expect(dictionaries.ar.brandName).toBe('رسالة');
+    expect(dictionaries.en.brandName).toBe('Resala');
     expect(dictionaries.ar.statusPanel.statusMap.ok).toBeTruthy();
     expect(dictionaries.en.statusPanel.statusMap.ok).toBeTruthy();
   });

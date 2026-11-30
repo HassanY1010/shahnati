@@ -18,7 +18,7 @@ export default function AboutPage() {
           icon: ShieldCheck,
           title: 'عزل تام لبيانات كل تاجر',
           description:
-            'صُممت شحنتي من اليوم الأول ببنية متعددة المستأجرين تضمن خصوصية بيانات متاجرك، طلباتك، عملائك، ومحفظتك المالية.',
+            'صُممت رسالة من اليوم الأول ببنية متعددة المستأجرين تضمن خصوصية بيانات متاجرك، طلباتك، عملائك، ومحفظتك المالية.',
         },
         {
           icon: Scale,
@@ -30,7 +30,7 @@ export default function AboutPage() {
           icon: Truck,
           title: 'ربط موحد مع شركات الشحن',
           description:
-            'بدلاً من تشتيت فريقك بين لوحات متعددة لشركات النقل، توحّد شحنتي التسعير وإصدار البوالص والتتبع والمرتجعات في مكان واحد.',
+            'بدلاً من تشتيت فريقك بين لوحات متعددة لشركات النقل، توحّد رسالة التسعير وإصدار البوالص والتتبع والمرتجعات في مكان واحد.',
         },
         {
           icon: Lock,
@@ -44,7 +44,7 @@ export default function AboutPage() {
           icon: ShieldCheck,
           title: 'Strict Multi-Tenant Isolation',
           description:
-            'Shahnati was architected from day one so every merchant’s stores, orders, customers, and financial wallets remain strictly isolated.',
+            'Resala was architected from day one so every merchant’s stores, orders, customers, and financial wallets remain strictly isolated.',
         },
         {
           icon: Scale,
@@ -56,7 +56,7 @@ export default function AboutPage() {
           icon: Truck,
           title: 'Unified Carrier Connectivity',
           description:
-            'Instead of juggling multiple carrier portals, Shahnati unifies rate quotes, label issuance, tracking, and returns in one workspace.',
+            'Instead of juggling multiple carrier portals, Resala unifies rate quotes, label issuance, tracking, and returns in one workspace.',
         },
         {
           icon: Lock,
@@ -80,15 +80,15 @@ export default function AboutPage() {
 
             <h1 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">
               {isAr
-                ? 'لماذا بنينا منصة شحنتي للسوق السعودي؟'
-                : 'Why We Built Shahnati for Saudi Commerce'}
+                ? 'لماذا بنينا منصة رسالة للسوق السعودي؟'
+                : 'Why We Built Resala for Saudi Commerce'}
             </h1>
 
             <div className="mt-6 space-y-4 text-base leading-relaxed text-[var(--shn-ink-secondary)]">
               <p>
                 {isAr
-                  ? 'انطلقت فكرة شحنتي من تحدٍّ يومي يواجه المتاجر الإلكترونية والشركات في المملكة: تعدد شركات الشحن، اختلاف صيغ الأسعار، صعوبة تتبع المرتجعات، وتشابك تسويات الدفع عند الاستلام (COD) في جداول يدوية متفرقة.'
-                  : 'Shahnati started from a daily operational challenge facing e-commerce merchants in Saudi Arabia: fragmented carrier portals, inconsistent pricing, manual return tracking, and error-prone Cash-on-Delivery (COD) spreadsheets.'}
+                  ? 'انطلقت فكرة رسالة من تحدٍّ يومي يواجه المتاجر الإلكترونية والشركات في المملكة: تعدد شركات الشحن، اختلاف صيغ الأسعار، صعوبة تتبع المرتجعات، وتشابك تسويات الدفع عند الاستلام (COD) في جداول يدوية متفرقة.'
+                  : 'Resala started from a daily operational challenge facing e-commerce merchants in Saudi Arabia: fragmented carrier portals, inconsistent pricing, manual return tracking, and error-prone Cash-on-Delivery (COD) spreadsheets.'}
               </p>
               <p>
                 {isAr
@@ -126,7 +126,7 @@ export default function AboutPage() {
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[var(--shn-radius-xl)] border border-[var(--shn-primary-border)] bg-[var(--shn-primary-soft)] p-6 sm:p-8">
             <div>
               <h3 className="text-xl font-bold">
-                {isAr ? 'ابدأ رحلتك اللوجستية مع شحنتي اليوم' : 'Start Your Logistics Journey with Shahnati'}
+                {isAr ? 'ابدأ رحلتك اللوجستية مع رسالة اليوم' : 'Start Your Logistics Journey with Resala'}
               </h3>
               <p className="mt-1 text-sm text-[var(--shn-ink-secondary)]">
                 {isAr

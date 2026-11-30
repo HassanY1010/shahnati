@@ -53,7 +53,7 @@ describeIfDb('Phase 3: Real PostgreSQL + Prisma Integration Tests', () => {
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'pg-merchant-a@shahnati.sa',
+        email: 'pg-merchant-a@resala.sa',
         password: 'PgStrongPassword#2026',
         fullName: 'PG Merchant A',
         merchantName: 'PG Alpha Store',
@@ -61,7 +61,7 @@ describeIfDb('Phase 3: Real PostgreSQL + Prisma Integration Tests', () => {
       .expect(201);
 
     const userA = await prisma.user.findUnique({
-      where: { email: 'pg-merchant-a@shahnati.sa' },
+      where: { email: 'pg-merchant-a@resala.sa' },
       include: { memberships: true, refreshSessions: true },
     });
     expect(userA).not.toBeNull();
@@ -71,7 +71,7 @@ describeIfDb('Phase 3: Real PostgreSQL + Prisma Integration Tests', () => {
     expect(userA!.refreshSessions).toHaveLength(1);
 
     // Verify Rollback on failed transaction
-    const rollbackEmail = 'pg-rollback@shahnati.sa';
+    const rollbackEmail = 'pg-rollback@resala.sa';
     await expect(
       prisma.$transaction(async (tx) => {
         await tx.user.create({
@@ -102,7 +102,7 @@ describeIfDb('Phase 3: Real PostgreSQL + Prisma Integration Tests', () => {
   it('stores hashed refresh tokens, rotates them, and revokes entire family on reuse in PostgreSQL', async () => {
     const loginRes = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'pg-merchant-a@shahnati.sa', password: 'PgStrongPassword#2026' })
+      .send({ email: 'pg-merchant-a@resala.sa', password: 'PgStrongPassword#2026' })
       .expect(200);
 
     const rt1 = loginRes.body.refreshToken as string;
@@ -148,7 +148,7 @@ describeIfDb('Phase 3: Real PostgreSQL + Prisma Integration Tests', () => {
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'pg-merchant-b@shahnati.sa',
+        email: 'pg-merchant-b@resala.sa',
         password: 'PgStrongPassword#2026',
         fullName: 'PG Merchant B',
         merchantName: 'PG Beta Store',
@@ -157,7 +157,7 @@ describeIfDb('Phase 3: Real PostgreSQL + Prisma Integration Tests', () => {
 
     const loginA = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'pg-merchant-a@shahnati.sa', password: 'PgStrongPassword#2026' })
+      .send({ email: 'pg-merchant-a@resala.sa', password: 'PgStrongPassword#2026' })
       .expect(200);
 
     const tokenA = loginA.body.accessToken as string;
@@ -181,7 +181,7 @@ describeIfDb('Phase 3: Real PostgreSQL + Prisma Integration Tests', () => {
     await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'pg-merchant-a@shahnati.sa',
+        email: 'pg-merchant-a@resala.sa',
         password: 'PgStrongPassword#2026',
         fullName: 'Dup',
         merchantName: 'Dup Store',
@@ -189,7 +189,7 @@ describeIfDb('Phase 3: Real PostgreSQL + Prisma Integration Tests', () => {
       .expect(409);
 
     // Unique constraint on MerchantMember (merchantId, userId)
-    const userA = await prisma.user.findUnique({ where: { email: 'pg-merchant-a@shahnati.sa' } });
+    const userA = await prisma.user.findUnique({ where: { email: 'pg-merchant-a@resala.sa' } });
     const merchantRole = await prisma.role.findUnique({ where: { code: 'MERCHANT' } });
     await expect(
       prisma.merchantMember.create({

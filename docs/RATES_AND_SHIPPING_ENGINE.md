@@ -1,4 +1,4 @@
-# SHAHNATI — Rates & Shipping Engine (Phase 7)
+# RESALA — Rates & Shipping Engine (Phase 7)
 
 ## 1. Architecture
 `RatesService` aggregates quotes across active carriers via `CarrierAdapter.getRates(request)` wrapped in `executeWithCarrierPolicy` (timeout + idempotent retry). Single-carrier failures are isolated into `failedCarriers` without failing quotes from healthy carriers.

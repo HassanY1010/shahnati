@@ -68,7 +68,7 @@ describeIfDb('Phase 7: Rates & Shipping Engine PostgreSQL Integration Tests', ()
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p7-merchant-a@shahnati.sa',
+        email: 'p7-merchant-a@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant A',
         merchantName: 'Rates Store A',
@@ -80,7 +80,7 @@ describeIfDb('Phase 7: Rates & Shipping Engine PostgreSQL Integration Tests', ()
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p7-merchant-b@shahnati.sa',
+        email: 'p7-merchant-b@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant B',
         merchantName: 'Rates Store B',
@@ -92,7 +92,7 @@ describeIfDb('Phase 7: Rates & Shipping Engine PostgreSQL Integration Tests', ()
     const regStaff = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p7-staff@shahnati.sa',
+        email: 'p7-staff@resala.sa',
         password: 'StaffPass#2026',
         fullName: 'Staff A',
         merchantName: 'Staff Temp',

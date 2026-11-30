@@ -40,9 +40,9 @@ import type {
 import { ShipmentLabelService } from './shipment-label.service';
 import { ShipmentLifecycleService } from './shipment-lifecycle.service';
 
-export const SHIPMENT_LABEL_QUEUE_NAME = 'shahnati-shipment-labels';
-export const SHIPMENT_BOOKING_QUEUE_NAME = 'shahnati-shipment-bookings';
-export const SHIPMENT_CANCEL_QUEUE_NAME = 'shahnati-shipment-cancellations';
+export const SHIPMENT_LABEL_QUEUE_NAME = 'resala-shipment-labels';
+export const SHIPMENT_BOOKING_QUEUE_NAME = 'resala-shipment-bookings';
+export const SHIPMENT_CANCEL_QUEUE_NAME = 'resala-shipment-cancellations';
 
 interface LabelJobPayload {
   shipmentId: string;

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { DependencyStatus } from '@shahnati/shared';
+import type { DependencyStatus } from '@resala/shared';
 import type { EnvConfig } from '../../config/env.validation';
 
 export interface EmailSendResult {
@@ -37,7 +37,7 @@ export class EmailService {
     return `
       <div style="font-family: Tahoma, Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
         <div style="background: #0f172a; color: #ffffff; padding: 16px 24px;">
-          <strong>SHAHNATI | شحنتي</strong>
+          <strong>RESALA | رسالة</strong>
         </div>
         <div dir="rtl" style="padding: 20px 24px; text-align: right; border-bottom: 1px solid #e2e8f0;">
           <h2 style="margin: 0 0 8px; color: #0f172a;">${params.titleAr}</h2>

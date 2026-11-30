@@ -23,7 +23,7 @@ import { shapeArabicForPdf } from '../shipments/shipment-label.service';
 import { resolveRiyadhDateRange } from './date-range.util';
 import { type CreateReportExportDto, ReportQueryDto } from './dto/analytics.dto';
 
-export const REPORTS_QUEUE_NAME = 'shahnati-reports';
+export const REPORTS_QUEUE_NAME = 'resala-reports';
 const MAX_EXPORT_ROWS = 10_000;
 const EXPORT_TTL_HOURS = 24;
 
@@ -631,7 +631,7 @@ export class ReportsService implements OnModuleInit, OnModuleDestroy {
         doc.font('Arabic');
       }
 
-      doc.fontSize(14).text(shapeArabicForPdf(`شحنتي — تقرير ${reportType}`), { align: 'right' });
+      doc.fontSize(14).text(shapeArabicForPdf(`رسالة — تقرير ${reportType}`), { align: 'right' });
       doc.fontSize(9).text(`Generated: ${new Date().toISOString()} | Rows: ${rows.length}`);
       doc.moveDown(0.5);
       doc.fontSize(8).text(columns.join(' | '));

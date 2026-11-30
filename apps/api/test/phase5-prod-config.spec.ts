@@ -13,7 +13,7 @@ function createProdConfigService(overrides: Partial<EnvConfig> = {}) {
     NODE_ENV: 'production',
     SUPABASE_URL: '',
     SUPABASE_SERVICE_ROLE_KEY: '',
-    SUPABASE_STORAGE_BUCKET: 'shahnati-private',
+    SUPABASE_STORAGE_BUCKET: 'resala-private',
     REDIS_URL: '',
     ...overrides,
   };

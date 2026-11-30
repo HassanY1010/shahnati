@@ -33,9 +33,9 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className={`text-sm font-medium transition-colors ${
+              className={`text-sm font-bold transition-colors ${
                 isActive(item.href)
-                  ? 'font-semibold text-[var(--shn-primary)]'
+                  ? 'text-[var(--shn-primary)]'
                   : 'text-[var(--shn-ink-secondary)] hover:text-[var(--shn-ink-primary)]'
               }`}
             >
@@ -85,9 +85,9 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`rounded-[var(--shn-radius-md)] px-3 py-2 text-sm font-medium transition-colors ${
+                className={`rounded-[var(--shn-radius-md)] px-3 py-2 text-sm font-bold transition-colors ${
                   isActive(item.href)
-                    ? 'bg-[var(--shn-primary-soft)] font-semibold text-[var(--shn-primary)]'
+                    ? 'bg-[var(--shn-primary-soft)] text-[var(--shn-primary)]'
                     : 'text-[var(--shn-ink-secondary)] hover:bg-[var(--shn-bg-subtle)] hover:text-[var(--shn-ink-primary)]'
                 }`}
               >

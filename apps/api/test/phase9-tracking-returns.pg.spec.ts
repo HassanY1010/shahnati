@@ -98,7 +98,7 @@ describeIfDb('Phase 9: Tracking & Returns PostgreSQL Integration Tests', () => {
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p9-merchant-a@shahnati.sa',
+        email: 'p9-merchant-a@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant A',
         merchantName: 'Phase9 Store A',
@@ -111,7 +111,7 @@ describeIfDb('Phase 9: Tracking & Returns PostgreSQL Integration Tests', () => {
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p9-merchant-b@shahnati.sa',
+        email: 'p9-merchant-b@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant B',
         merchantName: 'Phase9 Store B',
@@ -123,7 +123,7 @@ describeIfDb('Phase 9: Tracking & Returns PostgreSQL Integration Tests', () => {
     const regViewer = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p9-viewer@shahnati.sa',
+        email: 'p9-viewer@resala.sa',
         password: 'ViewerPass#2026',
         fullName: 'Viewer User',
         merchantName: 'Viewer Temp',
@@ -162,7 +162,7 @@ describeIfDb('Phase 9: Tracking & Returns PostgreSQL Integration Tests', () => {
 
     const viewerLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'p9-viewer@shahnati.sa', password: 'ViewerPass#2026' })
+      .send({ email: 'p9-viewer@resala.sa', password: 'ViewerPass#2026' })
       .expect(200);
     viewerToken = viewerLogin.body.accessToken as string;
 

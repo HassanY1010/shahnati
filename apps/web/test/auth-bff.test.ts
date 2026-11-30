@@ -5,12 +5,12 @@ import { useAuthStore } from '../src/stores/auth.store';
 
 describe('BFF CSRF & Origin Verification', () => {
   it('accepts matching CSRF cookie, header, and origin', () => {
-    process.env.NEXT_PUBLIC_APP_URL = 'https://app.shahnati.sa';
+    process.env.NEXT_PUBLIC_APP_URL = 'https://app.resala.sa';
     const token = 'a'.repeat(64);
-    const req = new NextRequest('https://app.shahnati.sa/api/auth/refresh', {
+    const req = new NextRequest('https://app.resala.sa/api/auth/refresh', {
       method: 'POST',
       headers: {
-        origin: 'https://app.shahnati.sa',
+        origin: 'https://app.resala.sa',
         'x-csrf-token': token,
         cookie: `${CSRF_COOKIE_NAME}=${token}`,
       },
@@ -19,20 +19,20 @@ describe('BFF CSRF & Origin Verification', () => {
   });
 
   it('rejects missing or mismatched CSRF token and mismatched origin', () => {
-    process.env.NEXT_PUBLIC_APP_URL = 'https://app.shahnati.sa';
+    process.env.NEXT_PUBLIC_APP_URL = 'https://app.resala.sa';
     const token = 'a'.repeat(64);
 
-    const badCsrf = new NextRequest('https://app.shahnati.sa/api/auth/refresh', {
+    const badCsrf = new NextRequest('https://app.resala.sa/api/auth/refresh', {
       method: 'POST',
       headers: {
-        origin: 'https://app.shahnati.sa',
+        origin: 'https://app.resala.sa',
         'x-csrf-token': 'b'.repeat(64),
         cookie: `${CSRF_COOKIE_NAME}=${token}`,
       },
     });
     expect(verifyCsrfAndOrigin(badCsrf)).toBe(false);
 
-    const badOrigin = new NextRequest('https://app.shahnati.sa/api/auth/refresh', {
+    const badOrigin = new NextRequest('https://app.resala.sa/api/auth/refresh', {
       method: 'POST',
       headers: {
         origin: 'https://evil.example.com',
@@ -55,7 +55,7 @@ describe('In-Memory Auth Store', () => {
       csrfToken: 'csrf-token',
       user: {
         id: 'u1',
-        email: 'merchant@shahnati.sa',
+        email: 'merchant@resala.sa',
         fullName: 'Merchant One',
         phone: null,
         platformRoles: [],

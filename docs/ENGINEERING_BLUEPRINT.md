@@ -1,4 +1,4 @@
-# SHAHNATI (شحنتي) — Engineering Blueprint & Repository Audit
+# RESALA (رسالة) — Engineering Blueprint & Repository Audit
 
 **Document Version:** 1.0.2  
 **Phase:** Phase 0 — Repository Audit & Engineering Blueprint (Final Corrected)  
@@ -31,37 +31,37 @@
 | **Demo Carriers** | Formalized 12-capability simulation contract + Admin Demo Simulator + BullMQ auto-progression using the exact `CarrierAdapter` interface. | Ensures every shipment lifecycle state, failure, cancellation, and return can be tested end-to-end without faking external APIs. |
 | **Arabic PDF Labels** | Replaced bare `pdfkit` with `pdfkit` + `arabic-reshaper` + `bidi-js` + embedded `IBM Plex Sans Arabic` TTF + `bwip-js` + automated PDF verification test. | Bare PDFKit does not shape Arabic glyphs or reorder RTL BiDi text. |
 | **Shipping Rates** | Expanded to 11-factor pricing engine with explicit rule precedence and `decimal.js` `ROUND_HALF_UP` server-side math. | Supports Saudi zone/city/district rules, dimensional weight, COD caps, fuel surcharge, VAT, and min/max bounds accurately. |
-| **Audit Evidence** | Added verbatim CLI commands and observed outputs from `e:\shahnati`. | Enforces `Evidence > Claims` with zero assumed outputs. |
+| **Audit Evidence** | Added verbatim CLI commands and observed outputs from `e:\resala`. | Enforces `Evidence > Claims` with zero assumed outputs. |
 
 ---
 
 ## 1. Repository Audit & Verbatim Evidence (حالة المستودع وأدلة الفحص)
 
 ### 1.1 Verbatim Audit Commands & Observed Outputs
-Executed on `e:\shahnati` at the start of Phase 0 (before creating `docs/ENGINEERING_BLUEPRINT.md`):
+Executed on `e:\resala` at the start of Phase 0 (before creating `docs/ENGINEERING_BLUEPRINT.md`):
 
 ```powershell
-PS E:\shahnati> Get-ChildItem -Force e:\shahnati
+PS E:\resala> Get-ChildItem -Force e:\resala
 # (Empty output — 0 files, 0 directories)
 
-PS E:\shahnati> git -C e:\shahnati status
+PS E:\resala> git -C e:\resala status
 fatal: not a git repository (or any of the parent directories): .git
 
-PS E:\shahnati> node -v
+PS E:\resala> node -v
 v20.19.6
 
-PS E:\shahnati> npm -v
+PS E:\resala> npm -v
 10.9.8
 
-PS E:\shahnati> pnpm -v
+PS E:\resala> pnpm -v
 10.33.1
 
-PS E:\shahnati> git --version
+PS E:\resala> git --version
 git version 2.53.0.windows.2
 ```
 
 ### 1.2 Audit Conclusion
-- `e:\shahnati` is a clean greenfield directory with no existing codebase or Git history.
+- `e:\resala` is a clean greenfield directory with no existing codebase or Git history.
 - Node.js `v20.19.6`, npm `10.9.8`, pnpm `10.33.1`, and Git `2.53.0` are installed and verified.
 - Note: Docker and PostgreSQL local binaries were not probed/required in Phase 0; Supabase PostgreSQL will serve as the primary database, and Redis connectivity will be configured via `REDIS_URL`.
 
@@ -69,11 +69,11 @@ git version 2.53.0.windows.2
 
 ## 2. Proposed Architecture (المعمارية المقترحة)
 
-Shahnati uses a **Modular Monolith** inside a `pnpm` workspace:
+Resala uses a **Modular Monolith** inside a `pnpm` workspace:
 - **`apps/api` (NestJS 11 + TypeScript Strict):** Modular backend with Prisma ORM, BullMQ + Redis, Argon2, JWT + Refresh Token Rotation, Swagger/OpenAPI, `nestjs-pino`, `@nestjs/throttler`, `helmet`, and centralized exception handling.
 - **`apps/web` (Next.js 15 App Router + React 19 + TypeScript Strict):** Tailwind CSS, customized UI primitives, React Hook Form + Zod, TanStack Query v5, Zustand, Recharts (100% DB-backed), Arabic RTL default (`dir="rtl"`) + English LTR (`dir="ltr"`).
 - **`packages/shared`:** Shared enums, error codes, and TypeScript contracts.
-- **Supabase:** PostgreSQL (via Prisma `DATABASE_URL` pooler + `DIRECT_URL` migrations) and Private Storage (`shahnati-private`) accessed **exclusively from `apps/api`** via `SUPABASE_SERVICE_ROLE_KEY`.
+- **Supabase:** PostgreSQL (via Prisma `DATABASE_URL` pooler + `DIRECT_URL` migrations) and Private Storage (`resala-private`) accessed **exclusively from `apps/api`** via `SUPABASE_SERVICE_ROLE_KEY`.
 
 ---
 
@@ -107,13 +107,13 @@ Shahnati uses a **Modular Monolith** inside a `pnpm` workspace:
 - **Reconciliation:** `FinanceReconciliationService` verifies `Wallet.availableBalance === SUM(CREDIT) - SUM(DEBIT)` on `MERCHANT_WALLET_LIABILITY:{merchantId}`.
 
 ### 3.4 Worked Financial VAT Example (Carrier Cost = `15.00 SAR`, Merchant Price = `19.00 SAR` ex-VAT)
-Shahnati adopts the **Principal Aggregator Model** (all merchant prices quoted ex-VAT; **15% ZATCA VAT** added on the total taxable shipping price):
+Resala adopts the **Principal Aggregator Model** (all merchant prices quoted ex-VAT; **15% ZATCA VAT** added on the total taxable shipping price):
 - **Carrier Cost (ex-VAT):** `15.00 SAR`
 - **Merchant Price (ex-VAT):** `19.00 SAR`
 - **Platform Margin (before VAT):** `4.00 SAR` (`19.00 - 15.00`)
 - **Output VAT (15% on `19.00 SAR`):** `2.85 SAR`
 - **Total Collected from Merchant Wallet:** `21.85 SAR` (`19.00 + 2.85`)
-*(Note: If Carrier invoices Shahnati with 15% VAT separately, input VAT is recorded on carrier invoice settlement in `VAT_RECEIVABLE`; for Demo Carriers, cost is treated as `15.00 SAR` net).*
+*(Note: If Carrier invoices Resala with 15% VAT separately, input VAT is recorded on carrier invoice settlement in `VAT_RECEIVABLE`; for Demo Carriers, cost is treated as `15.00 SAR` net).*
 
 | Account | Direction | Amount (SAR) | Effect |
 | :--- | :--- | :--- | :--- |
@@ -195,19 +195,19 @@ Table `IdempotencyRecord`: `id`, `tenantScopeKey` (`MERCHANT:{merchantId}` | `CA
 ## 7. Authentication Across Render Services (المصادقة عبر خدمات Render)
 
 ### 7.1 The `*.onrender.com` Cross-Site Constraint
-On Render, `shahnati-web.onrender.com` and `shahnati-api.onrender.com` are **cross-site** because `onrender.com` is on the Public Suffix List (browsers do not share cookies across subdomains of `onrender.com`, and modern browsers increasingly block `SameSite=None` third-party cookies).
+On Render, `resala-web.onrender.com` and `resala-api.onrender.com` are **cross-site** because `onrender.com` is on the Public Suffix List (browsers do not share cookies across subdomains of `onrender.com`, and modern browsers increasingly block `SameSite=None` third-party cookies).
 
 ### 7.2 Architectural Solution: Next.js BFF Auth Proxy & Clear Responsibility Split
 1. **Next.js BFF (`apps/web`) Responsibilities:**
    - Exposes `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout`, `/api/auth/csrf` Route Handlers forwarding server-to-server to `apps/api`.
-   - **Refresh Token Cookie:** Sets `shahnati_rt` as a **First-Party `HttpOnly; SameSite=Lax; Secure; Path=/api/auth`** cookie on the frontend origin (works reliably on `*.onrender.com` and custom domains).
-   - **CSRF Issuance & Verification:** Issues a cryptographically random `csrfToken` in `shahnati_csrf` cookie (`SameSite=Lax; Secure`) and returns it to the client; on `/api/auth/refresh` and `/api/auth/logout`, verifies `Origin`/`Referer` matches `APP_ORIGIN` AND `X-CSRF-Token` header matches `shahnati_csrf` via timing-safe comparison.
+   - **Refresh Token Cookie:** Sets `resala_rt` as a **First-Party `HttpOnly; SameSite=Lax; Secure; Path=/api/auth`** cookie on the frontend origin (works reliably on `*.onrender.com` and custom domains).
+   - **CSRF Issuance & Verification:** Issues a cryptographically random `csrfToken` in `resala_csrf` cookie (`SameSite=Lax; Secure`) and returns it to the client; on `/api/auth/refresh` and `/api/auth/logout`, verifies `Origin`/`Referer` matches `APP_ORIGIN` AND `X-CSRF-Token` header matches `resala_csrf` via timing-safe comparison.
    - **Frontend Access Token Lifecycle:** Held **only in memory** (Zustand store, never `localStorage`). On app boot/reload, calls `/api/auth/refresh` silently. On `401` from `apps/api`, `api-client.ts` uses a **single in-flight `refreshPromise` mutex** so concurrent API calls share one `/api/auth/refresh` request and replay with the new token.
 2. **NestJS API (`apps/api`) Responsibilities:**
    - Verifies credentials (Argon2), issues short-lived Access Token (15m JWT) + opaque Refresh Token (`tokenHash` SHA-256, `familyId`, `expiresAt`, `revokedAt`, `graceExpiresAt`).
    - **Refresh Token Rotation & Concurrent Tab Protection:** `/auth/refresh` acquires `SELECT ... FOR UPDATE` on the `RefreshToken` row, marks it `revokedAt = NOW()`, sets `graceExpiresAt = NOW() + 10 seconds`, and issues a new token in the same `familyId`.
    - **Grace Window vs Reuse Detection:** If a revoked token is presented **within `graceExpiresAt`** (legitimate concurrent browser tabs), the API rejects the duplicate refresh with `409/401` **without revoking `familyId`**. If a revoked token is presented **after `graceExpiresAt`**, the API immediately revokes the **entire `familyId`**, logs `SECURITY_TOKEN_REUSE` in `AuditLog`, and forces re-login.
-   - **Logout:** Revokes the active `familyId` (or all families on `/auth/logout-all`), and BFF clears `shahnati_rt` and `shahnati_csrf` cookies.
+   - **Logout:** Revokes the active `familyId` (or all families on `/auth/logout-all`), and BFF clears `resala_rt` and `resala_csrf` cookies.
 
 ---
 
@@ -239,7 +239,7 @@ Every demo carrier supports end-to-end testing of:
   - `arabic-reshaper` (contextual Arabic letter shaping) + `bidi-js` (Unicode Bidirectional reordering)
   - Embedded **`IBM Plex Sans Arabic`** `.ttf` font file bundled in `apps/api/assets/fonts/`
   - `bwip-js` for **Code128 Barcode** (tracking number) and **QR Code** (public tracking URL + shipment reference)
-- **Storage & Delivery:** Saved to Supabase private bucket `shahnati-private` at `merchants/{merchantId}/shipments/{shipmentId}/labels/{trackingNumber}.pdf` and downloaded via short-lived Signed URL (60–300s).
+- **Storage & Delivery:** Saved to Supabase private bucket `resala-private` at `merchants/{merchantId}/shipments/{shipmentId}/labels/{trackingNumber}.pdf` and downloaded via short-lived Signed URL (60–300s).
 - **Mandatory Acceptance & Automated Visual Verification (Phase 8):**
   - Binary `%PDF-` and font dictionary checks alone are **not** accepted as proof of Arabic rendering.
   - **Executable Test Pipeline:** Generate a 4x6" PDF label containing Arabic customer names, Saudi addresses (`الرياض، حي العليا، طريق الملك فهد`), mixed BiDi text (`Riyadh 12211 - +966 50 123 4567`), **Code128 Barcode**, and **QR Code**.

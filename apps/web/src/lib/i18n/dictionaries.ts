@@ -617,8 +617,8 @@ export interface AppDictionary {
 
 export const dictionaries: Record<SupportedLocale, AppDictionary> = {
   ar: {
-    brandName: 'شحنتي',
-    brandEn: 'SHAHNATI',
+    brandName: 'رسالة',
+    brandEn: 'RESALA',
     brandTagline: 'منصة تجميع وإدارة الشحن المؤسسية',
     common: {
       switchLang: 'English',
@@ -768,7 +768,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       platformAdminLink: 'لوحة إدارة المنصة',
     },
     auth: {
-      loginTitle: 'تسجيل الدخول إلى شحنتي',
+      loginTitle: 'تسجيل الدخول إلى رسالة',
       loginSubtitle: 'أدخل بيانات حسابك للوصول إلى لوحة إدارة الشحن.',
       registerTitle: 'إنشاء حساب تاجر جديد',
       registerSubtitle: 'أنشئ حسابك ومساحة عمل متجرك للبدء في إدارة الشحنات.',
@@ -850,7 +850,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
     },
     storesPage: {
       title: 'إدارة المتاجر',
-      subtitle: 'إضافة وإدارة المتاجر الإلكترونية وربطها مع شحنتي.',
+      subtitle: 'إضافة وإدارة المتاجر الإلكترونية وربطها مع رسالة.',
       addBtn: 'إضافة متجر',
       nameLabel: 'اسم المتجر',
       platformLabel: 'المنصة',
@@ -1178,7 +1178,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       badge: 'منصة تجميع الشحن للسوق السعودي',
       title: 'إدارة مركزية لشركات الشحن والعمليات اللوجستية في السوق السعودي',
       subtitle:
-        'منصة شحنتي توحّد مقارنة الأسعار، إصدار البوالص، تتبع الشحنات، وإدارة الدفع عند الاستلام والتسويات المالية في نظام واحد دقيق ومبني للمتاجر والشركات.',
+        'منصة رسالة توحّد مقارنة الأسعار، إصدار البوالص، تتبع الشحنات، وإدارة الدفع عند الاستلام والتسويات المالية في نظام واحد دقيق ومبني للمتاجر والشركات.',
       primaryCta: 'ابدأ مجاناً',
       secondaryCta: 'تسجيل الدخول',
       dashboardCta: 'لوحة التحكم',
@@ -1248,11 +1248,11 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
     notFound: {
       code: '404',
       title: 'الصفحة غير موجودة',
-      description: 'تعذر العثور على المسار المطلوب داخل منصة شحنتي. تأكد من الرابط أو عُد إلى لوحة التحكم.',
+      description: 'تعذر العثور على المسار المطلوب داخل منصة رسالة. تأكد من الرابط أو عُد إلى لوحة التحكم.',
       action: 'العودة إلى لوحة التحكم',
     },
     designSystem: {
-      title: 'نظام التصميم (SHAHNATI Design System)',
+      title: 'نظام التصميم (RESALA Design System)',
       subtitle: 'مكتبة المكونات الأساسية، حقول النماذج، الجداول، وحالات التفاعل باللغتين العربية والإنجليزية.',
       tabs: {
         controls: 'الأزرار والنماذج',
@@ -1277,7 +1277,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       },
     },
     footer: {
-      copyright: '© شحنتي — منصة تجميع وإدارة خدمات الشحن',
+      copyright: '© رسالة — منصة تجميع وإدارة خدمات الشحن',
       phaseNote: 'جميع الحقوق محفوظة • المملكة العربية السعودية',
     },
     landing: {
@@ -1309,7 +1309,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
         eyebrow: 'قدرات المنصة',
         heading: 'كل ما تحتاجه لتشغيل عمليات الشحن باحترافية',
         subheading:
-          'من استيراد الطلبات وحتى تسوية المستحقات المالية، تجمع شحنتي أدوات التشغيل اللوجستي والمالي في واجهة موحدة وسريعة.',
+          'من استيراد الطلبات وحتى تسوية المستحقات المالية، تجمع رسالة أدوات التشغيل اللوجستي والمالي في واجهة موحدة وسريعة.',
         items: [
           {
             title: 'مقارنة الأسعار والناقلين',
@@ -1397,7 +1397,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       },
       faq: {
         eyebrow: 'الأسئلة الشائعة',
-        heading: 'إجابات سريعة حول شحنتي',
+        heading: 'إجابات سريعة حول رسالة',
         items: [
           {
             question: 'كيف يتم احتساب أسعار الشحن؟',
@@ -1405,7 +1405,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
           },
           {
             question: 'هل تدعم المنصة الدفع عند الاستلام (COD)؟',
-            answer: 'نعم، تتبع شحنتي تحصيلات الدفع عند الاستلام وتسويتها في محفظتك المالية بالريال السعودي بقيود محاسبية دقيقة.',
+            answer: 'نعم، تتبع رسالة تحصيلات الدفع عند الاستلام وتسويتها في محفظتك المالية بالريال السعودي بقيود محاسبية دقيقة.',
           },
           {
             question: 'كم متجراً يمكنني ربطه في حساب واحد؟',
@@ -1424,8 +1424,8 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
     },
   },
   en: {
-    brandName: 'Shahnati',
-    brandEn: 'SHAHNATI',
+    brandName: 'Resala',
+    brandEn: 'RESALA',
     brandTagline: 'Enterprise Shipping Aggregation Platform',
     common: {
       switchLang: 'العربية',
@@ -1575,7 +1575,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       platformAdminLink: 'Platform Admin',
     },
     auth: {
-      loginTitle: 'Sign in to Shahnati',
+      loginTitle: 'Sign in to Resala',
       loginSubtitle: 'Enter your credentials to access your shipping workspace.',
       registerTitle: 'Create Merchant Account',
       registerSubtitle: 'Register your user account and primary merchant workspace.',
@@ -1985,7 +1985,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       badge: 'Saudi Shipping Aggregation Platform',
       title: 'Centralized Carrier Aggregation & Logistics Operations for Saudi Commerce',
       subtitle:
-        'Shahnati unifies rate comparison, shipping label issuance, shipment tracking, and double-entry COD financial settlements in one precision-engineered platform.',
+        'Resala unifies rate comparison, shipping label issuance, shipment tracking, and double-entry COD financial settlements in one precision-engineered platform.',
       primaryCta: 'Get Started Free',
       secondaryCta: 'Sign In',
       dashboardCta: 'Open Dashboard',
@@ -2055,11 +2055,11 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
     notFound: {
       code: '404',
       title: 'Page Not Found',
-      description: 'The requested route does not exist in Shahnati. Check the URL or return to the dashboard.',
+      description: 'The requested route does not exist in Resala. Check the URL or return to the dashboard.',
       action: 'Return to Dashboard',
     },
     designSystem: {
-      title: 'SHAHNATI Design System',
+      title: 'RESALA Design System',
       subtitle: 'Reusable UI primitives, form controls, tables, and interactive states in Arabic RTL and English LTR.',
       tabs: {
         controls: 'Buttons & Forms',
@@ -2084,7 +2084,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
       },
     },
     footer: {
-      copyright: '© Shahnati — Enterprise Shipping Aggregation',
+      copyright: '© Resala — Enterprise Shipping Aggregation',
       phaseNote: 'All rights reserved • Saudi Arabia',
     },
     landing: {
@@ -2116,7 +2116,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
         eyebrow: 'Platform Capabilities',
         heading: 'Everything You Need to Run Shipping Operations at Scale',
         subheading:
-          'From order import to final financial settlement, Shahnati brings logistics execution and accounting precision into one fast workspace.',
+          'From order import to final financial settlement, Resala brings logistics execution and accounting precision into one fast workspace.',
         items: [
           {
             title: 'Multi-Carrier Rate Comparison',
@@ -2211,7 +2211,7 @@ export const dictionaries: Record<SupportedLocale, AppDictionary> = {
             answer: 'Rates are quoted live from connected carriers based on weight, dimensions, origin, and destination, including VAT.',
           },
           {
-            question: 'Does Shahnati support Cash on Delivery (COD)?',
+            question: 'Does Resala support Cash on Delivery (COD)?',
             answer: 'Yes, COD collections and settlements are tracked in your SAR wallet with double-entry accounting.',
           },
           {

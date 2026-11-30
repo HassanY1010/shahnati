@@ -261,7 +261,7 @@ describe('Phase 3: Auth, Session Security, RBAC & Multi-Tenancy Isolation', () =
     await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'weak@shahnati.sa',
+        email: 'weak@resala.sa',
         password: '123',
         fullName: 'Weak User',
         merchantName: 'Weak Store',
@@ -272,14 +272,14 @@ describe('Phase 3: Auth, Session Security, RBAC & Multi-Tenancy Isolation', () =
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'merchant-a@shahnati.sa',
+        email: 'merchant-a@resala.sa',
         password: 'StrongPassword#2026',
         fullName: 'Merchant A',
         merchantName: 'Alpha Logistics',
       })
       .expect(201);
 
-    const userA = prisma.users.find((u) => u.email === 'merchant-a@shahnati.sa')!;
+    const userA = prisma.users.find((u) => u.email === 'merchant-a@resala.sa')!;
     expect(userA.passwordHash).toMatch(/^\$argon2id\$/);
     expect(userA.passwordHash).not.toContain('StrongPassword#2026');
 
@@ -290,7 +290,7 @@ describe('Phase 3: Auth, Session Security, RBAC & Multi-Tenancy Isolation', () =
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'merchant-b@shahnati.sa',
+        email: 'merchant-b@resala.sa',
         password: 'StrongPassword#2026',
         fullName: 'Merchant B',
         merchantName: 'Beta Express',
@@ -329,7 +329,7 @@ describe('Phase 3: Auth, Session Security, RBAC & Multi-Tenancy Isolation', () =
   it('rotates refresh tokens, handles concurrent grace period safely, and revokes family on reuse outside grace', async () => {
     const loginRes = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'merchant-a@shahnati.sa', password: 'StrongPassword#2026' })
+      .send({ email: 'merchant-a@resala.sa', password: 'StrongPassword#2026' })
       .expect(200);
 
     const rt1 = loginRes.body.refreshToken as string;
@@ -379,7 +379,7 @@ describe('Phase 3: Auth, Session Security, RBAC & Multi-Tenancy Isolation', () =
   it('enforces RBAC between MERCHANT, MERCHANT_STAFF, and SUPER_ADMIN, plus logout & disabled accounts', async () => {
     const loginA = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'merchant-a@shahnati.sa', password: 'StrongPassword#2026' })
+      .send({ email: 'merchant-a@resala.sa', password: 'StrongPassword#2026' })
       .expect(200);
 
     const tokenA = loginA.body.accessToken as string;
@@ -400,7 +400,7 @@ describe('Phase 3: Auth, Session Security, RBAC & Multi-Tenancy Isolation', () =
     const regStaff = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'staff@shahnati.sa',
+        email: 'staff@resala.sa',
         password: 'StaffPassword#2026',
         fullName: 'Staff User',
         merchantName: 'Staff Temp Store',
@@ -408,7 +408,7 @@ describe('Phase 3: Auth, Session Security, RBAC & Multi-Tenancy Isolation', () =
       .expect(201);
 
     const staffRole = prisma.roles.find((r) => r.code === 'MERCHANT_STAFF')!;
-    const staffUser = prisma.users.find((u) => u.email === 'staff@shahnati.sa')!;
+    const staffUser = prisma.users.find((u) => u.email === 'staff@resala.sa')!;
     const staffMembership = prisma.members.find((m) => m.userId === staffUser.id)!;
     staffMembership.roleId = staffRole.id;
 

@@ -110,7 +110,7 @@ describeIfDb('Phase 10: Double-Entry Ledger, COD, Wallet & Settlements PostgreSQ
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p10-merchant-a@shahnati.sa',
+        email: 'p10-merchant-a@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant A',
         merchantName: 'Finance Store A',
@@ -123,7 +123,7 @@ describeIfDb('Phase 10: Double-Entry Ledger, COD, Wallet & Settlements PostgreSQ
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p10-merchant-b@shahnati.sa',
+        email: 'p10-merchant-b@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant B',
         merchantName: 'Finance Store B',
@@ -135,7 +135,7 @@ describeIfDb('Phase 10: Double-Entry Ledger, COD, Wallet & Settlements PostgreSQ
     const regAdmin = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p10-admin@shahnati.sa',
+        email: 'p10-admin@resala.sa',
         password: 'AdminPass#2026',
         fullName: 'Platform Admin',
         merchantName: 'Admin Org',
@@ -148,7 +148,7 @@ describeIfDb('Phase 10: Double-Entry Ledger, COD, Wallet & Settlements PostgreSQ
     });
     const adminLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'p10-admin@shahnati.sa', password: 'AdminPass#2026' })
+      .send({ email: 'p10-admin@resala.sa', password: 'AdminPass#2026' })
       .expect(200);
     adminToken = adminLogin.body.accessToken as string;
 

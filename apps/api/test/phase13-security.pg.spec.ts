@@ -77,7 +77,7 @@ describeIfDb('Phase 13: Security Hardening & Attack Simulation Tests', () => {
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p13-sec-a@shahnati.sa',
+        email: 'p13-sec-a@resala.sa',
         password: 'SecPass#2026',
         fullName: 'Sec Merchant A',
         merchantName: 'Sec Store A',
@@ -90,7 +90,7 @@ describeIfDb('Phase 13: Security Hardening & Attack Simulation Tests', () => {
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p13-sec-b@shahnati.sa',
+        email: 'p13-sec-b@resala.sa',
         password: 'SecPass#2026',
         fullName: 'Sec Merchant B',
         merchantName: 'Sec Store B',
@@ -154,7 +154,7 @@ describeIfDb('Phase 13: Security Hardening & Attack Simulation Tests', () => {
     // 6. Webhook Signature Forgery rejected (400/401/404)
     await request(app.getHttpServer())
       .post('/api/v1/webhooks/carriers/DEMO_CARRIER_A')
-      .set('x-shahnati-signature', 'forged-hmac-signature')
+      .set('x-resala-signature', 'forged-hmac-signature')
       .send({ eventId: 'evt-forge-1', eventType: 'TRACKING', trackingNumber: 'SHN-A-1' })
       .expect((res) => {
         expect([400, 401, 404]).toContain(res.status);
@@ -175,7 +175,7 @@ describeIfDb('Phase 13: Security Hardening & Attack Simulation Tests', () => {
 
     // Wait/expire grace window so reuse detection triggers immediately
     await prisma.refreshSession.updateMany({
-      where: { user: { email: 'p13-sec-a@shahnati.sa' } },
+      where: { user: { email: 'p13-sec-a@resala.sa' } },
       data: { graceExpiresAt: new Date(Date.now() - 60_000) },
     });
 

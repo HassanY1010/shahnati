@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 /**
- * Next.js Edge Middleware — Server-side route protection for SHAHNATI.
+ * Next.js Edge Middleware — Server-side route protection for RESALA.
  *
  * Strategy:
  * - Public routes (landing, login, register, public API, track): always allowed.
@@ -35,7 +35,7 @@ const PUBLIC_PATHS: RegExp[] = [
   /^\/images\//,
 ];
 
-const CSRF_COOKIE = 'shahnati_csrf';
+const CSRF_COOKIE = 'resala_csrf';
 
 function isPublic(pathname: string): boolean {
   return PUBLIC_PATHS.some((pattern) => pattern.test(pathname));

@@ -69,7 +69,7 @@ describeIfDb('Phase 6: Carrier Integration Engine PostgreSQL & Security Tests', 
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p6-merchant-a@shahnati.sa',
+        email: 'p6-merchant-a@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant A',
         merchantName: 'Carrier Store A',
@@ -81,7 +81,7 @@ describeIfDb('Phase 6: Carrier Integration Engine PostgreSQL & Security Tests', 
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p6-merchant-b@shahnati.sa',
+        email: 'p6-merchant-b@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant B',
         merchantName: 'Carrier Store B',
@@ -92,7 +92,7 @@ describeIfDb('Phase 6: Carrier Integration Engine PostgreSQL & Security Tests', 
     const regStaff = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p6-staff@shahnati.sa',
+        email: 'p6-staff@resala.sa',
         password: 'StaffPass#2026',
         fullName: 'Staff A',
         merchantName: 'Staff Temp',

@@ -183,7 +183,7 @@ export class ShipmentLabelService {
       }),
       bwipjs.toBuffer({
         bcid: 'qrcode',
-        text: `SHAHNATI:${params.trackingNumber}:${params.internalShipmentNumber}`,
+        text: `RESALA:${params.trackingNumber}:${params.internalShipmentNumber}`,
         scale: 3,
       }),
     ]);
@@ -201,7 +201,7 @@ export class ShipmentLabelService {
         doc.font('ArabicLabel');
       }
 
-      doc.fontSize(12).text('SHAHNATI', { align: 'left' });
+      doc.fontSize(12).text('RESALA', { align: 'left' });
       doc.fontSize(9).text(
         params.isDemo ? `${params.carrierName} [DEMO / SIMULATED]` : params.carrierName,
       );

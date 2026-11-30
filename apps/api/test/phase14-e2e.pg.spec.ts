@@ -157,10 +157,10 @@ describeIfDb('Phase 14: End-to-End Critical User Journeys & Performance Validati
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'e2e-merchant-a@shahnati.sa',
+        email: 'e2e-merchant-a@resala.sa',
         password: 'E2EPass#2026',
         fullName: 'E2E Merchant A',
-        merchantName: 'متجر شحنتي التجريبي',
+        merchantName: 'متجر رسالة التجريبي',
       })
       .expect(201);
     const tokenA = regA.body.accessToken as string;
@@ -171,7 +171,7 @@ describeIfDb('Phase 14: End-to-End Critical User Journeys & Performance Validati
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'e2e-merchant-b@shahnati.sa',
+        email: 'e2e-merchant-b@resala.sa',
         password: 'E2EPass#2026',
         fullName: 'E2E Merchant B',
         merchantName: 'Other Store B',
@@ -182,7 +182,7 @@ describeIfDb('Phase 14: End-to-End Critical User Journeys & Performance Validati
     const regAdmin = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'e2e-admin@shahnati.sa',
+        email: 'e2e-admin@resala.sa',
         password: 'E2EAdmin#2026',
         fullName: 'E2E Admin',
         merchantName: 'Platform Org',
@@ -194,7 +194,7 @@ describeIfDb('Phase 14: End-to-End Critical User Journeys & Performance Validati
     });
     const adminLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'e2e-admin@shahnati.sa', password: 'E2EAdmin#2026' })
+      .send({ email: 'e2e-admin@resala.sa', password: 'E2EAdmin#2026' })
       .expect(200);
     const adminToken = adminLogin.body.accessToken as string;
 
@@ -373,7 +373,7 @@ describeIfDb('Phase 14: End-to-End Critical User Journeys & Performance Validati
     const notif = await notificationsService.dispatchNotification({
       merchantId: merchantAId,
       userId: userAId,
-      recipientEmail: 'e2e-merchant-a@shahnati.sa',
+      recipientEmail: 'e2e-merchant-a@resala.sa',
       type: 'E2E_TEST',
       titleAr: 'إشعار اختبار',
       titleEn: 'E2E Notification',

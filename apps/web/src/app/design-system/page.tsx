@@ -91,7 +91,7 @@ export default function DesignSystemPage() {
                       <Badge variant="warning" dot>Warning</Badge>
                       <Badge variant="danger" dot>Danger</Badge>
                       <Badge variant="info" dot>Info</Badge>
-                      <Tooltip content="SHAHNATI Avatar">
+                      <Tooltip content="RESALA Avatar">
                         <Avatar initials="SH" />
                       </Tooltip>
                     </div>

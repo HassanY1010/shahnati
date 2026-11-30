@@ -3,7 +3,7 @@ import { useAuthStore } from '@/stores/auth.store';
 
 const DEFAULT_API_URL =
   process.env.NODE_ENV === 'production'
-    ? 'https://shahnati-api.onrender.com/api/v1'
+    ? 'https://resala-api.onrender.com/api/v1'
     : 'http://localhost:4000/api/v1';
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_API_URL).replace(/\/+$/, '');
@@ -12,7 +12,7 @@ let refreshPromise: Promise<string | null> | null = null;
 
 function readCsrfCookie(): string | null {
   if (typeof document === 'undefined') return null;
-  const match = document.cookie.match(/(?:^|;\s*)shahnati_csrf=([^;]+)/);
+  const match = document.cookie.match(/(?:^|;\s*)resala_csrf=([^;]+)/);
   return match?.[1] ? decodeURIComponent(match[1]) : null;
 }
 

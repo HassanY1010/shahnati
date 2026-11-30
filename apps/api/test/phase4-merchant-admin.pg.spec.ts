@@ -61,7 +61,7 @@ describeIfDb('Phase 4: Merchant, Members, Admin & Audit PostgreSQL Integration',
     const adminHash = await argon2.hash('AdminPass#2026', { type: argon2.argon2id });
     const adminUser = await prisma.user.create({
       data: {
-        email: 'p4-admin@shahnati.sa',
+        email: 'p4-admin@resala.sa',
         passwordHash: adminHash,
         fullName: 'Platform Admin',
         isActive: true,
@@ -72,7 +72,7 @@ describeIfDb('Phase 4: Merchant, Members, Admin & Audit PostgreSQL Integration',
 
     const adminLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'p4-admin@shahnati.sa', password: 'AdminPass#2026' })
+      .send({ email: 'p4-admin@resala.sa', password: 'AdminPass#2026' })
       .expect(200);
     adminToken = adminLogin.body.accessToken as string;
 
@@ -80,7 +80,7 @@ describeIfDb('Phase 4: Merchant, Members, Admin & Audit PostgreSQL Integration',
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p4-merchant-a@shahnati.sa',
+        email: 'p4-merchant-a@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Owner A',
         merchantName: 'Alpha Cargo',
@@ -93,7 +93,7 @@ describeIfDb('Phase 4: Merchant, Members, Admin & Audit PostgreSQL Integration',
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p4-merchant-b@shahnati.sa',
+        email: 'p4-merchant-b@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Owner B',
         merchantName: 'Beta Cargo',
@@ -105,7 +105,7 @@ describeIfDb('Phase 4: Merchant, Members, Admin & Audit PostgreSQL Integration',
     const regStaff = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p4-staff@shahnati.sa',
+        email: 'p4-staff@resala.sa',
         password: 'StaffPass#2026',
         fullName: 'Staff Member',
         merchantName: 'Staff Personal',
@@ -157,7 +157,7 @@ describeIfDb('Phase 4: Merchant, Members, Admin & Audit PostgreSQL Integration',
     const addRes = await request(app.getHttpServer())
       .post('/api/v1/merchant/members')
       .set('Authorization', `Bearer ${merchantAToken}`)
-      .send({ email: 'p4-staff@shahnati.sa', roleCode: 'MERCHANT_STAFF' })
+      .send({ email: 'p4-staff@resala.sa', roleCode: 'MERCHANT_STAFF' })
       .expect(201);
 
     const memberId = addRes.body.id as string;
@@ -168,7 +168,7 @@ describeIfDb('Phase 4: Merchant, Members, Admin & Audit PostgreSQL Integration',
     await request(app.getHttpServer())
       .post('/api/v1/merchant/members')
       .set('Authorization', `Bearer ${merchantAToken}`)
-      .send({ email: 'p4-staff@shahnati.sa', roleCode: 'MERCHANT_STAFF' })
+      .send({ email: 'p4-staff@resala.sa', roleCode: 'MERCHANT_STAFF' })
       .expect(409);
 
     // Search & Pagination on members
@@ -191,7 +191,7 @@ describeIfDb('Phase 4: Merchant, Members, Admin & Audit PostgreSQL Integration',
       .post('/api/v1/merchant/members')
       .set('Authorization', `Bearer ${staffToken}`)
       .set('X-Merchant-Id', merchantAId)
-      .send({ email: 'p4-merchant-b@shahnati.sa', roleCode: 'MERCHANT_STAFF' })
+      .send({ email: 'p4-merchant-b@resala.sa', roleCode: 'MERCHANT_STAFF' })
       .expect(403);
 
     // Tenant B cannot update or delete Tenant A's member -> 404/403

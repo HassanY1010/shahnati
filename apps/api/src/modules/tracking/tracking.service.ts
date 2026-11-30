@@ -31,7 +31,7 @@ import {
   mapTrackingEventToPrisma,
 } from './tracking-normalizer';
 
-export const TRACKING_SYNC_QUEUE_NAME = 'shahnati-tracking-sync';
+export const TRACKING_SYNC_QUEUE_NAME = 'resala-tracking-sync';
 
 interface TrackingSyncJobPayload {
   syncJobId: string;

@@ -1,8 +1,8 @@
-# SHAHNATI — Shipment Lifecycle & Labels (Phase 8)
+# RESALA — Shipment Lifecycle & Labels (Phase 8)
 
 ## 1. Overview
 
-Phase 8 implements the end-to-end **Shipment Lifecycle and Labels** engine inside the SHAHNATI Modular Monolith (`apps/api/src/modules/shipments` and `apps/web/src/app/dashboard/shipments`).
+Phase 8 implements the end-to-end **Shipment Lifecycle and Labels** engine inside the RESALA Modular Monolith (`apps/api/src/modules/shipments` and `apps/web/src/app/dashboard/shipments`).
 
 Core responsibilities:
 - Creating shipments strictly from an existing `Order` and a valid, non-expired `ShippingQuote` belonging to the authenticated `TenantContext` (`merchantId`).
@@ -64,7 +64,7 @@ Concurrent booking calls (`POST /api/v1/shipments/:id/book`) cannot both transit
 
 ## 4. Label Generation, Private Storage & Security
 
-- Labels are generated asynchronously via BullMQ (`shahnati-shipment-labels`) when Redis is configured, or synchronously in local dev/test.
+- Labels are generated asynchronously via BullMQ (`resala-shipment-labels`) when Redis is configured, or synchronously in local dev/test.
 - **Production Fail-Closed Rule (`NODE_ENV=production`):**
   - If `REDIS_URL` is missing, label queuing fails closed with `503 ServiceUnavailableException`.
   - If Supabase Storage (`SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`) is missing, label upload and signed download fail closed with `503 ServiceUnavailableException`.

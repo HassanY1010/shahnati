@@ -35,7 +35,7 @@ const TOKENS: Record<
 > = {
   'token-super-admin': {
     userId: 'u-sa',
-    email: 'sa@shahnati.sa',
+    email: 'sa@resala.sa',
     platformRoles: ['SUPER_ADMIN'],
     platformPermissions: [
       'admin:finance:read',
@@ -47,7 +47,7 @@ const TOKENS: Record<
   },
   'token-admin': {
     userId: 'u-admin',
-    email: 'admin@shahnati.sa',
+    email: 'admin@resala.sa',
     platformRoles: ['ADMIN'],
     platformPermissions: [
       'admin:analytics:read',
@@ -57,7 +57,7 @@ const TOKENS: Record<
   },
   'token-admin-with-fin-perm': {
     userId: 'u-admin-escalated',
-    email: 'admin2@shahnati.sa',
+    email: 'admin2@resala.sa',
     platformRoles: ['ADMIN'],
     // Even if someone injected admin:finance:read permission, missing SUPER_ADMIN role must fail!
     platformPermissions: ['admin:finance:read', 'admin:subscriptions:read'],

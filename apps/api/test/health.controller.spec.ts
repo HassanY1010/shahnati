@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { DEFAULT_TIMEZONE } from '@shahnati/shared';
+import { DEFAULT_TIMEZONE } from '@resala/shared';
 import type { EnvConfig } from '../src/config/env.validation';
 import { HealthController } from '../src/modules/health/health.controller';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -16,7 +16,7 @@ describe('HealthController', () => {
           provide: ConfigService,
           useValue: {
             get: (key: keyof EnvConfig) => {
-              if (key === 'APP_NAME') return 'shahnati-api';
+              if (key === 'APP_NAME') return 'resala-api';
               if (key === 'NODE_ENV') return 'test';
               return undefined;
             },
@@ -60,7 +60,7 @@ describe('HealthController', () => {
         {
           provide: ConfigService,
           useValue: {
-            get: (key: keyof EnvConfig) => (key === 'APP_NAME' ? 'shahnati-api' : 'test'),
+            get: (key: keyof EnvConfig) => (key === 'APP_NAME' ? 'resala-api' : 'test'),
           },
         },
         {

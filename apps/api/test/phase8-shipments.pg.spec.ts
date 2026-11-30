@@ -100,7 +100,7 @@ describeIfDb('Phase 8: Shipment Lifecycle & Labels PostgreSQL Integration Tests'
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p8-merchant-a@shahnati.sa',
+        email: 'p8-merchant-a@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant A',
         merchantName: 'Shipments Store A',
@@ -112,7 +112,7 @@ describeIfDb('Phase 8: Shipment Lifecycle & Labels PostgreSQL Integration Tests'
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p8-merchant-b@shahnati.sa',
+        email: 'p8-merchant-b@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant B',
         merchantName: 'Shipments Store B',
@@ -124,7 +124,7 @@ describeIfDb('Phase 8: Shipment Lifecycle & Labels PostgreSQL Integration Tests'
     const regStaff = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p8-staff@shahnati.sa',
+        email: 'p8-staff@resala.sa',
         password: 'StaffPass#2026',
         fullName: 'Staff User',
         merchantName: 'Staff Temp',
@@ -165,7 +165,7 @@ describeIfDb('Phase 8: Shipment Lifecycle & Labels PostgreSQL Integration Tests'
 
     const staffLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'p8-staff@shahnati.sa', password: 'StaffPass#2026' })
+      .send({ email: 'p8-staff@resala.sa', password: 'StaffPass#2026' })
       .expect(200);
     staffToken = staffLogin.body.accessToken as string;
 
@@ -403,7 +403,7 @@ describeIfDb('Phase 8: Shipment Lifecycle & Labels PostgreSQL Integration Tests'
       .send({
         orderId: order.id,
         shippingQuoteId: quote.id,
-        pickupAddress: { contactName: 'متجر شحنتي', phone: '+966500000001', city: 'الرياض', street: 'شارع العليا' },
+        pickupAddress: { contactName: 'متجر رسالة', phone: '+966500000001', city: 'الرياض', street: 'شارع العليا' },
         deliveryAddress: { contactName: 'سارة العتيبي', phone: '+966551234567', city: 'جدة', street: 'حي الروضة' },
       })
       .expect(201);

@@ -18,7 +18,7 @@ import type {
 } from './dto/notification.dto';
 import { EmailService } from './email.service';
 
-export const NOTIFICATIONS_QUEUE_NAME = 'shahnati-notifications';
+export const NOTIFICATIONS_QUEUE_NAME = 'resala-notifications';
 
 interface EmailJobPayload {
   deliveryLogId: string;

@@ -1,13 +1,13 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { NextRequest, NextResponse } from 'next/server';
 
-export const REFRESH_COOKIE_NAME = 'shahnati_rt';
-export const CSRF_COOKIE_NAME = 'shahnati_csrf';
+export const REFRESH_COOKIE_NAME = 'resala_rt';
+export const CSRF_COOKIE_NAME = 'resala_csrf';
 
 export function getInternalApiUrl(): string {
   const fallback =
     process.env.NODE_ENV === 'production'
-      ? 'https://shahnati-api.onrender.com/api/v1'
+      ? 'https://resala-api.onrender.com/api/v1'
       : 'http://localhost:4000/api/v1';
   return (
     process.env.API_INTERNAL_URL ??

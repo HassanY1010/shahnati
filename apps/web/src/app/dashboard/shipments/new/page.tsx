@@ -44,7 +44,7 @@ export default function NewShipmentPage() {
   const [orders, setOrders] = useState<SimpleOrderItem[]>([]);
   const [selectedOrderId, setSelectedOrderId] = useState('');
 
-  const [pickupContactName, setPickupContactName] = useState('مستودع شحنتي');
+  const [pickupContactName, setPickupContactName] = useState('مستودع رسالة');
   const [pickupPhone, setPickupPhone] = useState('+966500000001');
   const [pickupCity, setPickupCity] = useState('الرياض');
   const [pickupStreet, setPickupStreet] = useState('طريق الملك فهد');

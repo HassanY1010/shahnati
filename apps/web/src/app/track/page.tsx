@@ -91,8 +91,8 @@ export default function TrackPage() {
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-[var(--shn-ink-secondary)] sm:text-base">
             {isAr
-              ? 'أدخل رقم التتبع الخاص بشركة الشحن أو رقم الشحنة في شحنتي للاطلاع على آخر حالة ومسار التوصيل.'
-              : 'Enter your carrier tracking number or internal Shahnati shipment reference to view live delivery milestones.'}
+              ? 'أدخل رقم التتبع الخاص بشركة الشحن أو رقم الشحنة في رسالة للاطلاع على آخر حالة ومسار التوصيل.'
+              : 'Enter your carrier tracking number or internal Resala shipment reference to view live delivery milestones.'}
           </p>
         </div>
 

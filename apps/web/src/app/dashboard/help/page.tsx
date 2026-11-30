@@ -70,14 +70,14 @@ export default function HelpPage() {
           <CardContent className="space-y-3">
             <p className="text-sm text-[var(--shn-ink-secondary)]">
               {isAr
-                ? 'تواصل مع فريق دعم شحنتي للاستفسارات التشغيلية والربط التقني.'
-                : 'Reach out to the Shahnati support team for operational and technical inquiries.'}
+                ? 'تواصل مع فريق دعم رسالة للاستفسارات التشغيلية والربط التقني.'
+                : 'Reach out to the Resala support team for operational and technical inquiries.'}
             </p>
             <a
-              href="mailto:support@shahnati.sa"
+              href="mailto:support@resala.sa"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--shn-primary)] hover:underline"
             >
-              support@shahnati.sa
+              support@resala.sa
             </a>
           </CardContent>
         </Card>

@@ -87,7 +87,7 @@ describeIfDb('Phase 12: Analytics & Reports PostgreSQL Integration Tests', () =>
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p12-merchant-a@shahnati.sa',
+        email: 'p12-merchant-a@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant A',
         merchantName: 'Analytics Store A',
@@ -99,7 +99,7 @@ describeIfDb('Phase 12: Analytics & Reports PostgreSQL Integration Tests', () =>
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p12-merchant-b@shahnati.sa',
+        email: 'p12-merchant-b@resala.sa',
         password: 'MerchantPass#2026',
         fullName: 'Merchant B',
         merchantName: 'Analytics Store B',
@@ -111,7 +111,7 @@ describeIfDb('Phase 12: Analytics & Reports PostgreSQL Integration Tests', () =>
     const regAdmin = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p12-admin@shahnati.sa',
+        email: 'p12-admin@resala.sa',
         password: 'AdminPass#2026',
         fullName: 'Platform Admin',
         merchantName: 'Admin Org',
@@ -124,7 +124,7 @@ describeIfDb('Phase 12: Analytics & Reports PostgreSQL Integration Tests', () =>
     });
     const adminLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'p12-admin@shahnati.sa', password: 'AdminPass#2026' })
+      .send({ email: 'p12-admin@resala.sa', password: 'AdminPass#2026' })
       .expect(200);
     adminToken = adminLogin.body.accessToken as string;
   }, 30000);

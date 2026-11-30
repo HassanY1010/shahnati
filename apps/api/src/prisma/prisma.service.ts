@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaClient } from '@prisma/client';
-import type { DependencyStatus } from '@shahnati/shared';
+import type { DependencyStatus } from '@resala/shared';
 import type { EnvConfig } from '../config/env.validation';
 
 @Injectable()

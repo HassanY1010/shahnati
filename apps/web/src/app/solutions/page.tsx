@@ -139,7 +139,7 @@ export default function SolutionsPage() {
             <div className="max-w-3xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-[var(--shn-primary-border)] bg-[var(--shn-primary-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--shn-primary)]">
                 <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{isAr ? 'حلول شحنتي للأعمال' : 'SHAHNATI Business Solutions'}</span>
+                <span>{isAr ? 'حلول رسالة للأعمال' : 'RESALA Business Solutions'}</span>
               </span>
               <h1 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">
                 {isAr
@@ -148,8 +148,8 @@ export default function SolutionsPage() {
               </h1>
               <p className="mt-4 text-base leading-relaxed text-[var(--shn-ink-secondary)]">
                 {isAr
-                  ? 'سواء كنت تدير متجراً ناشئاً أو عمليات شحن يومية عالية الحجم، تمنحك شحنتي البنية التقنية والتشغيلية لتوحيد شركات الشحن وتقليل التكاليف.'
-                  : 'Whether you operate a growing store or high-volume daily logistics, Shahnati gives you the unified infrastructure to streamline carriers and control costs.'}
+                  ? 'سواء كنت تدير متجراً ناشئاً أو عمليات شحن يومية عالية الحجم، تمنحك رسالة البنية التقنية والتشغيلية لتوحيد شركات الشحن وتقليل التكاليف.'
+                  : 'Whether you operate a growing store or high-volume daily logistics, Resala gives you the unified infrastructure to streamline carriers and control costs.'}
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link

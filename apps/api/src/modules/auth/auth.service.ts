@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import type { AuthenticatedUserProfile } from '@shahnati/shared';
+import type { AuthenticatedUserProfile } from '@resala/shared';
 import * as argon2 from 'argon2';
 import type { EnvConfig } from '../../config/env.validation';
 import { PrismaService } from '../../prisma/prisma.service';
