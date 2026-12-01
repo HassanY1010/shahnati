@@ -2,43 +2,90 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { BarChart3, ChevronLeft, MapPin, Package, Warehouse } from 'lucide-react';
+import { ChevronLeft, FileCheck2, Layers, Link2, Scale } from 'lucide-react';
 
 const STEPS = [
   {
     number: '01',
-    title: 'إشحن',
-    description: 'إصدار فوري لبوليصات الشحن بأفضل سعر بالريال السعودي',
-    icon: Package,
+    title: 'اربط متجرك',
+    description: 'وصّل متجرك في سلة أو زد أو شوبيفاي خلال دقائق بدون تعقيد تقني',
+    icon: Link2,
     numberColor: 'text-[#20C879]',
   },
   {
     number: '02',
-    title: 'أدر',
-    description: 'إدارة الطلبات والمستودعات والمخزون والمرتجعات من مكان واحد',
-    icon: Warehouse,
+    title: 'اجمع شركات الشحن في مكان واحد',
+    description: 'أدر عقودك وشحناتك مع أرامكس وسمسا وسبل وغيرها من لوحة تحكم موحدة',
+    icon: Layers,
     numberColor: 'text-[#064A9B]',
   },
   {
     number: '03',
-    title: 'تتبع',
-    description: 'تتبع لحظي لحالة كل شحنة وإشعارات تلقائية للعملاء',
-    icon: MapPin,
+    title: 'قارن الأسعار واختر الشركة المناسبة',
+    description: 'اعرض أسعار الشحن بالريال السعودي واختر الناقل الأوفر أو الأسرع لكل طلب',
+    icon: Scale,
     numberColor: 'text-[#064A9B]',
   },
   {
     number: '04',
-    title: 'حلل',
-    description: 'تقارير مالية شاملة وتسويات الدفع عند الاستلام COD',
-    icon: BarChart3,
+    title: 'أصدر بوليصة الشحن وتابع الشحنة',
+    description: 'أصدر البوليصات فوراً وتابع حالة التوصيل لحظياً مع إشعارات تلقائية للعملاء',
+    icon: FileCheck2,
     numberColor: 'text-[#064A9B]',
   },
 ];
 
 export function WorkflowSection() {
+  const sectionRef = React.useRef<HTMLElement>(null);
+  const [visible, setVisible] = React.useState(false);
+
+  React.useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="bg-[#EFF5FA] py-16 lg:py-20">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+    <section ref={sectionRef} className="relative overflow-hidden bg-gradient-to-b from-white via-[#F6FAFE] to-[#EFF5FA] py-16 lg:py-20">
+      {/* Soft Radial Glow & Animated Connecting Route Arc */}
+      <div className="pointer-events-none absolute inset-0 select-none" aria-hidden="true">
+        <div
+          className="resala-anim-pulse absolute top-0 left-1/2 h-[300px] w-[600px] -translate-x-1/2 rounded-full opacity-40 blur-3xl"
+          style={{ background: 'radial-gradient(circle, rgba(6,74,155,0.14) 0%, transparent 70%)' }}
+        />
+        <svg
+          className="absolute top-1/2 left-0 hidden h-28 w-full -translate-y-1/2 opacity-30 lg:block"
+          viewBox="0 0 1200 120"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M120 60 Q 380 10, 600 60 T 1080 60"
+            stroke="#064A9B"
+            strokeWidth="2"
+            strokeDasharray="6 8"
+            className="resala-anim-dash"
+          />
+          <circle r="4.5" fill="#20C879">
+            <animateMotion dur="7s" repeatCount="indefinite" path="M1080 60 Q 820 110, 600 60 T 120 60" />
+          </circle>
+        </svg>
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-extrabold text-[#172536] sm:text-4xl lg:text-[40px]">
             آلية العمل في رسالة؟
@@ -49,12 +96,15 @@ export function WorkflowSection() {
         </div>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((step) => {
+          {STEPS.map((step, idx) => {
             const Icon = step.icon;
             return (
               <div
                 key={step.number}
-                className="relative rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05)] transition-shadow hover:shadow-md"
+                style={{ transitionDelay: `${idx * 90}ms` }}
+                className={`relative rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05)] transition-all duration-500 hover:shadow-md ${
+                  visible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+                }`}
               >
                 <span
                   className={`absolute top-4 left-5 text-sm font-bold tabular-nums ${step.numberColor}`}

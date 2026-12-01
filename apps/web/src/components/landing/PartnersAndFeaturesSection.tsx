@@ -6,8 +6,32 @@ import { CheckCircle2, ChevronLeft, Wallet } from 'lucide-react';
 
 export function PartnersAndFeaturesSection() {
   return (
-    <section className="bg-[#EFF5FA] py-14 lg:py-20">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden bg-[#EFF5FA] py-14 lg:py-20">
+      {/* Dot Pattern + Animated Mesh Glows & Floating Shapes */}
+      <div className="pointer-events-none absolute inset-0 select-none" aria-hidden="true">
+        <div
+          className="absolute inset-0 opacity-[0.25]"
+          style={{
+            backgroundImage: 'radial-gradient(#94A3B8 1px, transparent 1px)',
+            backgroundSize: '28px 28px',
+          }}
+        />
+        <div
+          className="resala-anim-float absolute top-20 right-[-5%] h-[360px] w-[360px] rounded-full opacity-35 blur-3xl"
+          style={{ background: 'radial-gradient(circle, rgba(6,74,155,0.2) 0%, transparent 70%)' }}
+        />
+        <div
+          className="resala-anim-float-reverse absolute bottom-10 left-[-5%] h-[340px] w-[340px] rounded-full opacity-35 blur-3xl"
+          style={{ background: 'radial-gradient(circle, rgba(32,200,121,0.18) 0%, transparent 70%)' }}
+        />
+        <div className="resala-anim-particle absolute top-1/3 left-[12%] hidden h-3 w-3 rounded-full bg-[#20C879]/40 sm:block" />
+        <div
+          className="resala-anim-particle absolute bottom-1/3 right-[14%] hidden h-2.5 w-2.5 rounded-full bg-[#064A9B]/35 sm:block"
+          style={{ animationDelay: '3s' }}
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         {/* Partners Pill Bar */}
         <div className="mb-14 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-[#CBD5E1] bg-white px-6 py-4 shadow-sm">
           <span className="text-sm font-bold text-[#172536]">شركاؤنا</span>

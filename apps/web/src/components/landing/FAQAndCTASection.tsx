@@ -27,8 +27,24 @@ export function FAQAndCTASection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="bg-[#EFF5FA] py-16 lg:py-20">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#EFF5FA] via-[#F7FAFD] to-[#E9F1FA] py-16 lg:py-20">
+      {/* Subtle Dot Grid & Animated Ambient Glow */}
+      <div className="pointer-events-none absolute inset-0 select-none" aria-hidden="true">
+        <div
+          className="absolute inset-0 opacity-[0.22]"
+          style={{
+            backgroundImage: 'radial-gradient(#94A3B8 1px, transparent 1px)',
+            backgroundSize: '32px 32px',
+          }}
+        />
+        <div
+          className="resala-anim-pulse absolute bottom-0 left-1/2 h-[360px] w-[700px] -translate-x-1/2 rounded-full opacity-45 blur-3xl"
+          style={{ background: 'radial-gradient(circle, rgba(6,74,155,0.18) 0%, rgba(32,200,121,0.14) 55%, transparent 75%)' }}
+        />
+        <div className="resala-anim-float absolute top-24 right-[-6%] hidden h-48 w-48 rounded-full border border-[#CBD5E1]/40 sm:block" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <h2 className="text-center text-3xl font-extrabold text-[#172536] sm:text-4xl lg:text-[40px]">
           الأسئلة الشائعة
         </h2>

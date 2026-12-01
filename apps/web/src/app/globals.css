@@ -11,3 +11,98 @@ body {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+@keyframes resala-float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.04);
+  }
+}
+
+@keyframes resala-float-reverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-16px, 14px, 0) scale(0.97);
+  }
+}
+
+@keyframes resala-glow-pulse {
+  0%, 100% {
+    opacity: 0.32;
+    transform: scale3d(1, 1, 1);
+  }
+  50% {
+    opacity: 0.52;
+    transform: scale3d(1.06, 1.06, 1);
+  }
+}
+
+@keyframes resala-dash-flow {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+@keyframes resala-particle-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(8px, -18px, 0);
+    opacity: 0.8;
+  }
+}
+
+@keyframes resala-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.resala-anim-float {
+  animation: resala-float-slow 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.resala-anim-float-reverse {
+  animation: resala-float-reverse 17s ease-in-out infinite;
+  will-change: transform;
+}
+
+.resala-anim-pulse {
+  animation: resala-glow-pulse 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.resala-anim-dash {
+  animation: resala-dash-flow 3.5s linear infinite;
+}
+
+.resala-anim-particle {
+  animation: resala-particle-drift 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.resala-anim-spin {
+  animation: resala-spin-slow 48s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resala-anim-float,
+  .resala-anim-float-reverse,
+  .resala-anim-pulse,
+  .resala-anim-dash,
+  .resala-anim-particle,
+  .resala-anim-spin {
+    animation: none !important;
+  }
+}
