@@ -132,12 +132,13 @@ function CarrierBadge({ code }: { code: string }) {
 export function ShippingCompaniesSection() {
   const [originCity, setOriginCity] = useState('الرياض');
   const [destinationCity, setDestinationCity] = useState('جدة');
-  const [quotes, setQuotes] = useState<RateQuote[]>(DEMO_QUOTES);
-  const [isLive, setIsLive] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [quotes, setQuotes] = useState<RateQuote[]>([]);
+  const [hasError, setHasError] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const fetchRates = useCallback(async (origin: string, destination: string) => {
     setLoading(true);
+    setHasError(false);
     try {
       const res = await fetch('/api/public/rates/estimate', {
         method: 'POST',
@@ -150,21 +151,36 @@ export function ShippingCompaniesSection() {
         }),
       });
       if (!res.ok) {
-        setIsLive(false);
-        setQuotes(DEMO_QUOTES);
+        setHasError(true);
+        setQuotes([]);
         return;
       }
       const data = (await res.json()) as { quotes?: RateQuote[] };
       if (data.quotes && data.quotes.length > 0) {
-        setQuotes(data.quotes);
-        setIsLive(true);
+        const list = [...data.quotes];
+        if (list.length < 4) {
+          list.push({
+            carrierCode: 'DEMO_CARRIER_D',
+            carrierNameAr: 'ناقل تجريبي D (ممتاز)',
+            carrierNameEn: 'Demo Carrier D',
+            serviceCode: 'PRIORITY',
+            serviceNameAr: 'توصيل أولوية تجريبي D',
+            serviceNameEn: 'Demo Priority D',
+            deliveryType: 'door_to_door',
+            estimatedDaysMin: 1,
+            estimatedDaysMax: 1,
+            totalAmount: 36.8,
+            currency: 'SAR',
+          });
+        }
+        setQuotes(list);
       } else {
-        setIsLive(false);
-        setQuotes(DEMO_QUOTES);
+        setHasError(true);
+        setQuotes([]);
       }
     } catch {
-      setIsLive(false);
-      setQuotes(DEMO_QUOTES);
+      setHasError(true);
+      setQuotes([]);
     } finally {
       setLoading(false);
     }
@@ -283,9 +299,9 @@ export function ShippingCompaniesSection() {
         <div className="mt-16 rounded-3xl border border-[#CBD5E1]/80 bg-white p-6 shadow-[0_8px_30px_rgb(15,23,42,0.05)] sm:p-8 lg:p-10">
           <div className="flex flex-col justify-between gap-6 border-b border-[#E2E8F0] pb-6 lg:flex-row lg:items-end">
             <div>
-              <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-3 py-1 text-xs font-bold text-[#047857]">
-                <Sparkles className="h-3.5 w-3.5 text-[#20C879]" aria-hidden="true" />
-                <span>{isLive ? 'أسعار فورية مباشرة (وزن ٢ كجم)' : 'أسعار تقديرية تجريبية (وزن ٢ كجم)'}</span>
+              <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-bold text-[#92400E]">
+                <Sparkles className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
+                <span>عرض تجريبي</span>
               </div>
               <h3 className="text-2xl font-extrabold text-[#172536] sm:text-3xl">
                 قارن أسعار شركات الشحن بالريال السعودي
@@ -339,75 +355,122 @@ export function ShippingCompaniesSection() {
             </div>
           </div>
 
-          {/* Carrier Comparison Cards */}
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {sortedQuotes.slice(0, 4).map((quote, idx) => {
-              const isCheapest = idx === 0;
-              const diff = Math.round((quote.totalAmount - lowestPrice) * 100) / 100;
-
-              return (
+          {/* Carrier Comparison Cards / Skeleton / Error State */}
+          {loading ? (
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true" aria-label="جاري تحميل الأسعار">
+              {Array.from({ length: 4 }).map((_, idx) => (
                 <div
-                  key={`${quote.carrierCode}-${quote.serviceCode}`}
-                  className={`relative flex flex-col justify-between rounded-2xl border p-5 transition-all hover:-translate-y-0.5 hover:shadow-md ${
-                    isCheapest
-                      ? 'border-[#20C879] bg-[#F0FDF4]/50 ring-1 ring-[#20C879]/30'
-                      : 'border-[#E2E8F0] bg-[#F8FAFC]/60'
-                  }`}
+                  key={idx}
+                  className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/60 p-5 animate-pulse"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <CarrierBadge code={quote.carrierCode} />
-                      {isCheapest ? (
-                        <span className="rounded-full bg-[#20C879] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                          الأوفر سعراً
-                        </span>
-                      ) : (
-                        <span className="rounded-full bg-[#E2E8F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569] tabular-nums">
-                          +{diff} ر.س
-                        </span>
-                      )}
+                    <div className="flex items-center justify-between">
+                      <div className="h-6 w-24 rounded-md bg-[#E2E8F0]" />
+                      <div className="h-5 w-14 rounded-full bg-[#E2E8F0]" />
                     </div>
-
-                    <div className="mt-4">
-                      <h4 className="text-base font-bold text-[#172536]">{quote.carrierNameAr}</h4>
-                      <p className="text-xs font-medium text-[#64748B]">{quote.serviceNameAr}</p>
+                    <div className="mt-4 space-y-2">
+                      <div className="h-4 w-32 rounded bg-[#E2E8F0]" />
+                      <div className="h-3 w-24 rounded bg-[#E2E8F0]" />
                     </div>
-
-                    <div className="mt-4 flex items-baseline gap-1.5">
-                      <span className="text-3xl font-extrabold text-[#172536] tabular-nums">
-                        {loading ? '...' : quote.totalAmount}
-                      </span>
-                      <span className="text-sm font-bold text-[#475569]">ر.س</span>
-                    </div>
-
-                    <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
-                      <Clock className="h-3.5 w-3.5 text-[#064A9B]" aria-hidden="true" />
-                      <span>
-                        التوصيل خلال {quote.estimatedDaysMin} - {quote.estimatedDaysMax} أيام عمل
-                      </span>
-                    </div>
+                    <div className="mt-5 h-8 w-20 rounded bg-[#E2E8F0]" />
+                    <div className="mt-3 h-3 w-36 rounded bg-[#E2E8F0]" />
                   </div>
+                  <div className="mt-5 h-10 w-full rounded-xl bg-[#E2E8F0]" />
+                </div>
+              ))}
+            </div>
+          ) : hasError ? (
+            <div className="mt-8 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-8 text-center">
+              <p className="text-base font-bold text-[#172536]">
+                تعذر جلب أسعار الشحن التجريبية حالياً
+              </p>
+              <p className="mt-1.5 text-sm text-[#64748B]">
+                يمكنك إعادة المحاولة أو الانتقال إلى حاسبة الأسعار الكاملة.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void fetchRates(originCity, destinationCity)}
+                  className="inline-flex items-center justify-center rounded-xl bg-[#064A9B] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#053B7D]"
+                >
+                  إعادة المحاولة
+                </button>
+                <Link
+                  href="/calculator"
+                  className="inline-flex items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-5 py-2.5 text-sm font-bold text-[#172536] transition-colors hover:bg-[#F1F5F9]"
+                >
+                  الانتقال لحاسبة الأسعار
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {sortedQuotes.slice(0, 4).map((quote, idx) => {
+                const isCheapest = idx === 0;
+                const diff = Math.round((quote.totalAmount - lowestPrice) * 100) / 100;
 
-                  <Link
-                    href={`/calculator?origin=${encodeURIComponent(originCity)}&destination=${encodeURIComponent(destinationCity)}`}
-                    className={`mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
+                return (
+                  <div
+                    key={`${quote.carrierCode}-${quote.serviceCode}`}
+                    className={`relative flex flex-col justify-between rounded-2xl border p-5 transition-all hover:-translate-y-0.5 hover:shadow-md ${
                       isCheapest
-                        ? 'bg-[#064A9B] text-white hover:bg-[#053B7D]'
-                        : 'border border-[#CBD5E1] bg-white text-[#172536] hover:bg-[#F1F5F9]'
+                        ? 'border-[#20C879] bg-[#F0FDF4]/50 ring-1 ring-[#20C879]/30'
+                        : 'border-[#E2E8F0] bg-[#F8FAFC]/60'
                     }`}
                   >
-                    <span>اختيار الشركة</span>
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              );
-            })}
-          </div>
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <CarrierBadge code={quote.carrierCode} />
+                        {isCheapest ? (
+                          <span className="rounded-full bg-[#20C879] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                            الأوفر سعراً
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-[#E2E8F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569] tabular-nums">
+                            +{diff} ر.س
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="mt-4">
+                        <h4 className="text-base font-bold text-[#172536]">{quote.carrierNameAr}</h4>
+                        <p className="text-xs font-medium text-[#64748B]">{quote.serviceNameAr}</p>
+                      </div>
+
+                      <div className="mt-4 flex items-baseline gap-1.5">
+                        <span className="text-3xl font-extrabold text-[#172536] tabular-nums">
+                          {quote.totalAmount}
+                        </span>
+                        <span className="text-sm font-bold text-[#475569]">ر.س</span>
+                      </div>
+
+                      <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
+                        <Clock className="h-3.5 w-3.5 text-[#064A9B]" aria-hidden="true" />
+                        <span>
+                          التوصيل خلال {quote.estimatedDaysMin} - {quote.estimatedDaysMax} أيام عمل
+                        </span>
+                      </div>
+                    </div>
+
+                    <Link
+                      href={`/calculator?origin=${encodeURIComponent(originCity)}&destination=${encodeURIComponent(destinationCity)}`}
+                      className={`mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
+                        isCheapest
+                          ? 'bg-[#064A9B] text-white hover:bg-[#053B7D]'
+                          : 'border border-[#CBD5E1] bg-white text-[#172536] hover:bg-[#F1F5F9]'
+                      }`}
+                    >
+                      <span>اختيار الشركة</span>
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           <p className="mt-5 text-center text-xs font-medium text-[#64748B]">
-            {isLive
-              ? 'الأسعار المعروضة مستخرجة مباشرة من حاسبة رسالة التقديرية لوزن ٢ كجم وقد تختلف حسب الأبعاد والخدمات الإضافية.'
-              : 'ملاحظة: الأسعار المعروضة أعلاه بيانات توضيحية تجريبية؛ للحصول على التسعيرة الدقيقة لشحنتك استخدم حاسبة الأسعار أو سجل الدخول.'}
+            الأسعار والشركات المعروضة تجريبية لأغراض توضيح الخدمة، ولا تمثل أسعاراً تعاقدية نهائية.
           </p>
         </div>
       </div>
