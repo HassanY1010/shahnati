@@ -7,7 +7,7 @@ export const CSRF_COOKIE_NAME = 'resala_csrf';
 export function getInternalApiUrl(): string {
   const fallback =
     process.env.NODE_ENV === 'production'
-      ? 'https://resala-api.onrender.com/api/v1'
+      ? 'https://resala-api-8t5a.onrender.com/api/v1'
       : 'http://localhost:4000/api/v1';
   return (
     process.env.API_INTERNAL_URL ??

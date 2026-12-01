@@ -70,3 +70,33 @@ export function SaudiEmblemIcon({ className = 'h-7 w-7' }: { className?: string 
     </svg>
   );
 }
+
+export function AramexLogo() {
+  return (
+    <span className="inline-flex items-center rounded-md bg-[#FFF7ED] px-2.5 py-1 text-sm font-black tracking-tight text-[#EA580C]">
+      aramex
+    </span>
+  );
+}
+
+export function RedBoxLogo() {
+  return (
+    <span className="inline-flex items-center gap-1.5 font-extrabold text-[#DC2626]">
+      <span className="flex h-5 w-5 items-center justify-center rounded bg-[#DC2626] text-[10px] font-black text-white">
+        RB
+      </span>
+      <span className="text-sm font-black tracking-tight">RedBox</span>
+    </span>
+  );
+}
+
+export function NaqelLogo() {
+  return (
+    <span className="inline-flex items-center gap-1.5 font-extrabold text-[#1E3A8A]">
+      <span className="flex h-5 w-5 items-center justify-center rounded bg-[#1E3A8A] text-[10px] font-black text-white">
+        N
+      </span>
+      <span className="text-sm font-black tracking-tight">NAQEL</span>
+    </span>
+  );
+}

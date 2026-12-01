@@ -2,23 +2,46 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { CheckCircle2, ChevronLeft, Truck } from 'lucide-react';
-import { DHLLogo, SallaLogo, ShopifyLogo, SMSALogo, SPLLogo, ZidLogo } from './BrandLogos';
+import { CheckCircle2, ChevronLeft, MapPin, Package, QrCode, Truck } from 'lucide-react';
+import {
+  AramexLogo,
+  NaqelLogo,
+  RedBoxLogo,
+  SallaLogo,
+  ShopifyLogo,
+  SMSALogo,
+  ZidLogo,
+} from './BrandLogos';
 
 export function IntegrationLogosBar() {
   return (
-    <div className="border-y border-[#E2E8F0] bg-white py-5">
-      <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-5 px-4 sm:px-6 md:flex-row lg:px-8">
-        <p className="text-sm font-medium text-[#475569]">
-          متوافق مع أبرز منصات التجارة وشركات الشحن في المملكة
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-[#172536]">
-          <SallaLogo />
-          <ZidLogo />
-          <ShopifyLogo />
-          <DHLLogo />
-          <SMSALogo />
-          <SPLLogo />
+    <div className="border-y border-[#E2E8F0] bg-white/90 py-6 backdrop-blur-xs">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+        {/* Group 1: E-commerce Platforms */}
+        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 lg:justify-start">
+          <span className="rounded-full bg-[#EFF5FA] px-3 py-1 text-xs font-bold text-[#064A9B]">
+            منصات التجارة الإلكترونية
+          </span>
+          <div className="flex flex-wrap items-center gap-5 text-[#172536]">
+            <SallaLogo />
+            <ZidLogo />
+            <ShopifyLogo />
+          </div>
+        </div>
+
+        <div className="hidden h-6 w-px bg-[#E2E8F0] lg:block" aria-hidden="true" />
+
+        {/* Group 2: Shipping Carriers */}
+        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 lg:justify-end">
+          <span className="rounded-full bg-[#ECFDF5] px-3 py-1 text-xs font-bold text-[#047857]">
+            شركات الشحن
+          </span>
+          <div className="flex flex-wrap items-center gap-5 text-[#172536]">
+            <AramexLogo />
+            <SMSALogo />
+            <NaqelLogo />
+            <RedBoxLogo />
+          </div>
         </div>
       </div>
     </div>
@@ -144,13 +167,125 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Dashboard Mockup with Baked RESALA Branding */}
-          <div className="relative lg:col-span-6 min-w-0">
-            <img
-              src="/landing/hero-mockup.png"
-              alt="لوحة تحكم منصة رسالة لإدارة الشحن"
-              className="block h-auto w-full rounded-2xl object-contain"
-            />
+          {/* Custom Premium SaaS Visual Composition */}
+          <div className="relative min-w-0 lg:col-span-6">
+            <div className="relative mx-auto max-w-[560px] py-4 sm:px-4">
+              {/* Subtle Ambient Backdrop Glow */}
+              <div
+                className="pointer-events-none absolute -inset-4 rounded-[36px] opacity-60 blur-2xl"
+                style={{
+                  background:
+                    'radial-gradient(circle at 30% 20%, rgba(6,74,155,0.14), transparent 60%), radial-gradient(circle at 75% 80%, rgba(32,200,121,0.14), transparent 60%)',
+                }}
+                aria-hidden="true"
+              />
+
+              {/* Main Shipping Hub Card */}
+              <div className="relative rounded-3xl border border-[#CBD5E1]/90 bg-white/95 p-5 shadow-[0_18px_40px_-15px_rgba(6,74,155,0.14)] backdrop-blur-md sm:p-6">
+                {/* Top Hub Header */}
+                <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#064A9B] to-[#043673] text-white shadow-xs">
+                      <Package className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-extrabold text-[#172536]">بوابة الشحن الموحدة</p>
+                      <p className="text-[11px] font-medium text-[#64748B]">مقارنة فورية وإصدار بوليصات</p>
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-3 py-1 text-[11px] font-bold text-[#047857]">
+                    <span className="h-2 w-2 rounded-full bg-[#20C879]" />
+                    متصل بالناقلين
+                  </span>
+                </div>
+
+                {/* Inter-city Route Network */}
+                <div className="mt-4 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                  <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
+                    <span>مسار الشحن النشط</span>
+                    <span className="text-[#064A9B]">تغطية شاملة للمملكة</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs font-bold text-[#172536]">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 shadow-2xs">
+                      <MapPin className="h-3.5 w-3.5 text-[#064A9B]" aria-hidden="true" />
+                      الرياض
+                    </span>
+                    <div className="relative mx-2 flex-1">
+                      <div className="h-0.5 w-full border-t-2 border-dashed border-[#064A9B]/35" />
+                      <span className="absolute -top-1 left-1/4 h-2 w-2 rounded-full bg-[#064A9B]" />
+                      <Truck
+                        className="resala-anim-float absolute -top-2.5 left-1/2 h-4 w-4 -translate-x-1/2 text-[#20C879]"
+                        aria-hidden="true"
+                      />
+                      <span className="absolute -top-1 right-1/4 h-2 w-2 rounded-full bg-[#20C879]" />
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 shadow-2xs">
+                      <MapPin className="h-3.5 w-3.5 text-[#20C879]" aria-hidden="true" />
+                      جدة
+                    </span>
+                  </div>
+                </div>
+
+                {/* Carrier Rate Cards Grid */}
+                <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <div className="rounded-xl border border-[#20C879] bg-[#F0FDF4]/80 p-2.5 text-center shadow-2xs transition-transform duration-200 hover:-translate-y-0.5">
+                    <div className="flex justify-center">
+                      <RedBoxLogo />
+                    </div>
+                    <p className="mt-2 text-base font-extrabold text-[#172536] tabular-nums">10 ر.س</p>
+                    <span className="mt-1 inline-block rounded-full bg-[#20C879] px-2 py-0.5 text-[10px] font-bold text-white">
+                      الأوفر
+                    </span>
+                  </div>
+
+                  <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 text-center shadow-2xs transition-transform duration-200 hover:-translate-y-0.5">
+                    <div className="flex justify-center">
+                      <AramexLogo />
+                    </div>
+                    <p className="mt-2 text-base font-extrabold text-[#172536] tabular-nums">17 ر.س</p>
+                    <span className="mt-1 inline-block rounded-full bg-[#EFF5FA] px-2 py-0.5 text-[10px] font-semibold text-[#064A9B]">
+                      سريع
+                    </span>
+                  </div>
+
+                  <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 text-center shadow-2xs transition-transform duration-200 hover:-translate-y-0.5">
+                    <div className="flex justify-center">
+                      <NaqelLogo />
+                    </div>
+                    <p className="mt-2 text-base font-extrabold text-[#172536] tabular-nums">18 ر.س</p>
+                    <span className="mt-1 inline-block rounded-full bg-[#EFF5FA] px-2 py-0.5 text-[10px] font-semibold text-[#064A9B]">
+                      قياسي
+                    </span>
+                  </div>
+
+                  <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 text-center shadow-2xs transition-transform duration-200 hover:-translate-y-0.5">
+                    <div className="flex justify-center">
+                      <SMSALogo />
+                    </div>
+                    <p className="mt-2 text-xs font-bold text-[#475569]">حسب الاتفاقية</p>
+                    <span className="mt-1 inline-block rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-semibold text-[#475569]">
+                      معتمد
+                    </span>
+                  </div>
+                </div>
+
+                {/* Waybill / Tracking Card */}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#172536] p-3.5 text-white">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10">
+                      <QrCode className="h-5 w-5 text-[#20C879]" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold">بوليصة شحن #RS-84920</p>
+                      <p className="text-[11px] text-slate-300">جاهزة للطباعة والتتبع اللحظي</p>
+                    </div>
+                  </div>
+                  <span className="rounded-lg bg-[#20C879]/20 px-2.5 py-1 text-[11px] font-bold text-[#20C879]">
+                    في الطريق
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

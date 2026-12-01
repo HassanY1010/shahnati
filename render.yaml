@@ -59,8 +59,8 @@ services:
       - key: NEXT_PUBLIC_APP_NAME
         value: Resala
       - key: NEXT_PUBLIC_API_URL
-        value: https://resala-api.onrender.com/api/v1
+        value: https://resala-api-8t5a.onrender.com/api/v1
       - key: NEXT_PUBLIC_APP_URL
         value: https://resala-web.onrender.com
       - key: API_INTERNAL_URL
-        value: https://resala-api.onrender.com/api/v1
+        value: https://resala-api-8t5a.onrender.com/api/v1

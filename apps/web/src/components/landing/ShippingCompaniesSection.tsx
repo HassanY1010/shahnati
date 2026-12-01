@@ -16,7 +16,7 @@ import {
   TrendingDown,
   Warehouse,
 } from 'lucide-react';
-import { DHLLogo, SMSALogo, SPLLogo } from './BrandLogos';
+import { AramexLogo, DHLLogo, NaqelLogo, RedBoxLogo, SMSALogo, SPLLogo } from './BrandLogos';
 import { IntegrationLogosBar } from './HeroSection';
 
 interface RateQuote {
@@ -240,7 +240,81 @@ export function ShippingCompaniesSection() {
           </div>
         </div>
 
-        {/* Part 2: Interactive SaaS Shipping Carriers & Price Comparison */}
+        {/* Part 1.5: Featured Discounted Carrier Rates (Marketing Showcase - Pending Client Confirmation) */}
+        <div className="mt-14 rounded-3xl border border-[#CBD5E1]/80 bg-white/95 p-6 shadow-[0_8px_30px_rgb(15,23,42,0.04)] sm:p-8">
+          <div className="flex flex-col justify-between gap-3 border-b border-[#E2E8F0] pb-5 sm:flex-row sm:items-center">
+            <div>
+              <span className="inline-flex items-center rounded-full bg-[#ECFDF5] px-3 py-1 text-xs font-bold text-[#047857]">
+                أسعار مخفضة لعملاء رسالة
+              </span>
+              <h3 className="mt-2 text-xl font-extrabold text-[#172536] sm:text-2xl">
+                شركات الشحن الرئيسية في المنصة
+              </h3>
+            </div>
+            <p className="text-xs font-medium text-[#64748B]">
+              أمثلة أسعار مخفضة توضيحية (تخضع لتأكيد العميل والاتفاقية)
+            </p>
+          </div>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#20C879] bg-[#F0FDF4]/50 p-5">
+              <div className="flex items-center justify-between">
+                <RedBoxLogo />
+                <span className="rounded-full bg-[#20C879] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                  سعر مخفض
+                </span>
+              </div>
+              <div className="mt-4 flex items-baseline gap-1.5">
+                <span className="text-3xl font-extrabold text-[#172536] tabular-nums">10</span>
+                <span className="text-sm font-bold text-[#475569]">ريال</span>
+              </div>
+              <p className="mt-1 text-xs text-[#64748B]">خزائن واستلام ذكي</p>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/70 p-5">
+              <div className="flex items-center justify-between">
+                <AramexLogo />
+                <span className="rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[11px] font-bold text-[#0369A1]">
+                  سعر مخفض
+                </span>
+              </div>
+              <div className="mt-4 flex items-baseline gap-1.5">
+                <span className="text-3xl font-extrabold text-[#172536] tabular-nums">17</span>
+                <span className="text-sm font-bold text-[#475569]">ريال</span>
+              </div>
+              <p className="mt-1 text-xs text-[#64748B]">توصيل لباب العميل</p>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/70 p-5">
+              <div className="flex items-center justify-between">
+                <NaqelLogo />
+                <span className="rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[11px] font-bold text-[#0369A1]">
+                  سعر مخفض
+                </span>
+              </div>
+              <div className="mt-4 flex items-baseline gap-1.5">
+                <span className="text-3xl font-extrabold text-[#172536] tabular-nums">18</span>
+                <span className="text-sm font-bold text-[#475569]">ريال</span>
+              </div>
+              <p className="mt-1 text-xs text-[#64748B]">تغطية شاملة للمدن</p>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC]/50 p-5">
+              <div className="flex items-center justify-between">
+                <SMSALogo />
+                <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-bold text-[#92400E]">
+                  قيد التأكيد
+                </span>
+              </div>
+              <div className="mt-4">
+                <span className="text-lg font-extrabold text-[#475569]">السعر عند التأكيد</span>
+              </div>
+              <p className="mt-1 text-xs text-[#64748B]">سيتم اعتماد السعر قريباً</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Part 2: Interactive SaaS Shipping Carriers & Price Comparison (Demo API) */}
         <div className="mt-16 rounded-3xl border border-[#CBD5E1]/80 bg-white p-6 shadow-[0_8px_30px_rgb(15,23,42,0.05)] sm:p-8 lg:p-10">
           <div className="flex flex-col justify-between gap-6 border-b border-[#E2E8F0] pb-6 lg:flex-row lg:items-end">
             <div>

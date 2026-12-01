@@ -64,7 +64,7 @@ export function TestimonialsSection() {
             >
               <div>
                 <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-0.5 text-[#20C879]">
+                  <div className="flex items-center gap-0.5 text-amber-400">
                     {Array.from({ length: 5 }).map((_, idx) => (
                       <Star key={idx} className="h-4 w-4 fill-current" aria-hidden="true" />
                     ))}
