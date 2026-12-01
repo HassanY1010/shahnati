@@ -73,8 +73,12 @@ export function SaudiEmblemIcon({ className = 'h-7 w-7' }: { className?: string 
 
 export function AramexLogo() {
   return (
-    <span className="inline-flex items-center rounded-md bg-[#FFF7ED] px-2.5 py-1 text-sm font-black tracking-tight text-[#EA580C]">
-      aramex
+    <span className="inline-flex items-center gap-1.5 font-black text-[#EA580C]">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="4" fill="#EA580C" />
+        <path d="M7 14l4-5 3 3.5L17 9" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span className="text-base tracking-tight">aramex</span>
     </span>
   );
 }
@@ -82,9 +86,10 @@ export function AramexLogo() {
 export function RedBoxLogo() {
   return (
     <span className="inline-flex items-center gap-1.5 font-extrabold text-[#DC2626]">
-      <span className="flex h-5 w-5 items-center justify-center rounded bg-[#DC2626] text-[10px] font-black text-white">
-        RB
-      </span>
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
+        <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" fill="#DC2626" />
+        <path d="M3 7l9 5 9-5M12 12v10" stroke="#FFFFFF" strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
       <span className="text-sm font-black tracking-tight">RedBox</span>
     </span>
   );
@@ -93,9 +98,10 @@ export function RedBoxLogo() {
 export function NaqelLogo() {
   return (
     <span className="inline-flex items-center gap-1.5 font-extrabold text-[#1E3A8A]">
-      <span className="flex h-5 w-5 items-center justify-center rounded bg-[#1E3A8A] text-[10px] font-black text-white">
-        N
-      </span>
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
+        <rect x="2" y="3" width="20" height="18" rx="4" fill="#1E3A8A" />
+        <path d="M7 16V8l10 8V8" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
       <span className="text-sm font-black tracking-tight">NAQEL</span>
     </span>
   );
