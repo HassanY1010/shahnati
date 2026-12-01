@@ -240,81 +240,7 @@ export function ShippingCompaniesSection() {
           </div>
         </div>
 
-        {/* Part 1.5: Featured Discounted Carrier Rates (Marketing Showcase - Pending Client Confirmation) */}
-        <div className="mt-14 rounded-3xl border border-[#CBD5E1]/80 bg-white/95 p-6 shadow-[0_8px_30px_rgb(15,23,42,0.04)] sm:p-8">
-          <div className="flex flex-col justify-between gap-3 border-b border-[#E2E8F0] pb-5 sm:flex-row sm:items-center">
-            <div>
-              <span className="inline-flex items-center rounded-full bg-[#ECFDF5] px-3 py-1 text-xs font-bold text-[#047857]">
-                أسعار مخفضة لعملاء رسالة
-              </span>
-              <h3 className="mt-2 text-xl font-extrabold text-[#172536] sm:text-2xl">
-                شركات الشحن الرئيسية في المنصة
-              </h3>
-            </div>
-            <p className="text-xs font-medium text-[#64748B]">
-              أمثلة أسعار مخفضة توضيحية (تخضع لتأكيد العميل والاتفاقية)
-            </p>
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex flex-col justify-between rounded-2xl border border-[#20C879] bg-[#F0FDF4]/50 p-5">
-              <div className="flex items-center justify-between">
-                <RedBoxLogo />
-                <span className="rounded-full bg-[#20C879] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                  سعر مخفض
-                </span>
-              </div>
-              <div className="mt-4 flex items-baseline gap-1.5">
-                <span className="text-3xl font-extrabold text-[#172536] tabular-nums">10</span>
-                <span className="text-sm font-bold text-[#475569]">ريال</span>
-              </div>
-              <p className="mt-1 text-xs text-[#64748B]">خزائن واستلام ذكي</p>
-            </div>
-
-            <div className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/70 p-5">
-              <div className="flex items-center justify-between">
-                <AramexLogo />
-                <span className="rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[11px] font-bold text-[#0369A1]">
-                  سعر مخفض
-                </span>
-              </div>
-              <div className="mt-4 flex items-baseline gap-1.5">
-                <span className="text-3xl font-extrabold text-[#172536] tabular-nums">17</span>
-                <span className="text-sm font-bold text-[#475569]">ريال</span>
-              </div>
-              <p className="mt-1 text-xs text-[#64748B]">توصيل لباب العميل</p>
-            </div>
-
-            <div className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/70 p-5">
-              <div className="flex items-center justify-between">
-                <NaqelLogo />
-                <span className="rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[11px] font-bold text-[#0369A1]">
-                  سعر مخفض
-                </span>
-              </div>
-              <div className="mt-4 flex items-baseline gap-1.5">
-                <span className="text-3xl font-extrabold text-[#172536] tabular-nums">18</span>
-                <span className="text-sm font-bold text-[#475569]">ريال</span>
-              </div>
-              <p className="mt-1 text-xs text-[#64748B]">تغطية شاملة للمدن</p>
-            </div>
-
-            <div className="flex flex-col justify-between rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC]/50 p-5">
-              <div className="flex items-center justify-between">
-                <SMSALogo />
-                <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-bold text-[#92400E]">
-                  قيد التأكيد
-                </span>
-              </div>
-              <div className="mt-4">
-                <span className="text-lg font-extrabold text-[#475569]">السعر عند التأكيد</span>
-              </div>
-              <p className="mt-1 text-xs text-[#64748B]">سيتم اعتماد السعر قريباً</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Part 2: Interactive SaaS Shipping Carriers & Price Comparison (Demo API) */}
+        {/* Part 2: Interactive SaaS Shipping Carriers & Price Comparison */}
         <div className="mt-16 rounded-3xl border border-[#CBD5E1]/80 bg-white p-6 shadow-[0_8px_30px_rgb(15,23,42,0.05)] sm:p-8 lg:p-10">
           <div className="flex flex-col justify-between gap-6 border-b border-[#E2E8F0] pb-6 lg:flex-row lg:items-end">
             <div>
@@ -374,119 +300,147 @@ export function ShippingCompaniesSection() {
             </div>
           </div>
 
-          {/* Carrier Comparison Cards / Skeleton / Error State */}
-          {loading ? (
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true" aria-label="جاري تحميل الأسعار">
-              {Array.from({ length: 4 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/60 p-5 animate-pulse"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="h-6 w-24 rounded-md bg-[#E2E8F0]" />
-                      <div className="h-5 w-14 rounded-full bg-[#E2E8F0]" />
-                    </div>
-                    <div className="mt-4 space-y-2">
-                      <div className="h-4 w-32 rounded bg-[#E2E8F0]" />
-                      <div className="h-3 w-24 rounded bg-[#E2E8F0]" />
-                    </div>
-                    <div className="mt-5 h-8 w-20 rounded bg-[#E2E8F0]" />
-                    <div className="mt-3 h-3 w-36 rounded bg-[#E2E8F0]" />
-                  </div>
-                  <div className="mt-5 h-10 w-full rounded-xl bg-[#E2E8F0]" />
+          {/* Carrier Comparison Cards */}
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {/* RedBox */}
+            <div className="relative flex flex-col justify-between rounded-2xl border border-[#20C879] bg-[#F0FDF4]/50 p-5 ring-1 ring-[#20C879]/30 transition-all hover:-translate-y-0.5 hover:shadow-md">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <RedBoxLogo />
+                  <span className="rounded-full bg-[#20C879] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    الأوفر سعراً
+                  </span>
                 </div>
-              ))}
-            </div>
-          ) : hasError ? (
-            <div className="mt-8 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-8 text-center">
-              <p className="text-base font-bold text-[#172536]">
-                تعذر جلب أسعار الشحن التجريبية حالياً
-              </p>
-              <p className="mt-1.5 text-sm text-[#64748B]">
-                يمكنك إعادة المحاولة أو الانتقال إلى حاسبة الأسعار الكاملة.
-              </p>
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => void fetchRates(originCity, destinationCity)}
-                  className="inline-flex items-center justify-center rounded-xl bg-[#064A9B] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#053B7D]"
-                >
-                  إعادة المحاولة
-                </button>
-                <Link
-                  href="/calculator"
-                  className="inline-flex items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-5 py-2.5 text-sm font-bold text-[#172536] transition-colors hover:bg-[#F1F5F9]"
-                >
-                  الانتقال لحاسبة الأسعار
-                </Link>
+
+                <div className="mt-4">
+                  <h4 className="text-base font-bold text-[#172536]">RedBox</h4>
+                  <p className="text-xs font-medium text-[#64748B]">خزائن واستلام ذكي</p>
+                </div>
+
+                <div className="mt-4 flex items-baseline gap-1.5">
+                  <span className="text-3xl font-extrabold text-[#172536] tabular-nums">10</span>
+                  <span className="text-sm font-bold text-[#475569]">ر.س</span>
+                </div>
+
+                <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
+                  <Clock className="h-3.5 w-3.5 text-[#064A9B]" aria-hidden="true" />
+                  <span>التوصيل خلال 1 - 3 أيام عمل</span>
+                </div>
               </div>
+
+              <Link
+                href={`/calculator?origin=${encodeURIComponent(originCity)}&destination=${encodeURIComponent(destinationCity)}`}
+                className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#064A9B] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#053B7D]"
+              >
+                <span>اختيار الشركة</span>
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
-          ) : (
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {sortedQuotes.slice(0, 4).map((quote, idx) => {
-                const isCheapest = idx === 0;
-                const diff = Math.round((quote.totalAmount - lowestPrice) * 100) / 100;
 
-                return (
-                  <div
-                    key={`${quote.carrierCode}-${quote.serviceCode}`}
-                    className={`relative flex flex-col justify-between rounded-2xl border p-5 transition-all hover:-translate-y-0.5 hover:shadow-md ${
-                      isCheapest
-                        ? 'border-[#20C879] bg-[#F0FDF4]/50 ring-1 ring-[#20C879]/30'
-                        : 'border-[#E2E8F0] bg-[#F8FAFC]/60'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <CarrierBadge code={quote.carrierCode} />
-                        {isCheapest ? (
-                          <span className="rounded-full bg-[#20C879] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                            الأوفر سعراً
-                          </span>
-                        ) : (
-                          <span className="rounded-full bg-[#E2E8F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569] tabular-nums">
-                            +{diff} ر.س
-                          </span>
-                        )}
-                      </div>
+            {/* Aramex */}
+            <div className="relative flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/60 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <AramexLogo />
+                  <span className="rounded-full bg-[#E2E8F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569] tabular-nums">
+                    +7 ر.س
+                  </span>
+                </div>
 
-                      <div className="mt-4">
-                        <h4 className="text-base font-bold text-[#172536]">{quote.carrierNameAr}</h4>
-                        <p className="text-xs font-medium text-[#64748B]">{quote.serviceNameAr}</p>
-                      </div>
+                <div className="mt-4">
+                  <h4 className="text-base font-bold text-[#172536]">Aramex</h4>
+                  <p className="text-xs font-medium text-[#64748B]">توصيل لباب العميل</p>
+                </div>
 
-                      <div className="mt-4 flex items-baseline gap-1.5">
-                        <span className="text-3xl font-extrabold text-[#172536] tabular-nums">
-                          {quote.totalAmount}
-                        </span>
-                        <span className="text-sm font-bold text-[#475569]">ر.س</span>
-                      </div>
+                <div className="mt-4 flex items-baseline gap-1.5">
+                  <span className="text-3xl font-extrabold text-[#172536] tabular-nums">17</span>
+                  <span className="text-sm font-bold text-[#475569]">ر.س</span>
+                </div>
 
-                      <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
-                        <Clock className="h-3.5 w-3.5 text-[#064A9B]" aria-hidden="true" />
-                        <span>
-                          التوصيل خلال {quote.estimatedDaysMin} - {quote.estimatedDaysMax} أيام عمل
-                        </span>
-                      </div>
-                    </div>
+                <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
+                  <Clock className="h-3.5 w-3.5 text-[#064A9B]" aria-hidden="true" />
+                  <span>التوصيل خلال 1 - 2 أيام عمل</span>
+                </div>
+              </div>
 
-                    <Link
-                      href={`/calculator?origin=${encodeURIComponent(originCity)}&destination=${encodeURIComponent(destinationCity)}`}
-                      className={`mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
-                        isCheapest
-                          ? 'bg-[#064A9B] text-white hover:bg-[#053B7D]'
-                          : 'border border-[#CBD5E1] bg-white text-[#172536] hover:bg-[#F1F5F9]'
-                      }`}
-                    >
-                      <span>اختيار الشركة</span>
-                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </div>
-                );
-              })}
+              <Link
+                href={`/calculator?origin=${encodeURIComponent(originCity)}&destination=${encodeURIComponent(destinationCity)}`}
+                className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-bold text-[#172536] transition-colors hover:bg-[#F1F5F9]"
+              >
+                <span>اختيار الشركة</span>
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
-          )}
+
+            {/* Naqel */}
+            <div className="relative flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/60 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <NaqelLogo />
+                  <span className="rounded-full bg-[#E2E8F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569] tabular-nums">
+                    +8 ر.س
+                  </span>
+                </div>
+
+                <div className="mt-4">
+                  <h4 className="text-base font-bold text-[#172536]">NAQEL</h4>
+                  <p className="text-xs font-medium text-[#64748B]">تغطية شاملة للمدن</p>
+                </div>
+
+                <div className="mt-4 flex items-baseline gap-1.5">
+                  <span className="text-3xl font-extrabold text-[#172536] tabular-nums">18</span>
+                  <span className="text-sm font-bold text-[#475569]">ر.س</span>
+                </div>
+
+                <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
+                  <Clock className="h-3.5 w-3.5 text-[#064A9B]" aria-hidden="true" />
+                  <span>التوصيل خلال 2 - 4 أيام عمل</span>
+                </div>
+              </div>
+
+              <Link
+                href={`/calculator?origin=${encodeURIComponent(originCity)}&destination=${encodeURIComponent(destinationCity)}`}
+                className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-bold text-[#172536] transition-colors hover:bg-[#F1F5F9]"
+              >
+                <span>اختيار الشركة</span>
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {/* SMSA */}
+            <div className="relative flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/60 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <SMSALogo />
+                  <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-bold text-[#92400E]">
+                    قيد التأكيد
+                  </span>
+                </div>
+
+                <div className="mt-4">
+                  <h4 className="text-base font-bold text-[#172536]">SMSA سمسا</h4>
+                  <p className="text-xs font-medium text-[#64748B]">سيتم اعتماد السعر قريباً</p>
+                </div>
+
+                <div className="mt-4">
+                  <span className="text-lg font-extrabold text-[#475569]">السعر عند التأكيد</span>
+                </div>
+
+                <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
+                  <Clock className="h-3.5 w-3.5 text-[#064A9B]" aria-hidden="true" />
+                  <span>شحن سريع وموثوق</span>
+                </div>
+              </div>
+
+              <Link
+                href={`/calculator?origin=${encodeURIComponent(originCity)}&destination=${encodeURIComponent(destinationCity)}`}
+                className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-bold text-[#172536] transition-colors hover:bg-[#F1F5F9]"
+              >
+                <span>اختيار الشركة</span>
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
 
           <p className="mt-5 text-center text-xs font-medium text-[#64748B]">
             الأسعار والشركات المعروضة تجريبية لأغراض توضيح الخدمة، ولا تمثل أسعاراً تعاقدية نهائية.
