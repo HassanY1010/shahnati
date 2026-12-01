@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeftRight,
@@ -16,7 +16,7 @@ import {
   TrendingDown,
   Warehouse,
 } from 'lucide-react';
-import { AramexLogo, DHLLogo, NaqelLogo, RedBoxLogo, SMSALogo, SPLLogo } from './BrandLogos';
+import { AramexLogo, NaqelLogo, RedBoxLogo, SMSALogo } from './BrandLogos';
 import { IntegrationLogosBar } from './HeroSection';
 
 interface RateQuote {
@@ -55,91 +55,9 @@ const PLATFORM_HIGHLIGHTS = [
   { icon: BarChart3, text: 'تقارير وإحصائيات الشحن والمبيعات' },
 ];
 
-function CarrierBadge({ code }: { code: string }) {
-  const normalized = code.toUpperCase();
-  if (normalized.includes('SMSA')) return <SMSALogo />;
-  if (normalized.includes('SPL')) return <SPLLogo />;
-  if (normalized.includes('DHL')) return <DHLLogo />;
-  if (normalized.includes('ARAMEX')) {
-    return (
-      <span className="inline-flex items-center rounded-md bg-[#FFF7ED] px-2.5 py-1 text-sm font-black tracking-tight text-[#EA580C]">
-        aramex
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center rounded-md bg-[#EFF5FA] px-2.5 py-1 text-sm font-bold text-[#064A9B]">
-      {code}
-    </span>
-  );
-}
-
 export function ShippingCompaniesSection() {
   const [originCity, setOriginCity] = useState('الرياض');
   const [destinationCity, setDestinationCity] = useState('جدة');
-  const [quotes, setQuotes] = useState<RateQuote[]>([]);
-  const [hasError, setHasError] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  const fetchRates = useCallback(async (origin: string, destination: string) => {
-    setLoading(true);
-    setHasError(false);
-    try {
-      const res = await fetch('/api/public/rates/estimate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          originCity: origin,
-          destinationCity: destination,
-          weightKg: 2,
-          codAmount: 0,
-        }),
-      });
-      if (!res.ok) {
-        setHasError(true);
-        setQuotes([]);
-        return;
-      }
-      const data = (await res.json()) as { quotes?: RateQuote[] };
-      if (data.quotes && data.quotes.length > 0) {
-        const list = [...data.quotes];
-        if (list.length < 4) {
-          list.push({
-            carrierCode: 'DEMO_CARRIER_D',
-            carrierNameAr: 'ناقل تجريبي D (ممتاز)',
-            carrierNameEn: 'Demo Carrier D',
-            serviceCode: 'PRIORITY',
-            serviceNameAr: 'توصيل أولوية تجريبي D',
-            serviceNameEn: 'Demo Priority D',
-            deliveryType: 'door_to_door',
-            estimatedDaysMin: 1,
-            estimatedDaysMax: 1,
-            totalAmount: 36.8,
-            currency: 'SAR',
-          });
-        }
-        setQuotes(list);
-      } else {
-        setHasError(true);
-        setQuotes([]);
-      }
-    } catch {
-      setHasError(true);
-      setQuotes([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void fetchRates(originCity, destinationCity);
-  }, [originCity, destinationCity, fetchRates]);
-
-  const sortedQuotes = useMemo(() => {
-    return [...quotes].sort((a, b) => a.totalAmount - b.totalAmount);
-  }, [quotes]);
-
-  const lowestPrice = sortedQuotes[0]?.totalAmount ?? 0;
 
   return (
     <section id="carriers" className="relative overflow-hidden bg-gradient-to-b from-[#EFF5FA] via-[#F5F9FD] to-[#EFF5FA] pt-16 pb-0">

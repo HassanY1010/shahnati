@@ -32,6 +32,34 @@ const TESTIMONIALS = [
     quote:
       'حققنا وفراً ملحوظاً في تكاليف الشحن بفضل سهولة مقارنة الأسعار واختيار الناقل الأنسب لكل طلب. تجربة استثنائية بحق.',
   },
+  {
+    name: 'متجر إبداع',
+    role: 'مؤسس المتجر',
+    initials: 'م إ',
+    quote:
+      'الربط مع سلة وطباعة البوليصات بضغطة زر وفّر علينا ساعات من العمل اليومي وجعل تجهيز الطلبات أسرع بكثير.',
+  },
+  {
+    name: 'متجر نسمة',
+    role: 'مديرة خدمة العملاء',
+    initials: 'م ن',
+    quote:
+      'تتبع الشحنات اللحظي وإشعارات العملاء قلّلت من استفسارات الدعم الفني وزادت من ثقة عملائنا في التوصيل.',
+  },
+  {
+    name: 'متجر المسار',
+    role: 'مدير اللوجستيات',
+    initials: 'م س',
+    quote:
+      'تنوع شركات الشحن مثل أرامكس وناقل وريدبوكس في مكان واحد منحنا مرونة كبيرة لتغطية جميع مناطق المملكة.',
+  },
+  {
+    name: 'متجر قمة',
+    role: 'شريك مؤسس',
+    initials: 'م ق',
+    quote:
+      'تقارير الشحن والمبيعات واضحة ودقيقة، وساعدتنا على تحسين هوامش الربح ومراقبة أداء كل ناقل بسهولة.',
+  },
 ];
 
 export function TestimonialsSection() {
@@ -64,7 +92,7 @@ export function TestimonialsSection() {
             >
               <div>
                 <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-0.5 text-amber-400">
+                  <div className="flex items-center gap-0.5 text-[#F59E0B]">
                     {Array.from({ length: 5 }).map((_, idx) => (
                       <Star key={idx} className="h-4 w-4 fill-current" aria-hidden="true" />
                     ))}
