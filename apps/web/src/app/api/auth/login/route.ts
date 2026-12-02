@@ -3,14 +3,15 @@ import { generateCsrfToken, getInternalApiUrl, setAuthCookies } from '@/lib/auth
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    const body = (await request.json()) as unknown;
+    const rawBody = (await request.json()) as { email?: unknown; password?: unknown; rememberMe?: unknown };
+    const rememberMe = rawBody.rememberMe !== false;
     const upstream = await fetch(`${getInternalApiUrl()}/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'User-Agent': request.headers.get('user-agent') ?? 'resala-bff',
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ email: rawBody.email, password: rawBody.password }),
     });
 
     const raw = await upstream.text();
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       { status: 200 },
     );
 
-    setAuthCookies(response, refreshToken, csrfToken);
+    setAuthCookies(response, refreshToken, csrfToken, rememberMe);
     return response;
   } catch {
     return NextResponse.json({ message: 'Unable to reach authentication service' }, { status: 502 });

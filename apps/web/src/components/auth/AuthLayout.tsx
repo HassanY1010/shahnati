@@ -81,17 +81,31 @@ export function AuthLayout({ variant, children }: AuthLayoutProps) {
           </div>
         </main>
 
-        {/* Subtle Footer */}
-        <footer className="mx-auto flex w-full max-w-[500px] items-center justify-between text-xs text-[#667085]">
+        {/* Authentication Footer */}
+        <footer className="mx-auto flex w-full max-w-[500px] flex-wrap items-center justify-between gap-3 text-xs text-[#667085]">
           <span>
             {isAr ? '© 2026 منصة رسالة للشحن' : '© 2026 RESALA Shipping'}
           </span>
-          <Link
-            href="/"
-            className="font-medium text-[#667085] transition-colors hover:text-[#635BFF]"
-          >
-            {isAr ? 'العودة للرئيسية' : 'Back to home'}
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              href="/terms"
+              className="font-medium text-[#667085] transition-colors hover:text-[#635BFF]"
+            >
+              {isAr ? 'شروط الاستخدام' : 'Terms'}
+            </Link>
+            <Link
+              href="/privacy"
+              className="font-medium text-[#667085] transition-colors hover:text-[#635BFF]"
+            >
+              {isAr ? 'سياسة الخصوصية' : 'Privacy'}
+            </Link>
+            <a
+              href="mailto:support@shahnati.sa"
+              className="font-medium text-[#667085] transition-colors hover:text-[#635BFF]"
+            >
+              {isAr ? 'الدعم' : 'Support'}
+            </a>
+          </div>
         </footer>
       </div>
 

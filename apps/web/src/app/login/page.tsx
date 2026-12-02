@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { AuthSessionResponse } from '@shahnati/shared';
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AuthFormField } from '@/components/auth/AuthFormField';
@@ -18,6 +18,7 @@ import { useAuthStore } from '@/stores/auth.store';
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
+  rememberMe: z.boolean().optional(),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -36,6 +37,10 @@ export default function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
+    mode: 'onTouched',
+    defaultValues: {
+      rememberMe: true,
+    },
   });
 
   const onSubmit = async (values: LoginFormValues) => {
@@ -63,7 +68,11 @@ export default function LoginPage() {
       });
       router.replace('/dashboard');
     } catch {
-      setServerError(dict.auth.genericError);
+      setServerError(
+        isAr
+          ? 'تعذر الاتصال بالخادم، يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.'
+          : 'Unable to reach the server. Please check your connection and try again.',
+      );
     }
   };
 
@@ -71,10 +80,12 @@ export default function LoginPage() {
     <AuthLayout variant="login">
       <div className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight text-[#172033] sm:text-[26px]">
-          {dict.auth.loginTitle}
+          {isAr ? 'مرحباً بعودتك 👋' : 'Welcome back 👋'}
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-[#667085]">
-          {dict.auth.loginSubtitle}
+          {isAr
+            ? 'سجّل دخولك لمتابعة متجرك وشحناتك من مكان واحد.'
+            : 'Sign in to manage your store and shipments in one place.'}
         </p>
       </div>
 
@@ -138,6 +149,30 @@ export default function LoginPage() {
           {...register('password')}
         />
 
+        {/* Remember Me + Forgot Password */}
+        <div className="flex items-center justify-between gap-3 pt-0.5">
+          <label
+            htmlFor="login-remember"
+            className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#172033] select-none"
+          >
+            <input
+              id="login-remember"
+              type="checkbox"
+              disabled={isSubmitting || isSuccess}
+              className="h-4 w-4 rounded border-[#CBD5E1] text-[#635BFF] accent-[#635BFF] focus:ring-2 focus:ring-[#635BFF]/25"
+              {...register('rememberMe')}
+            />
+            <span>{isAr ? 'تذكرني' : 'Remember me'}</span>
+          </label>
+
+          <Link
+            href="/forgot-password"
+            className="text-xs font-semibold text-[#635BFF] transition-colors hover:text-[#5249F5] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BFF]"
+          >
+            {isAr ? 'نسيت كلمة المرور؟' : 'Forgot password?'}
+          </Link>
+        </div>
+
         <div className="pt-1">
           <AuthPrimaryButton
             type="submit"
@@ -148,6 +183,20 @@ export default function LoginPage() {
           </AuthPrimaryButton>
         </div>
       </form>
+
+      {/* Security & Trust Indicator + Support */}
+      <div className="mt-5 flex flex-col items-center gap-2 text-center">
+        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#667085]">
+          <ShieldCheck className="h-4 w-4 text-[#16A36A]" aria-hidden="true" />
+          <span>{isAr ? 'حسابك وبيانات متجرك محمية' : 'Your account and store data are protected'}</span>
+        </div>
+        <a
+          href="mailto:support@shahnati.sa"
+          className="text-xs font-medium text-[#667085] transition-colors hover:text-[#635BFF] hover:underline"
+        >
+          {isAr ? 'تحتاج مساعدة في تسجيل الدخول؟' : 'Need help signing in?'}
+        </a>
+      </div>
 
       <div className="mt-6 border-t border-[#E5E7EF] pt-5 text-center">
         <p className="text-sm text-[#667085]">

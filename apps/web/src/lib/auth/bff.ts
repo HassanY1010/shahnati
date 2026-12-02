@@ -24,15 +24,17 @@ export function setAuthCookies(
   response: NextResponse,
   refreshToken: string,
   csrfToken: string,
+  rememberMe = true,
 ): void {
   const isProd = process.env.NODE_ENV === 'production';
+  const maxAgeOption = rememberMe ? { maxAge: 30 * 24 * 60 * 60 } : {};
 
   response.cookies.set(REFRESH_COOKIE_NAME, refreshToken, {
     httpOnly: true,
     secure: isProd,
     sameSite: 'lax',
     path: '/api/auth',
-    maxAge: 7 * 24 * 60 * 60,
+    ...maxAgeOption,
   });
 
   response.cookies.set(CSRF_COOKIE_NAME, csrfToken, {
@@ -40,7 +42,7 @@ export function setAuthCookies(
     secure: isProd,
     sameSite: 'lax',
     path: '/',
-    maxAge: 7 * 24 * 60 * 60,
+    ...maxAgeOption,
   });
 }
 

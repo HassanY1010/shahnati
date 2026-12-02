@@ -23,8 +23,8 @@ function getPasswordStrength(pw: string): { score: number; labelAr: string; labe
 
   if (score <= 1) return { score: 1, labelAr: 'ضعيفة', labelEn: 'Weak', color: 'bg-[#DC4545]' };
   if (score === 2) return { score: 2, labelAr: 'متوسطة', labelEn: 'Fair', color: 'bg-[#F59E0B]' };
-  if (score === 3) return { score: 3, labelAr: 'جيدة', labelEn: 'Good', color: 'bg-[#635BFF]' };
-  return { score: 4, labelAr: 'قوية', labelEn: 'Strong', color: 'bg-[#16A36A]' };
+  if (score === 3) return { score: 3, labelAr: 'قوية', labelEn: 'Strong', color: 'bg-[#635BFF]' };
+  return { score: 4, labelAr: 'قوية جداً', labelEn: 'Very Strong', color: 'bg-[#16A36A]' };
 }
 
 export const AuthPasswordField = React.forwardRef<HTMLInputElement, AuthPasswordFieldProps>(

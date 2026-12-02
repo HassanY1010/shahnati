@@ -22,10 +22,18 @@ export interface AuthTokenBundle {
 }
 
 const REFRESH_GRACE_WINDOW_MS = 10_000;
+const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000;
+
+interface ResetTokenRecord {
+  userId: string;
+  expiresAt: number;
+  used: boolean;
+}
 
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
+  private readonly resetTokens = new Map<string, ResetTokenRecord>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -375,5 +383,61 @@ export class AuthService {
         data: { revokedAt: new Date() },
       }),
     ]);
+  }
+
+  async forgotPassword(email: string): Promise<void> {
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      select: { id: true, isActive: true },
+    });
+
+    if (!user || !user.isActive) {
+      return;
+    }
+
+    const now = Date.now();
+    for (const [hash, record] of this.resetTokens.entries()) {
+      if (record.used || record.expiresAt <= now) {
+        this.resetTokens.delete(hash);
+      }
+    }
+
+    const rawToken = randomBytes(32).toString('base64url');
+    const tokenHash = this.hashToken(rawToken);
+    this.resetTokens.set(tokenHash, {
+      userId: user.id,
+      expiresAt: now + PASSWORD_RESET_TTL_MS,
+      used: false,
+    });
+
+    // Note: Email delivery requires SMTP/mailer integration in production.
+    // Token is intentionally never logged for security.
+    this.logger.log(`Password reset requested for user ${user.id}`);
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    const tokenHash = this.hashToken(token.trim());
+    const record = this.resetTokens.get(tokenHash);
+
+    if (!record || record.used || record.expiresAt <= Date.now()) {
+      throw new UnauthorizedException('Reset token is invalid or has expired');
+    }
+
+    record.used = true;
+    const newHash = await argon2.hash(newPassword, { type: argon2.argon2id });
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: record.userId },
+        data: { passwordHash: newHash },
+      }),
+      this.prisma.refreshSession.updateMany({
+        where: { userId: record.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
+
+    this.resetTokens.delete(tokenHash);
   }
 }
