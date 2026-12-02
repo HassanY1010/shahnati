@@ -10,6 +10,7 @@ import { RbacGuard } from './guards/rbac.guard';
 import { TenantGuard } from './guards/tenant.guard';
 import { TenantContextInterceptor } from './interceptors/tenant-context.interceptor';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { TurnstileService } from './turnstile.service';
 
 @Global()
 @Module({
@@ -33,6 +34,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     TenantGuard,
     RbacGuard,
     TenantContextInterceptor,
+    TurnstileService,
   ],
   exports: [
     AuthService,
@@ -40,6 +42,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     TenantGuard,
     RbacGuard,
     TenantContextInterceptor,
+    TurnstileService,
   ],
 })
 export class AuthModule {}

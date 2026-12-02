@@ -348,12 +348,24 @@ model User {
   @@map("users")
 }
 
+enum MonthlyShipmentVolume {
+  UNDER_50
+  FROM_50_TO_200
+  FROM_201_TO_500
+  FROM_501_TO_1000
+  OVER_1000
+}
+
 model Merchant {
-  id                String         @id @default(uuid()) @db.Uuid
-  name              String
-  slug              String         @unique
-  status            MerchantStatus @default(ACTIVE)
-  businessType      String?        @map("business_type")
+  id                    String                 @id @default(uuid()) @db.Uuid
+  name                  String
+  slug                  String                 @unique
+  status                MerchantStatus         @default(ACTIVE)
+  businessType          String?                @map("business_type")
+  businessTypeOther     String?                @map("business_type_other")
+  monthlyShipmentVolume MonthlyShipmentVolume? @map("monthly_shipment_volume")
+  hasOnlineStore        Boolean                @default(false) @map("has_online_store")
+  storeWebsiteUrl       String?                @map("store_website_url")
   email             String?
   phone             String?
   city              String?

@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   Logger,
@@ -12,8 +13,9 @@ import * as argon2 from 'argon2';
 import type { EnvConfig } from '../../config/env.validation';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.module';
-import type { ChangePasswordDto, LoginDto, RegisterDto } from './dto/auth.dto';
+import { BusinessType, type ChangePasswordDto, type LoginDto, type RegisterDto } from './dto/auth.dto';
 import type { JwtAccessPayload } from './strategies/jwt.strategy';
+import { TurnstileService } from './turnstile.service';
 
 export interface AuthTokenBundle {
   accessToken: string;
@@ -40,6 +42,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService<EnvConfig, true>,
     private readonly auditService: AuditService,
+    private readonly turnstileService: TurnstileService,
   ) {}
 
   private hashToken(token: string): string {
@@ -114,6 +117,12 @@ export class AuthService {
     dto: RegisterDto,
     meta: { userAgent?: string; ipAddress?: string },
   ): Promise<AuthTokenBundle> {
+    if (dto.businessType === BusinessType.OTHER && !dto.businessTypeOther?.trim()) {
+      throw new BadRequestException('Please specify your business type');
+    }
+
+    await this.turnstileService.verify(dto.turnstileToken, meta.ipAddress);
+
     const normalizedEmail = dto.email.trim().toLowerCase();
     const existing = await this.prisma.user.findUnique({
       where: { email: normalizedEmail },
@@ -152,6 +161,13 @@ export class AuthService {
           name: dto.merchantName.trim(),
           slug: this.slugifyMerchant(dto.merchantName),
           status: 'ACTIVE',
+          businessType: dto.businessType,
+          businessTypeOther:
+            dto.businessType === BusinessType.OTHER ? dto.businessTypeOther?.trim() || null : null,
+          monthlyShipmentVolume: dto.monthlyShipmentVolume,
+          hasOnlineStore: dto.hasOnlineStore,
+          storeWebsiteUrl:
+            dto.hasOnlineStore && dto.storeWebsiteUrl?.trim() ? dto.storeWebsiteUrl.trim() : null,
         },
       });
 

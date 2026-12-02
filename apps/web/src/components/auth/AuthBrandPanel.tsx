@@ -3,6 +3,7 @@
 import React from 'react';
 import { FileCheck2, MapPin, PackageCheck, Scale, ShieldCheck, Sparkles, Truck } from 'lucide-react';
 import { useLocale } from '@/components/layout/LocaleProvider';
+import { AuthLogisticsMap } from './AuthLogisticsMap';
 
 interface AuthBrandPanelProps {
   variant: 'login' | 'register';
@@ -96,27 +97,9 @@ export function AuthBrandPanel({ variant }: AuthBrandPanelProps) {
           </span>
         </div>
 
-        {/* SVG Route Visualization */}
-        <div className="relative my-5">
-          <svg viewBox="0 0 360 90" fill="none" className="h-20 w-full">
-            <path
-              d="M 24 65 C 100 15, 180 75, 250 30 C 285 10, 315 20, 336 25"
-              stroke="url(#auth-route-grad)"
-              strokeWidth="2.5"
-              strokeDasharray="6 6"
-              strokeLinecap="round"
-            />
-            <circle cx="24" cy="65" r="5" fill="#635BFF" />
-            <circle cx="165" cy="48" r="4" fill="#A78BFA" />
-            <circle cx="336" cy="25" r="5.5" fill="#16A36A" />
-            <defs>
-              <linearGradient id="auth-route-grad" x1="24" y1="65" x2="336" y2="25" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#635BFF" />
-                <stop offset="0.5" stopColor="#A78BFA" />
-                <stop offset="1" stopColor="#16A36A" />
-              </linearGradient>
-            </defs>
-          </svg>
+        {/* Dotted Logistics Network Map + Route Visualization */}
+        <div className="relative my-4 overflow-hidden rounded-xl border border-white/5 bg-[#101828]/60 p-2">
+          <AuthLogisticsMap />
         </div>
 
         {/* Bottom Illustrative Capability Pills (no unverified metrics) */}

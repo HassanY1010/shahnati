@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,23 +13,66 @@ import { AuthLayout } from '@/components/auth/AuthLayout';
 import { AuthPasswordField } from '@/components/auth/AuthPasswordField';
 import { AuthPhoneField } from '@/components/auth/AuthPhoneField';
 import { AuthPrimaryButton } from '@/components/auth/AuthPrimaryButton';
+import { AuthTurnstileField } from '@/components/auth/AuthTurnstileField';
 import { useLocale } from '@/components/layout/LocaleProvider';
 import { useAuthStore } from '@/stores/auth.store';
 
-const registerSchema = z.object({
-  fullName: z.string().trim().min(2).max(120),
-  merchantName: z.string().trim().min(2).max(120),
-  email: z.string().trim().email(),
-  phone: z
-    .string()
-    .max(20)
-    .optional()
-    .refine((val) => !val || /^\+\d{7,18}$/.test(val), {
-      message: 'INVALID_PHONE',
-    }),
-  password: z.string().min(8).max(128),
-  acceptTerms: z.literal(true),
-});
+const BUSINESS_TYPES = [
+  'ONLINE_STORE',
+  'SHIPPING_COMPANY',
+  'LOGISTICS_PROVIDER',
+  'TRADER_DISTRIBUTOR',
+  'OTHER',
+] as const;
+
+const SHIPMENT_VOLUMES = [
+  'UNDER_50',
+  'FROM_50_TO_200',
+  'FROM_201_TO_500',
+  'FROM_501_TO_1000',
+  'OVER_1000',
+] as const;
+
+const registerSchema = z
+  .object({
+    fullName: z.string().trim().min(2).max(120),
+    merchantName: z.string().trim().min(2).max(120),
+    email: z.string().trim().email(),
+    phone: z
+      .string()
+      .max(20)
+      .optional()
+      .refine((val) => !val || /^\+\d{7,18}$/.test(val), {
+        message: 'INVALID_PHONE',
+      }),
+    businessType: z.enum(BUSINESS_TYPES),
+    businessTypeOther: z.string().trim().max(120).optional(),
+    monthlyShipmentVolume: z.enum(SHIPMENT_VOLUMES),
+    hasOnlineStore: z.boolean(),
+    storeWebsiteUrl: z
+      .string()
+      .trim()
+      .max(255)
+      .optional()
+      .refine((val) => !val || /^https?:\/\/.+\..+/.test(val), {
+        message: 'INVALID_URL',
+      }),
+    password: z.string().min(8).max(128),
+    confirmPassword: z.string().min(8).max(128),
+    turnstileToken: z.string().min(10),
+    acceptTerms: z.literal(true),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'PASSWORD_MISMATCH',
+  })
+  .refine(
+    (data) => data.businessType !== 'OTHER' || Boolean(data.businessTypeOther && data.businessTypeOther.trim().length >= 2),
+    {
+      path: ['businessTypeOther'],
+      message: 'OTHER_REQUIRED',
+    },
+  );
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
@@ -46,16 +89,29 @@ export default function RegisterPage() {
     control,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     mode: 'onTouched',
     defaultValues: {
       phone: '',
+      hasOnlineStore: false,
+      storeWebsiteUrl: '',
+      turnstileToken: '',
     },
   });
 
   const passwordValue = watch('password') ?? '';
+  const selectedBusinessType = watch('businessType');
+  const hasOnlineStore = watch('hasOnlineStore');
+
+  const handleTurnstileToken = useCallback(
+    (token: string) => {
+      setValue('turnstileToken', token, { shouldValidate: true });
+    },
+    [setValue],
+  );
 
   const onSubmit = async (values: RegisterFormValues) => {
     if (isSubmitting || isSuccess) return;
@@ -66,7 +122,19 @@ export default function RegisterPage() {
         merchantName: values.merchantName,
         email: values.email,
         phone: values.phone ? values.phone : undefined,
+        businessType: values.businessType,
+        businessTypeOther:
+          values.businessType === 'OTHER' && values.businessTypeOther?.trim()
+            ? values.businessTypeOther.trim()
+            : undefined,
+        monthlyShipmentVolume: values.monthlyShipmentVolume,
+        hasOnlineStore: values.hasOnlineStore,
+        storeWebsiteUrl:
+          values.hasOnlineStore && values.storeWebsiteUrl?.trim()
+            ? values.storeWebsiteUrl.trim()
+            : undefined,
         password: values.password,
+        turnstileToken: values.turnstileToken,
       };
 
       const res = await fetch('/api/auth/register', {
@@ -211,6 +279,147 @@ export default function RegisterPage() {
           )}
         />
 
+        {/* Business Type */}
+        <div className="space-y-1.5">
+          <label htmlFor="reg-business-type" className="block text-sm font-semibold text-[#172033]">
+            {isAr ? 'نوع النشاط التجاري' : 'Business Type'}
+            <span className="ms-1 text-[#DC4545]" aria-hidden="true">*</span>
+          </label>
+          <select
+            id="reg-business-type"
+            disabled={isSubmitting || isSuccess}
+            defaultValue=""
+            className={`h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-[#172033] transition-all duration-150 focus:outline-none ${
+              errors.businessType
+                ? 'border-[#DC4545] focus:border-[#DC4545] focus:ring-4 focus:ring-[#DC4545]/12'
+                : 'border-[#E5E7EF] hover:border-[#CBD5E1] focus:border-[#635BFF] focus:ring-4 focus:ring-[#635BFF]/12'
+            }`}
+            {...register('businessType')}
+          >
+            <option value="" disabled>
+              {isAr ? 'اختر نوع النشاط...' : 'Select business type...'}
+            </option>
+            <option value="ONLINE_STORE">{isAr ? 'متجر إلكتروني' : 'Online Store'}</option>
+            <option value="SHIPPING_COMPANY">{isAr ? 'شركة شحن' : 'Shipping Company'}</option>
+            <option value="LOGISTICS_PROVIDER">{isAr ? 'شركة خدمات لوجستية' : 'Logistics Provider'}</option>
+            <option value="TRADER_DISTRIBUTOR">{isAr ? 'تاجر أو موزع' : 'Trader or Distributor'}</option>
+            <option value="OTHER">{isAr ? 'نشاط تجاري آخر' : 'Other Business Activity'}</option>
+          </select>
+          {errors.businessType ? (
+            <p role="alert" className="text-xs font-medium text-[#DC4545]">
+              {isAr ? 'يرجى اختيار نوع النشاط التجاري' : 'Please select your business type'}
+            </p>
+          ) : null}
+        </div>
+
+        {selectedBusinessType === 'OTHER' ? (
+          <AuthFormField
+            id="reg-business-other"
+            label={isAr ? 'حدد نوع النشاط التجاري' : 'Specify business type'}
+            placeholder={isAr ? 'مثال: مصنع، تجارة جملة...' : 'e.g. Manufacturer, Wholesale...'}
+            required
+            disabled={isSubmitting || isSuccess}
+            error={
+              errors.businessTypeOther
+                ? isAr
+                  ? 'يرجى كتابة وصف نوع النشاط التجاري'
+                  : 'Please specify your business type'
+                : undefined
+            }
+            {...register('businessTypeOther')}
+          />
+        ) : null}
+
+        {/* Monthly Shipment Volume */}
+        <div className="space-y-1.5">
+          <label htmlFor="reg-volume" className="block text-sm font-semibold text-[#172033]">
+            {isAr ? 'كم عدد الشحنات التي تتوقع إرسالها شهرياً؟' : 'Expected monthly shipment volume'}
+            <span className="ms-1 text-[#DC4545]" aria-hidden="true">*</span>
+          </label>
+          <select
+            id="reg-volume"
+            disabled={isSubmitting || isSuccess}
+            defaultValue=""
+            className={`h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-[#172033] transition-all duration-150 focus:outline-none ${
+              errors.monthlyShipmentVolume
+                ? 'border-[#DC4545] focus:border-[#DC4545] focus:ring-4 focus:ring-[#DC4545]/12'
+                : 'border-[#E5E7EF] hover:border-[#CBD5E1] focus:border-[#635BFF] focus:ring-4 focus:ring-[#635BFF]/12'
+            }`}
+            {...register('monthlyShipmentVolume')}
+          >
+            <option value="" disabled>
+              {isAr ? 'اختر متوسط الشحنات الشهرية...' : 'Select monthly volume...'}
+            </option>
+            <option value="UNDER_50">{isAr ? 'أقل من 50 شحنة' : 'Less than 50 shipments'}</option>
+            <option value="FROM_50_TO_200">{isAr ? 'من 50 إلى 200 شحنة' : '50 to 200 shipments'}</option>
+            <option value="FROM_201_TO_500">{isAr ? 'من 201 إلى 500 شحنة' : '201 to 500 shipments'}</option>
+            <option value="FROM_501_TO_1000">{isAr ? 'من 501 إلى 1000 شحنة' : '501 to 1,000 shipments'}</option>
+            <option value="OVER_1000">{isAr ? 'أكثر من 1000 شحنة' : 'More than 1,000 shipments'}</option>
+          </select>
+          <p className="text-xs text-[#667085]">
+            {isAr
+              ? 'تساعدنا هذه المعلومة التقديرية على فهم احتياجات متجرك.'
+              : 'This estimate helps us understand your store needs.'}
+          </p>
+          {errors.monthlyShipmentVolume ? (
+            <p role="alert" className="text-xs font-medium text-[#DC4545]">
+              {isAr ? 'يرجى اختيار متوسط الشحنات الشهرية' : 'Please select expected monthly volume'}
+            </p>
+          ) : null}
+        </div>
+
+        {/* Has Online Store */}
+        <div className="space-y-2 rounded-xl border border-[#E5E7EF] bg-[#F7F8FC]/60 p-3.5">
+          <span className="block text-sm font-semibold text-[#172033]">
+            {isAr ? 'هل لديك متجر إلكتروني حالياً؟' : 'Do you currently have an online store?'}
+          </span>
+          <div className="flex items-center gap-6">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#172033]">
+              <input
+                type="radio"
+                checked={hasOnlineStore === true}
+                onChange={() => setValue('hasOnlineStore', true)}
+                disabled={isSubmitting || isSuccess}
+                className="h-4 w-4 accent-[#635BFF]"
+              />
+              <span>{isAr ? 'نعم' : 'Yes'}</span>
+            </label>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#172033]">
+              <input
+                type="radio"
+                checked={hasOnlineStore === false}
+                onChange={() => setValue('hasOnlineStore', false)}
+                disabled={isSubmitting || isSuccess}
+                className="h-4 w-4 accent-[#635BFF]"
+              />
+              <span>{isAr ? 'لا' : 'No'}</span>
+            </label>
+          </div>
+
+          {hasOnlineStore ? (
+            <div className="pt-2">
+              <AuthFormField
+                id="reg-store-url"
+                type="url"
+                label={isAr ? 'رابط المتجر الإلكتروني' : 'Online Store URL'}
+                optionalText={isAr ? 'اختياري' : 'Optional'}
+                placeholder="https://yourstore.sa"
+                dir="ltr"
+                className={isAr ? 'text-right' : 'text-left'}
+                disabled={isSubmitting || isSuccess}
+                error={
+                  errors.storeWebsiteUrl
+                    ? isAr
+                      ? 'يرجى إدخال رابط صحيح يبدأ بـ https:// أو http://'
+                      : 'Please enter a valid URL starting with https:// or http://'
+                    : undefined
+                }
+                {...register('storeWebsiteUrl')}
+              />
+            </div>
+          ) : null}
+        </div>
+
         <AuthPasswordField
           id="reg-password"
           label={dict.auth.passwordLabel}
@@ -229,6 +438,35 @@ export default function RegisterPage() {
           required
           disabled={isSubmitting || isSuccess}
           {...register('password')}
+        />
+
+        <AuthPasswordField
+          id="reg-confirm-password"
+          label={isAr ? 'تأكيد كلمة المرور' : 'Confirm Password'}
+          placeholder="••••••••"
+          autoComplete="new-password"
+          error={
+            errors.confirmPassword
+              ? isAr
+                ? 'كلمتا المرور غير متطابقتين'
+                : 'Passwords do not match'
+              : undefined
+          }
+          required
+          disabled={isSubmitting || isSuccess}
+          {...register('confirmPassword')}
+        />
+
+        {/* Cloudflare Turnstile CAPTCHA */}
+        <AuthTurnstileField
+          onTokenChange={handleTurnstileToken}
+          error={
+            errors.turnstileToken
+              ? isAr
+                ? 'يرجى إكمال التحقق الأمني للمتابعة'
+                : 'Please complete the security verification to continue'
+              : undefined
+          }
         />
 
         {/* Terms & Privacy Consent */}
