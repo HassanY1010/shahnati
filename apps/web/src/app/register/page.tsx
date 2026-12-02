@@ -5,11 +5,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { AuthSessionResponse } from '@shahnati/shared';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { AuthFormField } from '@/components/auth/AuthFormField';
+import { AuthLayout } from '@/components/auth/AuthLayout';
+import { AuthPasswordField } from '@/components/auth/AuthPasswordField';
+import { AuthPrimaryButton } from '@/components/auth/AuthPrimaryButton';
 import { useLocale } from '@/components/layout/LocaleProvider';
-import { SiteHeader } from '@/components/layout/SiteHeader';
-import { Alert, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, FormField, Input } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth.store';
 
 const registerSchema = z.object({
@@ -24,19 +27,25 @@ type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { dict } = useLocale();
+  const { locale, dict } = useLocale();
+  const isAr = locale === 'ar';
   const setSession = useAuthStore((s) => s.setSession);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
   });
 
+  const passwordValue = watch('password') ?? '';
+
   const onSubmit = async (values: RegisterFormValues) => {
+    if (isSubmitting || isSuccess) return;
     setServerError(null);
     try {
       const res = await fetch('/api/auth/register', {
@@ -52,6 +61,7 @@ export default function RegisterPage() {
         return;
       }
 
+      setIsSuccess(true);
       setSession({
         accessToken: data.accessToken,
         user: data.user,
@@ -64,98 +74,155 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--shn-bg-canvas)]">
-      <SiteHeader />
-      <main className="flex flex-1 items-center justify-center px-4 py-12">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>{dict.auth.registerTitle}</CardTitle>
-            <CardDescription>{dict.auth.registerSubtitle}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-              {serverError ? <Alert variant="danger">{serverError}</Alert> : null}
+    <AuthLayout variant="register">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-[#172033]">
+          {dict.auth.registerTitle}
+        </h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-[#667085]">
+          {dict.auth.registerSubtitle}
+        </p>
+      </div>
 
-              <FormField
-                label={dict.auth.fullNameLabel}
-                htmlFor="reg-fullname"
-                error={errors.fullName?.message}
-                required
-              >
-                <Input
-                  id="reg-fullname"
-                  hasError={Boolean(errors.fullName)}
-                  {...register('fullName')}
-                />
-              </FormField>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        {serverError ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-[#DC4545]/25 bg-[#DC4545]/8 px-3.5 py-3 text-xs font-medium text-[#DC4545]"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{serverError}</span>
+          </div>
+        ) : null}
 
-              <FormField
-                label={dict.auth.merchantNameLabel}
-                htmlFor="reg-merchant"
-                error={errors.merchantName?.message}
-                required
-              >
-                <Input
-                  id="reg-merchant"
-                  hasError={Boolean(errors.merchantName)}
-                  {...register('merchantName')}
-                />
-              </FormField>
+        {isSuccess ? (
+          <div
+            role="status"
+            className="flex items-center gap-2.5 rounded-xl border border-[#16A36A]/25 bg-[#16A36A]/10 px-3.5 py-3 text-xs font-medium text-[#16A36A]"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              {isAr ? 'تم إنشاء الحساب بنجاح، جاري التوجيه...' : 'Account created successfully, redirecting...'}
+            </span>
+          </div>
+        ) : null}
 
-              <FormField
-                label={dict.auth.emailLabel}
-                htmlFor="reg-email"
-                error={errors.email?.message}
-                required
-              >
-                <Input
-                  id="reg-email"
-                  type="email"
-                  autoComplete="email"
-                  hasError={Boolean(errors.email)}
-                  {...register('email')}
-                />
-              </FormField>
+        <AuthFormField
+          id="reg-fullname"
+          label={dict.auth.fullNameLabel}
+          placeholder={isAr ? 'أحمد محمد' : 'Ahmed Mohammed'}
+          autoComplete="name"
+          error={
+            errors.fullName
+              ? isAr
+                ? 'الاسم الكامل يجب أن لا يقل عن حرفين'
+                : 'Full name must be at least 2 characters'
+              : undefined
+          }
+          required
+          disabled={isSubmitting || isSuccess}
+          {...register('fullName')}
+        />
 
-              <FormField
-                label={dict.auth.phoneLabel}
-                htmlFor="reg-phone"
-                error={errors.phone?.message}
-              >
-                <Input id="reg-phone" type="tel" {...register('phone')} />
-              </FormField>
+        <AuthFormField
+          id="reg-merchant"
+          label={dict.auth.merchantNameLabel}
+          placeholder={isAr ? 'متجر رونق' : 'Rawnaq Store'}
+          autoComplete="organization"
+          error={
+            errors.merchantName
+              ? isAr
+                ? 'اسم المتجر يجب أن لا يقل عن حرفين'
+                : 'Store name must be at least 2 characters'
+              : undefined
+          }
+          required
+          disabled={isSubmitting || isSuccess}
+          {...register('merchantName')}
+        />
 
-              <FormField
-                label={dict.auth.passwordLabel}
-                htmlFor="reg-password"
-                error={errors.password?.message}
-                required
-              >
-                <Input
-                  id="reg-password"
-                  type="password"
-                  autoComplete="new-password"
-                  hasError={Boolean(errors.password)}
-                  {...register('password')}
-                />
-              </FormField>
+        <AuthFormField
+          id="reg-email"
+          type="email"
+          label={dict.auth.emailLabel}
+          placeholder="merchant@store.sa"
+          autoComplete="email"
+          dir="ltr"
+          className={isAr ? 'text-right' : 'text-left'}
+          error={
+            errors.email
+              ? isAr
+                ? 'يرجى إدخال بريد إلكتروني صحيح'
+                : 'Please enter a valid email address'
+              : undefined
+          }
+          required
+          disabled={isSubmitting || isSuccess}
+          {...register('email')}
+        />
 
-              <Button type="submit" variant="primary" className="w-full" loading={isSubmitting}>
-                {dict.auth.registerAction}
-              </Button>
-            </form>
+        <AuthFormField
+          id="reg-phone"
+          type="tel"
+          label={dict.auth.phoneLabel}
+          optionalText={isAr ? 'اختياري' : 'Optional'}
+          placeholder="+966 5X XXX XXXX"
+          autoComplete="tel"
+          dir="ltr"
+          className={isAr ? 'text-right' : 'text-left'}
+          error={
+            errors.phone
+              ? isAr
+                ? 'رقم الجوال طويل جداً'
+                : 'Phone number is too long'
+              : undefined
+          }
+          disabled={isSubmitting || isSuccess}
+          {...register('phone')}
+        />
 
-            <div className="mt-5 border-t border-[var(--shn-border)] pt-4 text-center">
-              <Link
-                href="/login"
-                className="text-xs font-semibold text-[var(--shn-primary)] hover:underline"
-              >
-                {dict.auth.hasAccount}
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      </main>
-    </div>
+        <AuthPasswordField
+          id="reg-password"
+          label={dict.auth.passwordLabel}
+          placeholder="••••••••"
+          autoComplete="new-password"
+          hint={isAr ? '8 أحرف على الأقل' : 'At least 8 characters'}
+          showStrength
+          valueForStrength={passwordValue}
+          error={
+            errors.password
+              ? isAr
+                ? 'كلمة المرور يجب أن تكون 8 أحرف على الأقل'
+                : 'Password must be at least 8 characters'
+              : undefined
+          }
+          required
+          disabled={isSubmitting || isSuccess}
+          {...register('password')}
+        />
+
+        <div className="pt-1">
+          <AuthPrimaryButton
+            type="submit"
+            loading={isSubmitting || isSuccess}
+            loadingText={isAr ? 'جاري إنشاء الحساب...' : 'Creating account...'}
+          >
+            {dict.auth.registerAction}
+          </AuthPrimaryButton>
+        </div>
+      </form>
+
+      <div className="mt-6 border-t border-[#E5E7EF] pt-5 text-center">
+        <p className="text-xs text-[#667085]">
+          {isAr ? 'لديك حساب بالفعل؟' : 'Already have an account?'}{' '}
+          <Link
+            href="/login"
+            className="font-semibold text-[#635BFF] transition-colors hover:text-[#5249F5] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BFF]"
+          >
+            {isAr ? 'تسجيل الدخول' : 'Sign in'}
+          </Link>
+        </p>
+      </div>
+    </AuthLayout>
   );
 }
