@@ -3,8 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Compass, Lock, Scale, ShieldCheck, Truck } from 'lucide-react';
-import { SiteHeader } from '@/components/layout/SiteHeader';
-import { SiteFooter } from '@/components/layout/SiteFooter';
+import { AccreditationsAndFooter } from '@/components/landing/AccreditationsAndFooter';
+import { LandingNavbar } from '@/components/landing/LandingNavbar';
 import { useLocale } from '@/components/layout/LocaleProvider';
 
 export default function AboutPage() {
@@ -16,144 +16,131 @@ export default function AboutPage() {
     ? [
         {
           icon: ShieldCheck,
-          title: 'عزل تام لبيانات كل تاجر',
+          title: 'عزل بيانات كل تاجر',
           description:
-            'صُممت رسالة من اليوم الأول ببنية متعددة المستأجرين تضمن خصوصية بيانات متاجرك، طلباتك، عملائك، ومحفظتك المالية.',
+            'بنية متعددة المستأجرين (Multi-Tenancy) تضمن عزل بيانات كل تاجر عن بقية التجار في الطلبات والشحنات والمحفظة المالية.',
         },
         {
           icon: Scale,
-          title: 'دقة مالية بمحاسبة القيود المزدوجة',
+          title: 'الدقة المالية',
           description:
-            'نؤمن أن إدارة الشحن لا تنفصل عن الإدارة المالية؛ لذلك يوثّق النظام كل ريال في تكاليف الشحن وتحصيلات COD عبر قيود محاسبية دقيقة.',
+            'محاسبة قائمة على القيود المزدوجة بالريال السعودي، مع توثيق دقيق لتكاليف الشحن وتحصيلات الدفع عند الاستلام (COD).',
         },
         {
           icon: Truck,
-          title: 'ربط موحد مع شركات الشحن',
+          title: 'الربط الموحد',
           description:
-            'بدلاً من تشتيت فريقك بين لوحات متعددة لشركات النقل، توحّد رسالة التسعير وإصدار البوالص والتتبع والمرتجعات في مكان واحد.',
+            'توحيد الربط مع شركات الشحن وإدارة عمليات الشحن وإصدار البوالص والتتبع من مساحة عمل واحدة.',
         },
         {
           icon: Lock,
-          title: 'أمان واعتمادية للإنتاج',
+          title: 'الأمان والاعتمادية',
           description:
-            'تخزين خاص للبوالص، معالجة غير متزامنة للمهام الحساسة، ومراجعة مستمرة لضمان استمرارية التشغيل لمتجرك.',
+            'تخزين خاص لبوالص الشحن، معالجة غير متزامنة للمهام، وبنية مناسبة للاستخدام الإنتاجي.',
         },
       ]
     : [
         {
           icon: ShieldCheck,
-          title: 'Strict Multi-Tenant Isolation',
+          title: 'Strict Tenant Isolation',
           description:
-            'Resala was architected from day one so every merchant’s stores, orders, customers, and financial wallets remain strictly isolated.',
+            'Multi-tenant architecture designed to isolate each merchant’s orders, shipments, and financial records.',
         },
         {
           icon: Scale,
-          title: 'Double-Entry Financial Precision',
+          title: 'Financial Precision',
           description:
-            'Logistics and finance belong together. Every shipping charge and COD collection is recorded in SAR with auditable double-entry precision.',
+            'Double-entry accounting in SAR, documenting shipping costs and Cash-on-Delivery (COD) collections accurately.',
         },
         {
           icon: Truck,
-          title: 'Unified Carrier Connectivity',
+          title: 'Unified Carrier Integration',
           description:
-            'Instead of juggling multiple carrier portals, Resala unifies rate quotes, label issuance, tracking, and returns in one workspace.',
+            'Consolidate carrier connections, label generation, and shipment tracking into a single operational workspace.',
         },
         {
           icon: Lock,
-          title: 'Production-Grade Reliability',
+          title: 'Security & Reliability',
           description:
-            'Private label storage, resilient background queues, and strict validation built for continuous commercial operations.',
+            'Private storage for shipping labels, asynchronous job processing, and production-ready architecture.',
         },
       ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--shn-bg-canvas)] text-[var(--shn-ink-primary)]">
-      <SiteHeader />
+    <div dir={dir} className="min-h-screen bg-[#EFF5FA] text-[#172536]">
+      <LandingNavbar />
 
-      <main className="flex-1">
-        <section className="border-b border-[var(--shn-border)] bg-[var(--shn-bg-surface)]">
-          <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--shn-primary-border)] bg-[var(--shn-primary-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--shn-primary)]">
+      <main>
+        {/* Intro */}
+        <section className="relative overflow-hidden bg-gradient-to-b from-[#F4F8FC] via-[#EFF5FA] to-white py-14 lg:py-20">
+          <div className="mx-auto max-w-[1000px] px-4 text-center sm:px-6 lg:px-8">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#E0F2FE] px-3.5 py-1.5 text-xs font-bold text-[#0369A1]">
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isAr ? 'قصتنا ورؤيتنا' : 'Our Story & Mission'}</span>
+              <span>{isAr ? 'قصتنا ورؤيتنا' : 'Our Story & Vision'}</span>
             </span>
 
-            <h1 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">
+            <h1 className="mt-5 text-3xl font-extrabold leading-tight text-[#172536] sm:text-4xl lg:text-[44px]">
               {isAr
-                ? 'لماذا بنينا منصة رسالة للسوق السعودي؟'
-                : 'Why We Built Resala for Saudi Commerce'}
+                ? 'بُنيت رسالة لتوحيد الشحن والمالية للتجارة الإلكترونية السعودية'
+                : 'Built to unify shipping and finance for Saudi e-commerce'}
             </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-base font-medium leading-relaxed text-[#475569] sm:text-lg">
+              {isAr
+                ? 'تواجه المتاجر الإلكترونية تشتتاً بين لوحات شركات الشحن، صعوبة مقارنة الأسعار، وتعقيد تسويات الدفع عند الاستلام. جاءت رسالة لتجمع العمليات اللوجستية والمالية في منصة واحدة مصممة لاحتياجات السوق السعودي.'
+                : 'Online stores face fragmentation across carrier portals, manual rate comparisons, and complex COD settlements. RESALA unifies logistics and finance in one platform tailored for the Saudi market.'}
+            </p>
+          </div>
+        </section>
 
-            <div className="mt-6 space-y-4 text-base leading-relaxed text-[var(--shn-ink-secondary)]">
-              <p>
-                {isAr
-                  ? 'انطلقت فكرة رسالة من تحدٍّ يومي يواجه المتاجر الإلكترونية والشركات في المملكة: تعدد شركات الشحن، اختلاف صيغ الأسعار، صعوبة تتبع المرتجعات، وتشابك تسويات الدفع عند الاستلام (COD) في جداول يدوية متفرقة.'
-                  : 'Resala started from a daily operational challenge facing e-commerce merchants in Saudi Arabia: fragmented carrier portals, inconsistent pricing, manual return tracking, and error-prone Cash-on-Delivery (COD) spreadsheets.'}
-              </p>
-              <p>
-                {isAr
-                  ? 'هدفنا بسيط وواضح: تمكين التاجر وفريق العمليات من مقارنة الأسعار، إصدار البوالص، متابعة كل شحنة لحظياً، وضبط المحفظة المالية بالريال السعودي من منصة عربية احترافية واحدة.'
-                  : 'Our mission is straightforward: empower merchants and operations teams to compare rates, issue labels, track every delivery in real time, and reconcile SAR financials from one unified platform.'}
-              </p>
+        {/* Four Principles */}
+        <section className="bg-white py-14 lg:py-20">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              {principles.map((p) => {
+                const Icon = p.icon;
+                return (
+                  <div
+                    key={p.title}
+                    className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 shadow-xs transition-shadow hover:shadow-md"
+                  >
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#064A9B]/10 text-[#064A9B]">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h2 className="mt-4 text-lg font-extrabold text-[#172536]">{p.title}</h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#475569]">{p.description}</p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <h2 className="text-2xl font-bold">
-            {isAr ? 'المبادئ التي نبني عليها' : 'The Principles Guiding Our Platform'}
-          </h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2">
-            {principles.map((item) => {
-              const Icon = item.icon;
-              return (
-                <article
-                  key={item.title}
-                  className="rounded-[var(--shn-radius-lg)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] p-6"
-                >
-                  <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-[var(--shn-radius-md)] border border-[var(--shn-primary-border)] bg-[var(--shn-primary-soft)] text-[var(--shn-primary)]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="text-base font-bold">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--shn-ink-secondary)]">
-                    {item.description}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
-
-          <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[var(--shn-radius-xl)] border border-[var(--shn-primary-border)] bg-[var(--shn-primary-soft)] p-6 sm:p-8">
-            <div>
-              <h3 className="text-xl font-bold">
-                {isAr ? 'ابدأ رحلتك اللوجستية مع رسالة اليوم' : 'Start Your Logistics Journey with Resala'}
-              </h3>
-              <p className="mt-1 text-sm text-[var(--shn-ink-secondary)]">
-                {isAr
-                  ? 'أنشئ حساب متجرك مجاناً أو جرّب حاسبة أسعار الشحن.'
-                  : 'Create your merchant account or try our live shipping rate calculator.'}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
+        {/* Closing CTA */}
+        <section className="bg-[#001C32] py-14 text-white lg:py-16">
+          <div className="mx-auto max-w-[900px] px-4 text-center sm:px-6 lg:px-8">
+            <h2 className="text-2xl font-extrabold sm:text-3xl">
+              {isAr ? 'جاهز لتوحيد عمليات الشحن لمتجرك؟' : 'Ready to unify your store’s shipping operations?'}
+            </h2>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-[var(--shn-radius-md)] bg-[var(--shn-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--shn-primary-hover)]"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#064A9B] px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#053B7D]"
               >
-                <span>{isAr ? 'إنشاء حساب تاجر' : 'Create Merchant Account'}</span>
+                <span>{isAr ? 'ابدأ الآن مجاناً' : 'Get Started Free'}</span>
                 <DirectionalArrow className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/calculator"
-                className="inline-flex items-center gap-2 rounded-[var(--shn-radius-md)] border border-[var(--shn-border-strong)] bg-[var(--shn-bg-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--shn-ink-primary)] hover:bg-[var(--shn-bg-subtle)]"
+                href="/solutions"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/15"
               >
-                <span>{isAr ? 'حاسبة الأسعار' : 'Rate Calculator'}</span>
+                <span>{isAr ? 'استكشف الحلول' : 'Explore Solutions'}</span>
               </Link>
             </div>
           </div>
         </section>
       </main>
 
-      <SiteFooter />
+      <AccreditationsAndFooter />
     </div>
   );
 }
