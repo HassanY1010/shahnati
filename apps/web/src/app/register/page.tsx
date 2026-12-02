@@ -76,7 +76,7 @@ export default function RegisterPage() {
   return (
     <AuthLayout variant="register">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-[#172033]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#172033] sm:text-[26px]">
           {dict.auth.registerTitle}
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-[#667085]">
@@ -213,7 +213,7 @@ export default function RegisterPage() {
       </form>
 
       <div className="mt-6 border-t border-[#E5E7EF] pt-5 text-center">
-        <p className="text-xs text-[#667085]">
+        <p className="text-sm text-[#667085]">
           {isAr ? 'لديك حساب بالفعل؟' : 'Already have an account?'}{' '}
           <Link
             href="/login"

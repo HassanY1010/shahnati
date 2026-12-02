@@ -23,7 +23,7 @@ export function AuthLayout({ variant, children }: AuthLayoutProps) {
       {/* Form Column */}
       <div className="flex min-h-screen flex-col justify-between bg-[#F7F8FC] px-4 py-6 sm:px-8 lg:col-span-7 lg:px-12 xl:px-16">
         {/* Top Bar: Logo + Language Switcher */}
-        <header className="mx-auto flex w-full max-w-[460px] items-center justify-between">
+        <header className="mx-auto flex w-full max-w-[500px] items-center justify-between">
           <Link
             href="/"
             className="group inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BFF]"
@@ -65,14 +65,14 @@ export function AuthLayout({ variant, children }: AuthLayoutProps) {
         </header>
 
         {/* Main Form Container */}
-        <main className="mx-auto my-6 w-full max-w-[460px] sm:my-8">
+        <main className="mx-auto my-6 w-full max-w-[500px] sm:my-8">
           {/* Compact Mobile Brand Strip (visible only below lg) */}
           <div className="mb-4 flex items-center justify-between rounded-xl bg-[#101828] px-4 py-2.5 text-white shadow-sm lg:hidden">
             <span className="text-xs font-semibold text-[#A78BFA]">
               {isAr ? 'بوابة التجار الموحدة' : 'Unified Merchant Portal'}
             </span>
-            <span className="tabular-nums text-[11px] font-medium text-[#98A2B3]">
-              {isAr ? '٢٠+ شركة شحن • ربط فوري' : '20+ Carriers • Instant Sync'}
+            <span className="text-[11px] font-medium text-[#98A2B3]">
+              {isAr ? 'مقارنة أسعار • إصدار بوليصات' : 'Compare Rates • Instant Labels'}
             </span>
           </div>
 
@@ -82,7 +82,7 @@ export function AuthLayout({ variant, children }: AuthLayoutProps) {
         </main>
 
         {/* Subtle Footer */}
-        <footer className="mx-auto flex w-full max-w-[460px] items-center justify-between text-xs text-[#667085]">
+        <footer className="mx-auto flex w-full max-w-[500px] items-center justify-between text-xs text-[#667085]">
           <span>
             {isAr ? '© 2026 منصة رسالة للشحن' : '© 2026 RESALA Shipping'}
           </span>

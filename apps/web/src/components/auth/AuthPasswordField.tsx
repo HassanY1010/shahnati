@@ -43,7 +43,7 @@ export const AuthPasswordField = React.forwardRef<HTMLInputElement, AuthPassword
 
     return (
       <div className="space-y-1.5">
-        <label htmlFor={id} className="block text-[13px] font-semibold text-[#172033]">
+        <label htmlFor={id} className="block text-sm font-semibold text-[#172033]">
           {label}
           {required ? (
             <span className="ms-1 text-[#DC4545]" aria-hidden="true">
@@ -60,7 +60,7 @@ export const AuthPasswordField = React.forwardRef<HTMLInputElement, AuthPassword
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy}
             required={required}
-            className={`h-11 w-full rounded-xl border bg-white pe-11 ps-3.5 text-sm text-[#172033] placeholder:text-[#98A2B3] transition-all duration-150 focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F7F8FC] disabled:text-[#667085] ${
+            className={`h-11 w-full rounded-xl border bg-white pe-11 ps-3.5 text-sm text-[#172033] placeholder:text-[#667085]/70 transition-all duration-150 focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F7F8FC] disabled:text-[#667085] ${
               error
                 ? 'border-[#DC4545] focus:border-[#DC4545] focus:ring-4 focus:ring-[#DC4545]/12'
                 : 'border-[#E5E7EF] hover:border-[#CBD5E1] focus:border-[#635BFF] focus:ring-4 focus:ring-[#635BFF]/12'

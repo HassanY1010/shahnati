@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { PackageCheck, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { FileCheck2, MapPin, PackageCheck, Scale, ShieldCheck, Sparkles, Truck } from 'lucide-react';
 import { useLocale } from '@/components/layout/LocaleProvider';
 
 interface AuthBrandPanelProps {
@@ -20,8 +20,8 @@ export function AuthBrandPanel({ variant }: AuthBrandPanelProps) {
             ? 'تحكم كامل في شحناتك وتسوياتك المالية'
             : 'Complete control over your shipments & COD settlements',
           subtitle: isAr
-            ? 'قارن أسعار أكثر من ٢٠ شركة شحن، أصدر البوليصات فورياً، وتابع كل طلب لحظياً من لوحة واحدة.'
-            : 'Compare 20+ carriers in real time, issue shipping labels instantly, and track every order from one workspace.',
+            ? 'قارن أسعار شركات الشحن، أصدر البوليصات فورياً، وتابع كل طلب لحظياً من لوحة واحدة.'
+            : 'Compare carrier rates in real time, issue shipping labels instantly, and track every order from one workspace.',
         }
       : {
           badge: isAr ? 'ابدأ خلال دقيقتين' : 'Get started in 2 minutes',
@@ -119,19 +119,19 @@ export function AuthBrandPanel({ variant }: AuthBrandPanelProps) {
           </svg>
         </div>
 
-        {/* Bottom Metrics */}
-        <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-4 text-center">
-          <div className="rounded-xl bg-white/5 px-2 py-2.5">
-            <p className="tabular-nums text-sm font-bold text-white">20+</p>
-            <p className="mt-0.5 text-[11px] text-[#98A2B3]">{isAr ? 'شركة شحن' : 'Carriers'}</p>
+        {/* Bottom Illustrative Capability Pills (no unverified metrics) */}
+        <div className="grid grid-cols-3 gap-2.5 border-t border-white/10 pt-4 text-center">
+          <div className="flex flex-col items-center gap-1.5 rounded-xl bg-white/5 px-2 py-2.5">
+            <Scale className="h-4 w-4 text-[#A78BFA]" aria-hidden="true" />
+            <p className="text-[11px] font-medium text-[#E5E7EF]">{isAr ? 'مقارنة فورية' : 'Rate Compare'}</p>
           </div>
-          <div className="rounded-xl bg-white/5 px-2 py-2.5">
-            <p className="tabular-nums text-sm font-bold text-[#A78BFA]">18.50 SAR</p>
-            <p className="mt-0.5 text-[11px] text-[#98A2B3]">{isAr ? 'أقل سعر' : 'Best Rate'}</p>
+          <div className="flex flex-col items-center gap-1.5 rounded-xl bg-white/5 px-2 py-2.5">
+            <FileCheck2 className="h-4 w-4 text-[#635BFF]" aria-hidden="true" />
+            <p className="text-[11px] font-medium text-[#E5E7EF]">{isAr ? 'إصدار بوليصات' : 'Instant Labels'}</p>
           </div>
-          <div className="rounded-xl bg-white/5 px-2 py-2.5">
-            <p className="tabular-nums text-sm font-bold text-[#4ADE80]">99.9%</p>
-            <p className="mt-0.5 text-[11px] text-[#98A2B3]">{isAr ? 'استقرار النظام' : 'Uptime'}</p>
+          <div className="flex flex-col items-center gap-1.5 rounded-xl bg-white/5 px-2 py-2.5">
+            <MapPin className="h-4 w-4 text-[#4ADE80]" aria-hidden="true" />
+            <p className="text-[11px] font-medium text-[#E5E7EF]">{isAr ? 'تتبع لحظي' : 'Live Tracking'}</p>
           </div>
         </div>
       </div>
