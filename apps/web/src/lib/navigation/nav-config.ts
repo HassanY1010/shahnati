@@ -250,6 +250,105 @@ export const NAV_ITEMS: NavItemConfig[] = [
 
 export const NAV_GROUPS: NavGroupKey[] = ['operations', 'logistics', 'financeAndAdmin', 'support'];
 
+export interface SidebarSectionConfig {
+  id: string;
+  labelAr: string;
+  labelEn: string;
+  href?: string;
+  icon: LucideIcon;
+  requiredPermissions?: string[];
+  children?: Array<{
+    id: string;
+    labelAr: string;
+    labelEn: string;
+    href: string;
+    icon: LucideIcon;
+    requiredPermissions?: string[];
+  }>;
+}
+
+export const TREEK_SIDEBAR_SECTIONS: SidebarSectionConfig[] = [
+  { id: 'home', labelAr: 'الرئيسية', labelEn: 'Home', href: '/dashboard', icon: LayoutDashboard },
+  {
+    id: 'shipments',
+    labelAr: 'الشحنات',
+    labelEn: 'Shipments',
+    href: '/dashboard/shipments',
+    icon: Package,
+    requiredPermissions: ['shipments:read'],
+  },
+  {
+    id: 'rates',
+    labelAr: 'حاسبة الأسعار',
+    labelEn: 'Rate Calculator',
+    href: '/dashboard/rates',
+    icon: Calculator,
+    requiredPermissions: ['rates:quote', 'rates:read'],
+  },
+  {
+    id: 'reports',
+    labelAr: 'التقارير',
+    labelEn: 'Reports',
+    href: '/dashboard/reports',
+    icon: BarChart3,
+    requiredPermissions: ['reports:read'],
+  },
+  {
+    id: 'stores',
+    labelAr: 'قنوات البيع',
+    labelEn: 'Sales Channels',
+    href: '/dashboard/stores',
+    icon: Store,
+    requiredPermissions: ['stores:read'],
+  },
+  {
+    id: 'carriers',
+    labelAr: 'شركات الشحن',
+    labelEn: 'Carriers',
+    href: '/dashboard/carriers',
+    icon: Truck,
+    requiredPermissions: ['carriers:read'],
+  },
+  {
+    id: 'warehouses',
+    labelAr: 'المستودعات',
+    labelEn: 'Warehouses',
+    href: '/dashboard/warehouses',
+    icon: Warehouse,
+  },
+  {
+    id: 'inventory-group',
+    labelAr: 'المخزون',
+    labelEn: 'Inventory',
+    icon: Boxes,
+    children: [
+      { id: 'products', labelAr: 'المنتجات', labelEn: 'Products', href: '/dashboard/products', icon: Tag },
+      { id: 'boxes', labelAr: 'الصناديق', labelEn: 'Boxes', href: '/dashboard/boxes', icon: Box },
+      { id: 'inventory', labelAr: 'جرد المخزون', labelEn: 'Stock', href: '/dashboard/inventory', icon: Boxes },
+    ],
+  },
+  { id: 'automation', labelAr: 'الأتمتة', labelEn: 'Automation', href: '/dashboard/automation', icon: Zap },
+  {
+    id: 'finance-group',
+    labelAr: 'المالية',
+    labelEn: 'Finance',
+    icon: Wallet,
+    children: [
+      {
+        id: 'codWallet',
+        labelAr: 'محفظة الدفع عند الاستلام',
+        labelEn: 'COD Wallet',
+        href: '/dashboard/finance',
+        icon: Wallet,
+        requiredPermissions: ['finance:read'],
+      },
+      { id: 'loyalty', labelAr: 'نقاط الولاء', labelEn: 'Loyalty Points', href: '/dashboard/loyalty', icon: Award },
+    ],
+  },
+  { id: 'tickets', labelAr: 'التذاكر', labelEn: 'Tickets', href: '/dashboard/tickets', icon: MessageSquare },
+  { id: 'help', labelAr: 'دليل الاستخدام', labelEn: 'User Guide', href: '/dashboard/help', icon: HelpCircle },
+];
+
 export const ADMIN_NAV_ITEMS: AdminNavItemConfig[] = [
   {
     key: 'overview',

@@ -118,6 +118,7 @@ export default function LoginPage() {
           label={dict.auth.emailLabel}
           placeholder="merchant@store.sa"
           autoComplete="email"
+          autoFocus
           dir="ltr"
           className={isAr ? 'text-right' : 'text-left'}
           error={

@@ -33,8 +33,15 @@ export const AuthPasswordField = React.forwardRef<HTMLInputElement, AuthPassword
     ref
   ) {
     const [visible, setVisible] = useState(false);
+    const [capsLockOn, setCapsLockOn] = useState(false);
     const { locale } = useLocale();
     const isAr = locale === 'ar';
+
+    const handleKeyEvent = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (typeof e.getModifierState === 'function') {
+        setCapsLockOn(e.getModifierState('CapsLock'));
+      }
+    };
 
     const errorId = `${id}-error`;
     const hintId = `${id}-hint`;
@@ -57,6 +64,8 @@ export const AuthPasswordField = React.forwardRef<HTMLInputElement, AuthPassword
             ref={ref}
             id={id}
             type={visible ? 'text' : 'password'}
+            onKeyDown={handleKeyEvent}
+            onKeyUp={handleKeyEvent}
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy}
             required={required}
@@ -102,6 +111,12 @@ export const AuthPasswordField = React.forwardRef<HTMLInputElement, AuthPassword
               {isAr ? `قوة كلمة المرور: ${strength.labelAr}` : `Password strength: ${strength.labelEn}`}
             </p>
           </div>
+        ) : null}
+
+        {capsLockOn ? (
+          <p className="text-[11px] font-medium text-amber-600">
+            {isAr ? 'تنبيه: مفتاح الأحرف الكبيرة (Caps Lock) مفعّل' : 'Caps Lock is on'}
+          </p>
         ) : null}
 
         {error ? (

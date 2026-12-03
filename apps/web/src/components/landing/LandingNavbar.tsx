@@ -54,7 +54,6 @@ const NAV_LINKS = [
   { href: '/calculator', label: 'حاسبة الأسعار' },
   { href: '/about', label: 'قصتنا' },
   { href: '/track', label: 'تتبع شحنتك' },
-  { href: '#blog', label: 'المدونة' },
 ];
 
 export function LandingNavbar() {

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Mail, MessageCircle, Phone } from 'lucide-react';
 import { LandingLogo } from './LandingNavbar';
@@ -16,9 +17,11 @@ export function AccreditationsAndFooter() {
           </h3>
 
           <div className="mt-6 flex justify-center">
-            <img
+            <Image
               src="/landing/accreditations-bar.png"
               alt="الاعتمادات والتراخيص الرسمية"
+              width={900}
+              height={96}
               className="max-h-24 w-auto object-contain"
             />
           </div>

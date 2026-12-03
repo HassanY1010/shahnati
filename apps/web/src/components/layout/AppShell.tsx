@@ -22,12 +22,12 @@ import { logoutSession } from '@/lib/api-client';
 import {
   getActiveMembership,
   getActiveTenantRoleCode,
+  hasTenantPermission,
   isPlatformAdmin,
 } from '@/lib/auth/permissions';
 import {
-  getAuthorizedTenantNavItems,
   isDashboardPathAuthorized,
-  NAV_GROUPS,
+  TREEK_SIDEBAR_SECTIONS,
 } from '@/lib/navigation/nav-config';
 import { cn } from '@/lib/utils/cn';
 import { useAuthStore } from '@/stores/auth.store';
@@ -37,17 +37,20 @@ import { useLocale } from './LocaleProvider';
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { dict, dir, toggleLocale } = useLocale();
+  const { dict, locale, dir, toggleLocale } = useLocale();
   const user = useAuthStore((s) => s.user);
   const activeMerchantId = useAuthStore((s) => s.activeMerchantId);
   const setActiveMerchantId = useAuthStore((s) => s.setActiveMerchantId);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    'inventory-group': true,
+    'finance-group': true,
+  });
 
   const activeMembership = getActiveMembership(user, activeMerchantId);
   const activeRoleCode = getActiveTenantRoleCode(user, activeMerchantId);
   const userIsPlatformAdmin = isPlatformAdmin(user);
-  const authorizedItems = getAuthorizedTenantNavItems(user, activeMerchantId);
   const isAuthorizedForCurrentPath = isDashboardPathAuthorized(pathname, user, activeMerchantId);
 
   const displayName = user?.fullName ?? dict.accountMenu.previewUser;
@@ -84,48 +87,95 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const CollapseIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   const renderNavLinks = (isMobile: boolean) => (
-    <nav aria-label="Main navigation" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-      {NAV_GROUPS.map((groupKey) => {
-        const items = authorizedItems.filter((item) => item.group === groupKey);
-        if (items.length === 0) return null;
+    <nav aria-label="Main navigation" className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4">
+      {TREEK_SIDEBAR_SECTIONS.map((section) => {
+        if (section.requiredPermissions && !hasTenantPermission(user, activeMerchantId, section.requiredPermissions)) {
+          return null;
+        }
+        const Icon = section.icon;
+        const label = locale === 'ar' ? section.labelAr : section.labelEn;
+
+        if (section.children && section.children.length > 0) {
+          const visibleChildren = section.children.filter(
+            (c) => !c.requiredPermissions || hasTenantPermission(user, activeMerchantId, c.requiredPermissions),
+          );
+          if (visibleChildren.length === 0) return null;
+          const isOpen = Boolean(openGroups[section.id]);
+
+          return (
+            <div key={section.id} className="space-y-1">
+              <button
+                type="button"
+                onClick={() => setOpenGroups((prev) => ({ ...prev, [section.id]: !prev[section.id] }))}
+                aria-expanded={isOpen}
+                className="flex w-full items-center justify-between rounded-[var(--shn-radius-md)] px-2.5 py-2 text-sm font-semibold text-[var(--shn-ink-secondary)] transition-colors hover:bg-[var(--shn-bg-subtle)] hover:text-[var(--shn-ink-primary)]"
+              >
+                <span className="flex items-center gap-3">
+                  <Icon className="h-4 w-4 shrink-0 text-[var(--shn-ink-muted)]" aria-hidden="true" />
+                  {!collapsed || isMobile ? <span className="truncate">{label}</span> : null}
+                </span>
+                {!collapsed || isMobile ? (
+                  <ChevronDown
+                    className={cn('h-3.5 w-3.5 transition-transform', isOpen ? 'rotate-180' : '')}
+                    aria-hidden="true"
+                  />
+                ) : null}
+              </button>
+              {isOpen && (!collapsed || isMobile) ? (
+                <div className="space-y-1 ps-6">
+                  {visibleChildren.map((child) => {
+                    const ChildIcon = child.icon;
+                    const isChildActive = pathname === child.href || pathname.startsWith(`${child.href}/`);
+                    const childLabel = locale === 'ar' ? child.labelAr : child.labelEn;
+                    return (
+                      <Link
+                        key={child.id}
+                        href={child.href}
+                        onClick={() => isMobile && setMobileOpen(false)}
+                        className={cn(
+                          'flex items-center gap-2.5 rounded-[var(--shn-radius-md)] px-2.5 py-1.5 text-xs font-medium transition-colors',
+                          isChildActive
+                            ? 'bg-[#064A9B]/10 font-bold text-[#064A9B]'
+                            : 'text-[var(--shn-ink-secondary)] hover:bg-[var(--shn-bg-subtle)] hover:text-[var(--shn-ink-primary)]',
+                        )}
+                      >
+                        <ChildIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{childLabel}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          );
+        }
+
+        const isActive =
+          section.href === '/dashboard'
+            ? pathname === '/dashboard'
+            : Boolean(section.href && (pathname === section.href || pathname.startsWith(`${section.href}/`)));
 
         return (
-          <div key={groupKey} className="space-y-1">
-            {!collapsed || isMobile ? (
-              <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--shn-ink-muted)]">
-                {dict.nav.groups[groupKey]}
-              </p>
-            ) : (
-              <div className="mx-2 border-t border-[var(--shn-border)] pt-2" />
+          <Link
+            key={section.id}
+            href={section.href ?? '/dashboard'}
+            onClick={() => isMobile && setMobileOpen(false)}
+            aria-current={isActive ? 'page' : undefined}
+            title={collapsed && !isMobile ? label : undefined}
+            className={cn(
+              'flex items-center gap-3 rounded-[var(--shn-radius-md)] px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:shadow-[var(--shn-focus-ring)]',
+              isActive
+                ? 'bg-[#064A9B] font-semibold text-white shadow-2xs'
+                : 'text-[var(--shn-ink-secondary)] hover:bg-[var(--shn-bg-subtle)] hover:text-[var(--shn-ink-primary)]',
+              collapsed && !isMobile && 'justify-center px-2',
             )}
-            {items.map((item) => {
-              const Icon = item.icon;
-              const isActive =
-                item.href === '/dashboard'
-                  ? pathname === '/dashboard'
-                  : pathname.startsWith(item.href);
-
-              return (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  title={collapsed && !isMobile ? dict.nav.items[item.key].label : undefined}
-                  className={cn(
-                    'flex items-center gap-3 rounded-[var(--shn-radius-md)] px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:shadow-[var(--shn-focus-ring)]',
-                    isActive
-                      ? 'bg-[var(--shn-primary-soft)] text-[var(--shn-primary)] font-semibold'
-                      : 'text-[var(--shn-ink-secondary)] hover:bg-[var(--shn-bg-subtle)] hover:text-[var(--shn-ink-primary)]',
-                    collapsed && !isMobile && 'justify-center px-2',
-                  )}
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {!collapsed || isMobile ? (
-                    <span className="truncate">{dict.nav.items[item.key].label}</span>
-                  ) : null}
-                </Link>
-              );
-            })}
-          </div>
+          >
+            <Icon
+              className={cn('h-4 w-4 shrink-0', isActive ? 'text-white' : 'text-[var(--shn-ink-muted)]')}
+              aria-hidden="true"
+            />
+            {!collapsed || isMobile ? <span className="truncate">{label}</span> : null}
+          </Link>
         );
       })}
     </nav>
@@ -326,7 +376,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <span>{dict.accountMenu.platformAdminLink}</span>
                     </Link>
                   ) : null}
-                  {authorizedItems.some((i) => i.key === 'settings') ? (
+                  {hasTenantPermission(user, activeMerchantId, 'tenant:update') ? (
                     <Link
                       href="/dashboard/settings/merchant"
                       onClick={close}

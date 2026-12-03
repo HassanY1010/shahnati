@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowLeftRight,
@@ -136,9 +137,11 @@ export function ShippingCompaniesSection() {
           </div>
 
           <div className="relative min-w-0 lg:col-span-6">
-            <img
+            <Image
               src="/landing/shipping-mockup.png"
               alt="لوحة إدارة شركات الشحن في رسالة"
+              width={720}
+              height={540}
               className="block h-auto w-full rounded-2xl object-contain"
             />
           </div>
