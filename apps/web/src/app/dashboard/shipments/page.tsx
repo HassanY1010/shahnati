@@ -227,7 +227,7 @@ export default function ShipmentsListPage() {
       <Card>
         <CardContent className="pt-6 space-y-4">
           {/* Interactive Status Tabs */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-[#E2E8F0] pb-3">
+          <div className="flex flex-wrap items-center gap-2 border-b border-[var(--shn-border)] pb-3">
             {(['', 'DRAFT', 'BOOKED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'DELIVERY_FAILED', 'CANCELLED'] as const).map(
               (st) => {
                 const active = statusFilter === st;
@@ -240,10 +240,10 @@ export default function ShipmentsListPage() {
                       setStatusFilter(st);
                       setPage(1);
                     }}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`rounded-[var(--shn-radius-md)] px-3.5 py-2 text-xs font-semibold transition-colors ${
                       active
-                        ? 'bg-[#064A9B] text-white shadow-2xs'
-                        : 'bg-[#F8FAFC] text-[#475569] hover:bg-[#EFF5FA] hover:text-[#172536]'
+                        ? 'bg-[var(--shn-primary)] text-[var(--shn-ink-inverse)] shadow-[var(--shn-shadow-xs)]'
+                        : 'bg-[var(--shn-bg-canvas)] text-[var(--shn-ink-secondary)] hover:bg-[var(--shn-bg-subtle)] hover:text-[var(--shn-ink-primary)]'
                     }`}
                   >
                     {label}

@@ -22,7 +22,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         <select
           ref={ref}
           className={cn(
-            'h-10 w-full appearance-none rounded-[var(--shn-radius-md)] border bg-[var(--shn-bg-surface)] ps-3 pe-9 text-sm text-[var(--shn-ink-primary)] transition-colors focus-visible:outline-none focus-visible:shadow-[var(--shn-focus-ring)] disabled:cursor-not-allowed disabled:bg-[var(--shn-bg-subtle)] disabled:opacity-60',
+            'h-11 w-full appearance-none rounded-[var(--shn-radius-md)] border bg-[var(--shn-bg-surface)] ps-3.5 pe-9 text-sm text-[var(--shn-ink-primary)] transition-colors focus-visible:outline-none focus-visible:shadow-[var(--shn-focus-ring)] disabled:cursor-not-allowed disabled:bg-[var(--shn-bg-subtle)] disabled:opacity-60',
             hasError
               ? 'border-[var(--shn-danger)]'
               : 'border-[var(--shn-border-strong)] hover:border-[var(--shn-ink-muted)]',

@@ -317,13 +317,13 @@ export default function NewShipmentPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Paperclip className="h-4 w-4 text-[#064A9B]" />
+              <Paperclip className="h-4 w-4 text-[var(--shn-primary)]" />
               مرفقات الشحنة
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <label className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 p-6 text-center cursor-pointer hover:border-[#064A9B] transition">
-              <Upload className="h-5 w-5 text-[#064A9B]" />
+            <label className="flex flex-col items-center justify-center gap-2 rounded-[var(--shn-radius-md)] border-2 border-dashed border-[var(--shn-border)] p-6 text-center cursor-pointer hover:border-[var(--shn-primary)] transition">
+              <Upload className="h-5 w-5 text-[var(--shn-primary)]" />
               <span className="text-sm font-medium text-slate-700">
                 اختر ملفات لإرفاقها بالشحنة (صور، PDF، مستندات حتى 10 ميجابايت)
               </span>

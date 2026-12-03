@@ -1,54 +1,54 @@
 :root {
   /* Resala Brand & Surface Tokens */
-  --shn-bg-canvas: #f8fafc;
+  --shn-bg-canvas: #f4f8fc;
   --shn-bg-surface: #ffffff;
-  --shn-bg-subtle: #f1f5f9;
+  --shn-bg-subtle: #eff5fa;
   --shn-bg-elevated: #ffffff;
   --shn-border: #e2e8f0;
   --shn-border-strong: #cbd5e1;
 
   /* Ink / Typography */
-  --shn-ink-primary: #0f172a;
+  --shn-ink-primary: #172536;
   --shn-ink-secondary: #475569;
   --shn-ink-muted: #64748b;
   --shn-ink-inverse: #ffffff;
 
-  /* Primary Brand Accent (Deep Operational Teal) */
-  --shn-primary: #0f766e;
-  --shn-primary-hover: #115e59;
-  --shn-primary-active: #134e4a;
-  --shn-primary-soft: #f0fdfa;
-  --shn-primary-border: #99f6e4;
+  /* Primary Brand Accent (Resala Royal Blue) */
+  --shn-primary: #064a9b;
+  --shn-primary-hover: #053b7d;
+  --shn-primary-active: #042e63;
+  --shn-primary-soft: #eff5fa;
+  --shn-primary-border: #bfdbfe;
 
-  /* Secondary Brand Neutral (Slate Navy) */
-  --shn-secondary: #1e293b;
-  --shn-secondary-hover: #0f172a;
+  /* Secondary Brand Accent (Resala Emerald) */
+  --shn-secondary: #20c879;
+  --shn-secondary-hover: #18b068;
 
   /* Functional Status Colors */
-  --shn-success: #15803d;
-  --shn-success-bg: #dcfce7;
-  --shn-success-border: #bbf7d0;
+  --shn-success: #047857;
+  --shn-success-bg: #ecfdf5;
+  --shn-success-border: #a7f3d0;
   --shn-warning: #b45309;
   --shn-warning-bg: #fef3c7;
   --shn-warning-border: #fde68a;
-  --shn-danger: #b91c1c;
+  --shn-danger: #dc2626;
   --shn-danger-bg: #fee2e2;
   --shn-danger-border: #fecaca;
-  --shn-info: #0369a1;
-  --shn-info-bg: #e0f2fe;
-  --shn-info-border: #bae6fd;
+  --shn-info: #064a9b;
+  --shn-info-bg: #eff5fa;
+  --shn-info-border: #bfdbfe;
 
   /* Focus Ring */
-  --shn-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #0f766e;
+  --shn-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #064a9b;
 
   /* Radius & Elevation */
-  --shn-radius-sm: 4px;
-  --shn-radius-md: 6px;
-  --shn-radius-lg: 8px;
-  --shn-radius-xl: 12px;
-  --shn-shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.04);
-  --shn-shadow-sm: 0 1px 3px 0 rgb(15 23 42 / 0.08), 0 1px 2px -1px rgb(15 23 42 / 0.04);
-  --shn-shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 6px -2px rgb(15 23 42 / 0.04);
+  --shn-radius-sm: 6px;
+  --shn-radius-md: 12px;
+  --shn-radius-lg: 16px;
+  --shn-radius-xl: 16px;
+  --shn-shadow-xs: 0 1px 2px 0 rgb(23 37 54 / 0.04);
+  --shn-shadow-sm: 0 4px 14px -2px rgb(23 37 54 / 0.06), 0 1px 3px 0 rgb(23 37 54 / 0.04);
+  --shn-shadow-md: 0 10px 25px -4px rgb(23 37 54 / 0.08), 0 4px 10px -2px rgb(23 37 54 / 0.04);
 
   /* Layout Dimensions */
   --shn-sidebar-width: 260px;

@@ -41,7 +41,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen font-['Cairo','Inter',sans-serif]">
+      <body className="min-h-screen font-['IBM_Plex_Sans_Arabic','Inter',sans-serif]">
         <LocaleProvider>
           <ToastProvider>{children}</ToastProvider>
         </LocaleProvider>

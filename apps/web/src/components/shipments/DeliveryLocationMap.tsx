@@ -128,7 +128,7 @@ export function DeliveryLocationMap({
                 );
               });
             }}
-            className="text-[#064A9B] hover:underline font-medium"
+            className="text-[var(--shn-primary)] hover:underline font-medium"
           >
             استخدام موقعي الحالي
           </button>
