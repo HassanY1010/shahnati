@@ -54,7 +54,7 @@ export default function DashboardHomePage() {
     setError(null);
     try {
       const ov = canViewAnalytics
-        ? await apiFetch<MerchantOverviewResponse>('/analytics/merchant/overview')
+        ? await apiFetch<MerchantOverviewResponse>('/analytics/overview')
         : null;
       setOverview(ov);
     } catch (err) {
