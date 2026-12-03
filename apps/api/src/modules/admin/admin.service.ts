@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -7,6 +8,7 @@ import {
 import type { MerchantStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.module';
+import { PERMISSIONS, ROLE_DEFINITIONS } from '../auth/rbac-definitions';
 import type {
   AdminAuditQueryDto,
   AdminMerchantsQueryDto,
@@ -349,5 +351,58 @@ export class AdminService {
       limit: query.limit,
       totalPages: Math.max(1, Math.ceil(total / query.limit)),
     };
+  }
+
+  private isSeeding = false;
+
+  async seedPermissions(platformRoles: string[]) {
+    if (!platformRoles.includes('SUPER_ADMIN')) {
+      throw new ForbiddenException('Only SUPER_ADMIN can run permission seeding');
+    }
+    if (this.isSeeding) {
+      throw new ConflictException('Permission seeding is already in progress');
+    }
+
+    this.isSeeding = true;
+    try {
+      const merchantDef = ROLE_DEFINITIONS.find((r) => r.code === 'MERCHANT');
+      if (!merchantDef) {
+        return { ok: false, message: 'MERCHANT definition missing' };
+      }
+
+      const merchantRole = await this.prisma.role.findUnique({ where: { code: 'MERCHANT' } });
+      if (!merchantRole) {
+        return { ok: false, message: 'MERCHANT role not found' };
+      }
+
+      const permMap = new Map(PERMISSIONS.map((p) => [p.code, p]));
+      let synced = 0;
+
+      for (const code of merchantDef.permissions) {
+        const def = permMap.get(code);
+        if (!def) continue;
+
+        const perm = await this.prisma.permission.upsert({
+          where: { code: def.code },
+          update: { module: def.module, description: def.description },
+          create: def,
+        });
+        await this.prisma.rolePermission.upsert({
+          where: { roleId_permissionId: { roleId: merchantRole.id, permissionId: perm.id } },
+          update: {},
+          create: { roleId: merchantRole.id, permissionId: perm.id },
+        });
+        synced++;
+      }
+
+      return {
+        ok: true,
+        role: 'MERCHANT',
+        permissionsSynced: synced,
+        expectedCount: merchantDef.permissions.length,
+      };
+    } finally {
+      this.isSeeding = false;
+    }
   }
 }

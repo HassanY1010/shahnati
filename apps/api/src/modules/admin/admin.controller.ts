@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  Post,
   ParseUUIDPipe,
   Patch,
   Query,
@@ -87,5 +88,12 @@ export class AdminController {
   @ApiOperation({ summary: 'Query platform audit logs' })
   async listAuditLogs(@Query() query: AdminAuditQueryDto) {
     return this.adminService.listAuditLogs(query);
+  }
+
+  @Post('seed-permissions')
+  @Permissions('admin:platform:manage')
+  @ApiOperation({ summary: 'Seed missing MERCHANT permissions (SUPER_ADMIN only)' })
+  async seedPermissions(@CurrentUser() actor: RequestUser) {
+    return this.adminService.seedPermissions(actor.platformRoles);
   }
 }
