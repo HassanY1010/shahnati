@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Package, Plus, RefreshCw, Search } from 'lucide-react';
+import { Download, Package, Plus, RefreshCw, Search } from 'lucide-react';
 import type { PaginatedResponse, ShipmentDto, ShipmentStatusType } from '@shahnati/shared';
 import { SimpleBarChart } from '@/components/charts/AnalyticsCharts';
 import { useLocale } from '@/components/layout/LocaleProvider';
@@ -150,6 +150,39 @@ export default function ShipmentsListPage() {
         description={t.subtitle}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!shipments.length}
+              onClick={() => {
+                if (!shipments.length) return;
+                const headers = ['رقم الشحنة', 'رقم التتبع', 'الحالة', 'الناقل', 'التكلفة', 'العملة', 'تاريخ الإنشاء'];
+                const rows = shipments.map((item) => [
+                  item.internalShipmentNumber,
+                  item.trackingNumber ?? '',
+                  item.shipmentStatus,
+                  item.carrier?.nameAr || item.carrier?.nameEn || '',
+                  item.shippingCost,
+                  item.currency,
+                  item.createdAt,
+                ]);
+                const csv =
+                  '\uFEFF' +
+                  [headers, ...rows]
+                    .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+                    .join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `shipments-${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+            >
+              <Download className="h-4 w-4" />
+              <span>تصدير CSV</span>
+            </Button>
             <Button variant="outline" size="sm" onClick={handleSyncOrders} disabled={syncing}>
               <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
               <span>{t.syncOrdersBtn}</span>
