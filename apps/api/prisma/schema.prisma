@@ -838,6 +838,8 @@ model Shipment {
   isDemo                 Boolean        @default(false) @map("is_demo")
   pickupAddress          Json           @map("pickup_address")
   deliveryAddress        Json           @map("delivery_address")
+  deliveryLatitude       Float?         @map("delivery_latitude")
+  deliveryLongitude      Float?         @map("delivery_longitude")
   packageSnapshot        Json           @map("package_snapshot")
   idempotencyKey         String?        @map("idempotency_key")
   bookingIdempotencyKey  String?        @map("booking_idempotency_key")
@@ -860,6 +862,7 @@ model Shipment {
   trackingEvents   TrackingEvent[]
   trackingSyncJobs TrackingSyncJob[]
   returns          ReturnRequest[]
+  attachments      ShipmentAttachment[]
 
   @@unique([merchantId, idempotencyKey])
   @@unique([carrierId, trackingNumber])
@@ -867,6 +870,24 @@ model Shipment {
   @@index([merchantId, orderId])
   @@index([carrierId, carrierReference])
   @@map("shipments")
+}
+
+model ShipmentAttachment {
+  id               String   @id @default(uuid()) @db.Uuid
+  shipmentId       String   @map("shipment_id") @db.Uuid
+  merchantId       String   @map("merchant_id") @db.Uuid
+  fileName         String   @map("file_name")
+  mimeType         String   @map("mime_type")
+  fileSize         Int      @map("file_size")
+  storagePath      String   @map("storage_path")
+  uploadedByUserId String?  @map("uploaded_by_user_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId])
+  @@index([merchantId, shipmentId])
+  @@map("shipment_attachments")
 }
 
 model ShipmentItem {

@@ -76,7 +76,7 @@ export async function logoutSession(): Promise<void> {
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const makeRequest = async (token: string | null): Promise<Response> => {
     const headers = new Headers(init.headers);
-    if (!headers.has('Content-Type') && init.body) {
+    if (!headers.has('Content-Type') && init.body && !(init.body instanceof FormData)) {
       headers.set('Content-Type', 'application/json');
     }
     if (token) {

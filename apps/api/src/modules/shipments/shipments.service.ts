@@ -36,6 +36,7 @@ import type {
   CancelShipmentDto,
   CreateShipmentDto,
   ListShipmentsQueryDto,
+  UpdateDeliveryLocationDto,
 } from './dto/shipment.dto';
 import { ShipmentLabelService } from './shipment-label.service';
 import { ShipmentLifecycleService } from './shipment-lifecycle.service';
@@ -282,6 +283,8 @@ export class ShipmentsService implements OnModuleInit, OnModuleDestroy {
           isDemo: quote.isDemo,
           pickupAddress: dto.pickupAddress as unknown as Prisma.InputJsonValue,
           deliveryAddress: dto.deliveryAddress as unknown as Prisma.InputJsonValue,
+          deliveryLatitude: dto.deliveryAddress.latitude ?? null,
+          deliveryLongitude: dto.deliveryAddress.longitude ?? null,
           packageSnapshot: {
             actualWeightKg: quote.actualWeightKg.toString(),
             volumetricWeightKg: quote.volumetricWeightKg.toString(),
@@ -986,6 +989,7 @@ export class ShipmentsService implements OnModuleInit, OnModuleDestroy {
         label: true,
         operations: { orderBy: { createdAt: 'desc' } },
         statusHistory: { orderBy: { createdAt: 'desc' } },
+        attachments: { orderBy: { createdAt: 'desc' } },
       },
     });
     if (!shipment) {
@@ -1007,5 +1011,155 @@ export class ShipmentsService implements OnModuleInit, OnModuleDestroy {
       where: { shipmentId: shipment.id },
       orderBy: { createdAt: 'asc' },
     });
+  }
+
+  async updateDeliveryLocation(shipmentId: string, dto: UpdateDeliveryLocationDto) {
+    const tenant = requireTenantContext();
+    const shipment = await this.prisma.shipment.findFirst({
+      where: { id: shipmentId, merchantId: tenant.merchantId },
+      select: { id: true, shipmentStatus: true, deliveryAddress: true },
+    });
+    if (!shipment) {
+      throw new NotFoundException('Shipment not found');
+    }
+    const editableStatuses: ShipmentStatus[] = [ShipmentStatus.DRAFT, ShipmentStatus.BOOKED];
+    if (!editableStatuses.includes(shipment.shipmentStatus)) {
+      throw new BadRequestException(
+        'Cannot update delivery location after shipment is in transit, delivered, or cancelled',
+      );
+    }
+
+    const currentDelivery =
+      shipment.deliveryAddress && typeof shipment.deliveryAddress === 'object'
+        ? (shipment.deliveryAddress as Record<string, unknown>)
+        : {};
+
+    return this.prisma.shipment.update({
+      where: { id: shipment.id },
+      data: {
+        deliveryLatitude: dto.latitude,
+        deliveryLongitude: dto.longitude,
+        deliveryAddress: {
+          ...currentDelivery,
+          latitude: dto.latitude,
+          longitude: dto.longitude,
+        } as Prisma.InputJsonValue,
+      },
+      select: {
+        id: true,
+        deliveryLatitude: true,
+        deliveryLongitude: true,
+        deliveryAddress: true,
+      },
+    });
+  }
+
+  private static readonly ALLOWED_ATTACHMENT_MIME_TYPES = new Set([
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'application/pdf',
+    'text/plain',
+    'text/csv',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ]);
+  private static readonly MAX_ATTACHMENT_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+
+  async listAttachments(shipmentId: string) {
+    const tenant = requireTenantContext();
+    const shipment = await this.prisma.shipment.findFirst({
+      where: { id: shipmentId, merchantId: tenant.merchantId },
+      select: { id: true },
+    });
+    if (!shipment) {
+      throw new NotFoundException('Shipment not found');
+    }
+    return this.prisma.shipmentAttachment.findMany({
+      where: { shipmentId: shipment.id, merchantId: tenant.merchantId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async uploadAttachment(
+    shipmentId: string,
+    file: { originalname: string; mimetype: string; size: number; buffer: Buffer },
+  ) {
+    const tenant = requireTenantContext();
+    if (!file || !file.buffer || file.size <= 0) {
+      throw new BadRequestException('File is required');
+    }
+    if (file.size > ShipmentsService.MAX_ATTACHMENT_SIZE_BYTES) {
+      throw new BadRequestException('File size exceeds maximum limit of 10 MB');
+    }
+    if (!ShipmentsService.ALLOWED_ATTACHMENT_MIME_TYPES.has(file.mimetype)) {
+      throw new BadRequestException(
+        'Unsupported file type. Allowed: JPEG, PNG, WEBP, PDF, TXT, CSV, XLSX',
+      );
+    }
+
+    const shipment = await this.prisma.shipment.findFirst({
+      where: { id: shipmentId, merchantId: tenant.merchantId },
+      select: { id: true },
+    });
+    if (!shipment) {
+      throw new NotFoundException('Shipment not found');
+    }
+
+    const safeOriginalName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120) || 'attachment';
+    const storagePath = `shipments/${tenant.merchantId}/${shipment.id}/${randomUUID()}-${safeOriginalName}`;
+
+    await this.storage.uploadPrivateFile(storagePath, file.buffer, file.mimetype);
+
+    try {
+      return await this.prisma.shipmentAttachment.create({
+        data: {
+          shipmentId: shipment.id,
+          merchantId: tenant.merchantId,
+          fileName: file.originalname.slice(0, 200),
+          mimeType: file.mimetype,
+          fileSize: file.size,
+          storagePath,
+          uploadedByUserId: tenant.userId ?? null,
+        },
+      });
+    } catch (err) {
+      await this.storage.deletePrivateFile(storagePath).catch(() => undefined);
+      throw err;
+    }
+  }
+
+  async getAttachmentFile(shipmentId: string, attachmentId: string) {
+    const tenant = requireTenantContext();
+    const attachment = await this.prisma.shipmentAttachment.findFirst({
+      where: {
+        id: attachmentId,
+        shipmentId,
+        merchantId: tenant.merchantId,
+      },
+    });
+    if (!attachment) {
+      throw new NotFoundException('Attachment not found');
+    }
+    const buffer = await this.storage.downloadPrivateFile(attachment.storagePath);
+    return { attachment, buffer };
+  }
+
+  async deleteAttachment(shipmentId: string, attachmentId: string) {
+    const tenant = requireTenantContext();
+    const attachment = await this.prisma.shipmentAttachment.findFirst({
+      where: {
+        id: attachmentId,
+        shipmentId,
+        merchantId: tenant.merchantId,
+      },
+    });
+    if (!attachment) {
+      throw new NotFoundException('Attachment not found');
+    }
+    await this.prisma.shipmentAttachment.delete({
+      where: { id: attachment.id },
+    });
+    await this.storage.deletePrivateFile(attachment.storagePath).catch(() => undefined);
+    return { deleted: true, id: attachment.id };
   }
 }

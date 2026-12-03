@@ -121,4 +121,23 @@ export class SupabaseStorageService {
     }
     return data.signedUrl;
   }
+
+  async deletePrivateFile(path: string): Promise<void> {
+    const safePath = this.assertSafeStoragePath(path);
+    if (this.client) {
+      const { error } = await this.client.storage.from(this.bucket).remove([safePath]);
+      if (error) {
+        throw new Error(`Storage delete failed: ${error.message}`);
+      }
+      return;
+    }
+
+    if (this.isProd) {
+      throw new ServiceUnavailableException('Supabase Storage is required in production.');
+    }
+
+    const { unlink } = await import('node:fs/promises');
+    const fullPath = join(this.localFallbackRoot, safePath);
+    await unlink(fullPath).catch(() => undefined);
+  }
 }

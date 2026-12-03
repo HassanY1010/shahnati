@@ -1,17 +1,21 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Headers,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
   Req,
   Res,
+  UploadedFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
@@ -25,6 +29,7 @@ import {
   CreateShipmentDto,
   GenerateLabelDto,
   ListShipmentsQueryDto,
+  UpdateDeliveryLocationDto,
 } from './dto/shipment.dto';
 import { ShipmentsService } from './shipments.service';
 
@@ -127,5 +132,65 @@ export class ShipmentsController {
   @ApiOperation({ summary: 'Get shipment status transition history' })
   async getShipmentHistory(@Param('id', ParseUUIDPipe) id: string) {
     return this.shipmentsService.getShipmentHistory(id);
+  }
+
+  @Patch(':id/delivery-location')
+  @Permissions('shipments:create')
+  @ApiOperation({ summary: 'Update shipment delivery coordinates when status allows' })
+  async updateDeliveryLocation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateDeliveryLocationDto,
+  ) {
+    return this.shipmentsService.updateDeliveryLocation(id, dto);
+  }
+
+  @Get(':id/attachments')
+  @Permissions('shipments:read')
+  @ApiOperation({ summary: 'List shipment attachments' })
+  async listAttachments(@Param('id', ParseUUIDPipe) id: string) {
+    return this.shipmentsService.listAttachments(id);
+  }
+
+  @Post(':id/attachments')
+  @Permissions('shipments:create')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 10 * 1024 * 1024 },
+    }),
+  )
+  @ApiOperation({ summary: 'Upload an attachment to a shipment' })
+  async uploadAttachment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile()
+    file: { originalname: string; mimetype: string; size: number; buffer: Buffer },
+  ) {
+    return this.shipmentsService.uploadAttachment(id, file);
+  }
+
+  @Get(':id/attachments/:attachmentId/file')
+  @Permissions('shipments:read')
+  @ApiOperation({ summary: 'Download a shipment attachment file' })
+  async getAttachmentFile(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('attachmentId', ParseUUIDPipe) attachmentId: string,
+    @Res() res: Response,
+  ) {
+    const { attachment, buffer } = await this.shipmentsService.getAttachmentFile(id, attachmentId);
+    res.setHeader('Content-Type', attachment.mimeType);
+    res.setHeader(
+      'Content-Disposition',
+      `inline; filename="${encodeURIComponent(attachment.fileName)}"`,
+    );
+    res.send(buffer);
+  }
+
+  @Delete(':id/attachments/:attachmentId')
+  @Permissions('shipments:create')
+  @ApiOperation({ summary: 'Delete a shipment attachment' })
+  async deleteAttachment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('attachmentId', ParseUUIDPipe) attachmentId: string,
+  ) {
+    return this.shipmentsService.deleteAttachment(id, attachmentId);
   }
 }

@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Calculator, Truck } from 'lucide-react';
+import { ArrowLeft, Calculator, Paperclip, Trash2, Truck, Upload } from 'lucide-react';
+import { DeliveryLocationMap } from '@/components/shipments/DeliveryLocationMap';
 import type {
   PaymentMethodType,
   RateComparisonResponse,
@@ -53,6 +54,11 @@ export default function NewShipmentPage() {
   const [deliveryPhone, setDeliveryPhone] = useState('');
   const [deliveryCity, setDeliveryCity] = useState('جدة');
   const [deliveryStreet, setDeliveryStreet] = useState('');
+  const [deliveryLatitude, setDeliveryLatitude] = useState<number | null>(null);
+  const [deliveryLongitude, setDeliveryLongitude] = useState<number | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<
+    Array<{ id: string; file: File; status: 'pending' | 'uploading' | 'done' | 'error'; error?: string }>
+  >([]);
 
   const [quotesResponse, setQuotesResponse] = useState<RateComparisonResponse | null>(null);
   const [selectedQuoteId, setSelectedQuoteId] = useState('');
@@ -149,9 +155,35 @@ export default function NewShipmentPage() {
             phone: deliveryPhone,
             city: deliveryCity,
             street: deliveryStreet || undefined,
+            latitude: deliveryLatitude ?? undefined,
+            longitude: deliveryLongitude ?? undefined,
           },
         }),
       });
+
+      if (pendingFiles.length > 0) {
+        for (const item of pendingFiles) {
+          setPendingFiles((prev) =>
+            prev.map((f) => (f.id === item.id ? { ...f, status: 'uploading', error: undefined } : f)),
+          );
+          const formData = new FormData();
+          formData.append('file', item.file);
+          try {
+            await apiFetch(`/shipments/${created.id}/attachments`, {
+              method: 'POST',
+              body: formData,
+            });
+            setPendingFiles((prev) =>
+              prev.map((f) => (f.id === item.id ? { ...f, status: 'done' } : f)),
+            );
+          } catch (uploadErr) {
+            const msg = uploadErr instanceof Error ? uploadErr.message : 'فشل رفع الملف';
+            setPendingFiles((prev) =>
+              prev.map((f) => (f.id === item.id ? { ...f, status: 'error', error: msg } : f)),
+            );
+          }
+        }
+      }
 
       router.push(`/dashboard/shipments/${created.id}`);
     } catch (err) {
@@ -267,9 +299,88 @@ export default function NewShipmentPage() {
                   onChange={(e) => setDeliveryStreet(e.target.value)}
                 />
               </FormField>
+              <div className="pt-2">
+                <p className="text-sm font-medium text-slate-700 mb-2">موقع المستلم على الخريطة</p>
+                <DeliveryLocationMap
+                  latitude={deliveryLatitude}
+                  longitude={deliveryLongitude}
+                  onChange={(lat, lng) => {
+                    setDeliveryLatitude(lat);
+                    setDeliveryLongitude(lng);
+                  }}
+                />
+              </div>
             </CardContent>
           </Card>
         </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Paperclip className="h-4 w-4 text-[#064A9B]" />
+              مرفقات الشحنة
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <label className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 p-6 text-center cursor-pointer hover:border-[#064A9B] transition">
+              <Upload className="h-5 w-5 text-[#064A9B]" />
+              <span className="text-sm font-medium text-slate-700">
+                اختر ملفات لإرفاقها بالشحنة (صور، PDF، مستندات حتى 10 ميجابايت)
+              </span>
+              <input
+                type="file"
+                multiple
+                accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.xlsx"
+                className="hidden"
+                onChange={(e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  if (files.length === 0) return;
+                  setPendingFiles((prev) => [
+                    ...prev,
+                    ...files.map((file) => ({
+                      id: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
+                      file,
+                      status: 'pending' as const,
+                    })),
+                  ]);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+            {pendingFiles.length > 0 && (
+              <div className="space-y-2">
+                {pendingFiles.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-slate-800 truncate">{item.file.name}</p>
+                      <p className="text-xs text-slate-500">
+                        {(item.file.size / 1024).toFixed(1)} KB • {item.file.type || 'ملف'}
+                        {item.status === 'uploading' && ' • جاري الرفع...'}
+                        {item.status === 'done' && ' • تم الرفع'}
+                        {item.status === 'error' && ` • فشل: ${item.error}`}
+                      </p>
+                    </div>
+                    {item.status === 'pending' && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPendingFiles((prev) => prev.filter((f) => f.id !== item.id))
+                        }
+                        className="text-slate-400 hover:text-red-600 p-1"
+                        title="إزالة"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">

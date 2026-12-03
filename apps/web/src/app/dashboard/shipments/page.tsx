@@ -193,6 +193,33 @@ export default function ShipmentsListPage() {
 
       <Card>
         <CardContent className="pt-6 space-y-4">
+          {/* Interactive Status Tabs */}
+          <div className="flex flex-wrap items-center gap-2 border-b border-[#E2E8F0] pb-3">
+            {(['', 'DRAFT', 'BOOKED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'DELIVERY_FAILED', 'CANCELLED'] as const).map(
+              (st) => {
+                const active = statusFilter === st;
+                const label = st === '' ? t.allStatuses : (t.statusLabels[st] ?? st);
+                return (
+                  <button
+                    key={st || 'ALL'}
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter(st);
+                      setPage(1);
+                    }}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'bg-[#064A9B] text-white shadow-2xs'
+                        : 'bg-[#F8FAFC] text-[#475569] hover:bg-[#EFF5FA] hover:text-[#172536]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              },
+            )}
+          </div>
+
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="h-4 w-4 absolute top-3 start-3 text-slate-400" />

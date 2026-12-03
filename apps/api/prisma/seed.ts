@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, RoleScope } from '@prisma/client';
 import { PERMISSIONS, ROLE_DEFINITIONS } from '../src/modules/auth/rbac-definitions';
 
 const prisma = new PrismaClient();
