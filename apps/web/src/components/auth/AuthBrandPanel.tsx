@@ -3,7 +3,7 @@
 import React from 'react';
 import { FileCheck2, MapPin, PackageCheck, Scale, ShieldCheck, Sparkles, Truck } from 'lucide-react';
 import { useLocale } from '@/components/layout/LocaleProvider';
-import { AuthLogisticsMap } from './AuthLogisticsMap';
+import { AuthShippingMap } from './AuthShippingMap';
 
 interface AuthBrandPanelProps {
   variant: 'login' | 'register';
@@ -17,21 +17,17 @@ export function AuthBrandPanel({ variant }: AuthBrandPanelProps) {
     variant === 'login'
       ? {
           badge: isAr ? 'بوابة التجار الموحدة' : 'Unified Merchant Portal',
-          title: isAr
-            ? 'تحكم كامل في شحناتك وتسوياتك المالية'
-            : 'Complete control over your shipments & COD settlements',
+          title: isAr ? 'شركات الشحن مكان واحد' : 'Shipping Carriers in One Place',
           subtitle: isAr
-            ? 'قارن أسعار شركات الشحن، أصدر البوليصات فورياً، وتابع كل طلب لحظياً من لوحة واحدة.'
-            : 'Compare carrier rates in real time, issue shipping labels instantly, and track every order from one workspace.',
+            ? 'قارن أسعار شركات الشحن، أصدر البوليصات فورياً، وتابع شحناتك من لوحة واحدة.'
+            : 'Compare carrier rates, issue shipping labels instantly, and track shipments from one workspace.',
         }
       : {
           badge: isAr ? 'ابدأ خلال دقيقتين' : 'Get started in 2 minutes',
-          title: isAr
-            ? 'اربط متجرك وابدأ الشحن بأفضل الأسعار'
-            : 'Connect your store and ship at the best rates',
+          title: isAr ? 'شركات الشحن مكان واحد' : 'Shipping Carriers in One Place',
           subtitle: isAr
-            ? 'حساب واحد يمنحك ربطاً مباشراً مع سلة وزد وشوبيفاي، وتسويات COD سريعة، وتقارير دقيقة.'
-            : 'One account gives you direct integration with Salla, Zid & Shopify, fast COD settlements, and accurate analytics.',
+            ? 'قارن أسعار شركات الشحن، أصدر البوليصات، وتابع شحناتك وتسوياتك المالية بسهولة.'
+            : 'Compare carrier rates, issue labels, and track your shipments and settlements with ease.',
         };
 
   return (
@@ -97,9 +93,9 @@ export function AuthBrandPanel({ variant }: AuthBrandPanelProps) {
           </span>
         </div>
 
-        {/* Dotted Logistics Network Map + Route Visualization */}
-        <div className="relative my-4 overflow-hidden rounded-xl border border-white/5 bg-[#101828]/60 p-2">
-          <AuthLogisticsMap />
+        {/* Animated KSA Shipping Network Map */}
+        <div className="relative my-4">
+          <AuthShippingMap />
         </div>
 
         {/* Bottom Illustrative Capability Pills (no unverified metrics) */}
