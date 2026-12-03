@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, Clock, Loader2, MapPin, PackageSearch, Search, Truck } from 'lucide-react';
+import { AlertCircle, Clock, Loader2, MapPin, PackageSearch, Search, Truck } from 'lucide-react';
 import { AccreditationsAndFooter } from '@/components/landing/AccreditationsAndFooter';
 import { LandingNavbar } from '@/components/landing/LandingNavbar';
 import { useLocale } from '@/components/layout/LocaleProvider';

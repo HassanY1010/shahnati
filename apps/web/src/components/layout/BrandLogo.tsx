@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { PackageCheck } from 'lucide-react';
 import { useLocale } from './LocaleProvider';
 import { cn } from '@/lib/utils/cn';
 

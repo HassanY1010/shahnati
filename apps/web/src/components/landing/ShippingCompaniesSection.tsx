@@ -19,20 +19,6 @@ import {
 import { AramexLogo, NaqelLogo, RedBoxLogo, SMSALogo } from './BrandLogos';
 import { IntegrationLogosBar } from './HeroSection';
 
-interface RateQuote {
-  carrierCode: string;
-  carrierNameAr: string;
-  carrierNameEn: string;
-  serviceCode: string;
-  serviceNameAr: string;
-  serviceNameEn: string;
-  deliveryType: string;
-  estimatedDaysMin: number;
-  estimatedDaysMax: number;
-  totalAmount: number;
-  currency: string;
-}
-
 const SAUDI_CITIES = [
   'الرياض',
   'جدة',

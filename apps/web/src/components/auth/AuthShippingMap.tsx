@@ -86,11 +86,11 @@ export function AuthShippingMap() {
         >
           {/* Saudi Arabia Geographic Silhouette - Light White */}
           <path
-            d="M 92 46 L 132 38 L 166 54 L 210 44 L 258 62 L 296 86 L 326 106 L 348 118 L 366 138 L 378 168 L 352 198 L 308 214 L 264 228 L 222 238 L 184 246 L 164 226 L 144 202 L 126 174 L 112 146 L 98 116 L 82 88 L 76 62 Z"
+            d="M 88 48 L 106 38 L 128 34 L 154 44 L 182 40 L 214 48 L 246 62 L 278 78 L 306 96 L 330 112 L 348 124 L 366 138 L 378 164 L 364 192 L 332 206 L 292 218 L 252 228 L 216 238 L 186 246 L 166 234 L 152 212 L 138 190 L 124 166 L 112 142 L 100 116 L 86 90 L 76 66 Z"
             fill="#F8FAFC"
             fillOpacity="0.95"
             stroke="#5EEAD4"
-            strokeOpacity="0.8"
+            strokeOpacity="0.85"
             strokeWidth="1.75"
             strokeLinejoin="round"
           />
@@ -156,57 +156,57 @@ export function AuthShippingMap() {
           {/* Major Hub: Riyadh */}
           <circle cx="244" cy="134" r="12" fill="#635BFF" fillOpacity="0.22" className="resala-anim-pulse motion-reduce:animate-none" />
           <circle cx="244" cy="134" r="5" fill="#635BFF" stroke="#FFFFFF" strokeWidth="1.5" />
-          <text x="244" y="151" textAnchor="middle" fill="#0F172A" fontSize="10" fontWeight="800">
+          <text x="244" y="153" textAnchor="middle" fill="#0F172A" stroke="#F8FAFC" strokeWidth="3" paintOrder="stroke" fontSize="11" fontWeight="800">
             {isAr ? 'الرياض' : 'Riyadh'}
           </text>
 
           {/* Major Hub: Jeddah */}
           <circle cx="128" cy="162" r="9" fill="#064A9B" fillOpacity="0.2" className="resala-anim-pulse motion-reduce:animate-none" />
           <circle cx="128" cy="162" r="4" fill="#064A9B" stroke="#FFFFFF" strokeWidth="1.2" />
-          <text x="112" y="176" textAnchor="middle" fill="#0F172A" fontSize="9.5" fontWeight="700">
+          <text x="114" y="178" textAnchor="middle" fill="#0F172A" stroke="#F8FAFC" strokeWidth="3" paintOrder="stroke" fontSize="10.5" fontWeight="700">
             {isAr ? 'جدة' : 'Jeddah'}
           </text>
 
           {/* Major Hub: Dammam */}
           <circle cx="324" cy="114" r="9" fill="#16A36A" fillOpacity="0.2" className="resala-anim-pulse motion-reduce:animate-none" />
           <circle cx="324" cy="114" r="4" fill="#16A36A" stroke="#FFFFFF" strokeWidth="1.2" />
-          <text x="334" y="103" textAnchor="middle" fill="#0F172A" fontSize="9.5" fontWeight="700">
+          <text x="322" y="102" textAnchor="middle" fill="#0F172A" stroke="#F8FAFC" strokeWidth="3" paintOrder="stroke" fontSize="10.5" fontWeight="700">
             {isAr ? 'الدمام' : 'Dammam'}
           </text>
 
           {/* Buraidah */}
           <circle cx="198" cy="100" r="3" fill="#EF4444" />
-          <text x="215" y="96" textAnchor="middle" fill="#0F172A" fontSize="8.5" fontWeight="700">
+          <text x="218" y="96" textAnchor="middle" fill="#0F172A" stroke="#F8FAFC" strokeWidth="2.5" paintOrder="stroke" fontSize="9.5" fontWeight="700">
             {isAr ? 'بريدة' : 'Buraidah'}
           </text>
 
           {/* Hail */}
           <circle cx="166" cy="78" r="3" fill="#EF4444" />
-          <text x="166" y="68" textAnchor="middle" fill="#0F172A" fontSize="8.5" fontWeight="700">
+          <text x="166" y="67" textAnchor="middle" fill="#0F172A" stroke="#F8FAFC" strokeWidth="2.5" paintOrder="stroke" fontSize="9.5" fontWeight="700">
             {isAr ? 'حائل' : 'Hail'}
           </text>
 
           {/* Makkah */}
           <circle cx="144" cy="172" r="3" fill="#064A9B" />
-          <text x="160" y="184" textAnchor="middle" fill="#0F172A" fontSize="8.5" fontWeight="700">
+          <text x="163" y="185" textAnchor="middle" fill="#0F172A" stroke="#F8FAFC" strokeWidth="2.5" paintOrder="stroke" fontSize="9.5" fontWeight="700">
             {isAr ? 'مكة' : 'Makkah'}
           </text>
 
           {/* Madinah */}
           <circle cx="134" cy="118" r="3" fill="#16A36A" />
-          <text x="154" y="114" textAnchor="middle" fill="#0F172A" fontSize="8.5" fontWeight="700">
+          <text x="156" y="114" textAnchor="middle" fill="#0F172A" stroke="#F8FAFC" strokeWidth="2.5" paintOrder="stroke" fontSize="9.5" fontWeight="700">
             {isAr ? 'المدينة' : 'Madinah'}
           </text>
 
           {/* Tabuk */}
           <circle cx="102" cy="74" r="3" fill="#EF4444" />
-          <text x="102" y="64" textAnchor="middle" fill="#0F172A" fontSize="8.5" fontWeight="700">
+          <text x="102" y="63" textAnchor="middle" fill="#0F172A" stroke="#F8FAFC" strokeWidth="2.5" paintOrder="stroke" fontSize="9.5" fontWeight="700">
             {isAr ? 'تبوك' : 'Tabuk'}
           </text>
 
           {/* Abha */}
           <circle cx="178" cy="218" r="3" fill="#064A9B" />
-          <text x="178" y="233" textAnchor="middle" fill="#0F172A" fontSize="8.5" fontWeight="700">
+          <text x="178" y="234" textAnchor="middle" fill="#0F172A" stroke="#F8FAFC" strokeWidth="2.5" paintOrder="stroke" fontSize="9.5" fontWeight="700">
             {isAr ? 'أبها' : 'Abha'}
           </text>
         </svg>

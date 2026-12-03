@@ -4,16 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import { Mail, MessageCircle, Phone } from 'lucide-react';
 import { LandingLogo } from './LandingNavbar';
-import { SaudiEmblemIcon } from './BrandLogos';
-
-const ACCREDITATIONS = [
-  { title: 'المركز السعودي', subtitle: 'والربط اللوجستي' },
-  { title: 'المتولارية السعودية', subtitle: 'Logistics Regulators' },
-  { title: 'سبل SPL', subtitle: 'البريد السعودي' },
-  { title: 'وزارة التجارة', subtitle: 'وزارة السعودية' },
-  { title: 'وزارة التجارة والاستثمار', subtitle: 'Ministry of Commerce' },
-  { title: 'معروف', subtitle: 'Maroof' },
-];
 
 export function AccreditationsAndFooter() {
   return (
