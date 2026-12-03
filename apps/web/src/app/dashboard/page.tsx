@@ -27,13 +27,15 @@ interface MerchantOverviewResponse {
   orders: { total: number; new: number; completed: number; canceled: number };
   shipments: {
     total: number;
+    processing: number;
+    inTransit: number;
     inProgress: number;
     delivered: number;
     failed: number;
     deliveryRatePercent: number;
   };
   shippingCosts: { totalCost: string; currency: string };
-  returns: { total: number; returnRatePercent: number };
+  returns: { total: number; completed: number; returnRatePercent: number };
   wallet: { availableBalance: string; pendingCodBalance: string; currency: string };
 }
 
@@ -77,35 +79,43 @@ export default function DashboardHomePage() {
   const statusCards = [
     {
       label: isAr ? 'قيد التنفيذ' : 'In Progress',
-      value: overview?.shipments.inProgress ?? 0,
+      value: overview?.shipments.processing ?? 0,
       href: '/dashboard/shipments',
       icon: Clock,
       color: 'text-[#064A9B]',
-      bg: 'bg-[#064A9B]/10',
+      cardBg: 'bg-[#EFF6FF]/90 border-[#BFDBFE]/80',
+      iconBg: 'bg-[#DBEAFE] text-[#064A9B]',
+      linkColor: 'text-[#064A9B]',
     },
     {
       label: isAr ? 'في الانتظار' : 'Pending',
       value: overview?.orders.new ?? 0,
       href: '/dashboard/orders',
       icon: Clock,
-      color: 'text-[#0284C7]',
-      bg: 'bg-[#0284C7]/10',
+      color: 'text-[#D97706]',
+      cardBg: 'bg-[#FFFBEB]/90 border-[#FDE68A]/80',
+      iconBg: 'bg-[#FEF3C7] text-[#D97706]',
+      linkColor: 'text-[#B45309]',
     },
     {
       label: isAr ? 'في الطريق' : 'In Transit',
-      value: overview?.shipments.inProgress ?? 0,
+      value: overview?.shipments.inTransit ?? 0,
       href: '/dashboard/shipments',
       icon: Truck,
-      color: 'text-[#0D9488]',
-      bg: 'bg-[#0D9488]/10',
+      color: 'text-[#0284C7]',
+      cardBg: 'bg-[#ECFEFF]/90 border-[#A5F3FC]/80',
+      iconBg: 'bg-[#CFFAFE] text-[#0284C7]',
+      linkColor: 'text-[#0369A1]',
     },
     {
-      label: isAr ? 'الشحنة معلقة' : 'On Hold',
+      label: isAr ? 'فشل التوصيل' : 'Delivery Failed',
       value: overview?.shipments.failed ?? 0,
       href: '/dashboard/shipments',
       icon: HelpCircle,
       color: 'text-[#7C3AED]',
-      bg: 'bg-[#7C3AED]/10',
+      cardBg: 'bg-[#F5F3FF]/90 border-[#DDD6FE]/80',
+      iconBg: 'bg-[#EDE9FE] text-[#7C3AED]',
+      linkColor: 'text-[#6D28D9]',
     },
     {
       label: isAr ? 'تم التسليم' : 'Delivered',
@@ -113,15 +123,19 @@ export default function DashboardHomePage() {
       href: '/dashboard/shipments',
       icon: CheckCircle2,
       color: 'text-[#20C879]',
-      bg: 'bg-[#20C879]/12',
+      cardBg: 'bg-[#ECFDF5]/90 border-[#A7F3D0]/80',
+      iconBg: 'bg-[#D1FAE5] text-[#20C879]',
+      linkColor: 'text-[#047857]',
     },
     {
       label: isAr ? 'مرتجع' : 'Returned',
-      value: overview?.returns.total ?? 0,
+      value: overview?.returns.completed ?? 0,
       href: '/dashboard/returns',
       icon: RotateCcw,
       color: 'text-[#EA580C]',
-      bg: 'bg-[#EA580C]/10',
+      cardBg: 'bg-[#FFF7ED]/90 border-[#FED7AA]/80',
+      iconBg: 'bg-[#FFEDD5] text-[#EA580C]',
+      linkColor: 'text-[#C2410C]',
     },
     {
       label: isAr ? 'ملغي' : 'Cancelled',
@@ -129,15 +143,19 @@ export default function DashboardHomePage() {
       href: '/dashboard/orders',
       icon: Ban,
       color: 'text-[#DC2626]',
-      bg: 'bg-[#DC2626]/10',
+      cardBg: 'bg-[#FEF2F2]/90 border-[#FECACA]/80',
+      iconBg: 'bg-[#FEE2E2] text-[#DC2626]',
+      linkColor: 'text-[#B91C1C]',
     },
     {
       label: isAr ? 'جميع الطلبات' : 'All Orders',
       value: overview?.orders.total ?? 0,
       href: '/dashboard/orders',
       icon: ShoppingBag,
-      color: 'text-[#172536]',
-      bg: 'bg-[#172536]/10',
+      color: 'text-[#334155]',
+      cardBg: 'bg-[#F8FAFC]/95 border-[#CBD5E1]/80',
+      iconBg: 'bg-[#E2E8F0] text-[#334155]',
+      linkColor: 'text-[#334155]',
     },
   ];
 
@@ -205,8 +223,8 @@ export default function DashboardHomePage() {
         </Link>
       </div>
 
-      {/* Quick Overview Grid (8 Status Cards) */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+      {/* Quick Overview Grid (8 Pastel Status Cards) */}
+      <section className="rounded-2xl border border-[#DCE7F5] bg-gradient-to-b from-[#F4F8FC] to-[#EFF5FA] p-5 shadow-xs">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Package className="h-4 w-4 text-[#064A9B]" aria-hidden="true" />
@@ -214,24 +232,33 @@ export default function DashboardHomePage() {
               {isAr ? 'عرض سريع' : 'Quick Overview'}
             </h2>
           </div>
-          <span className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-[#475569]">
+          <span className="rounded-lg border border-[#CBD5E1]/70 bg-white/90 px-3 py-1 text-xs font-semibold text-[#475569]">
             {isAr ? 'الإحصائيات الفعلية' : 'Live Stats'}
           </span>
         </div>
 
+        {!canViewAnalytics ? (
+          <Alert variant="warning">
+            {isAr
+              ? 'لا تملك صلاحية عرض الإحصائيات التحليلية لهذا المتجر.'
+              : 'You do not have permission to view analytics for this store.'}
+          </Alert>
+        ) : error ? (
+          <Alert variant="danger">{error}</Alert>
+        ) : (
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {statusCards.map((card) => {
             const Icon = card.icon;
             return (
               <div
                 key={card.label}
-                className="flex flex-col items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/60 p-4 text-center transition-colors hover:bg-white"
+                className={`flex flex-col items-center justify-between rounded-xl border p-4 text-center shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${card.cardBg}`}
               >
-                <span className="self-start rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-[#475569] shadow-2xs">
+                <span className="self-start rounded-md bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-[#334155] shadow-2xs">
                   {card.label}
                 </span>
 
-                <div className={`my-3 flex h-10 w-10 items-center justify-center rounded-full ${card.bg} ${card.color}`}>
+                <div className={`my-3 flex h-11 w-11 items-center justify-center rounded-full ${card.iconBg}`}>
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
 
@@ -243,7 +270,7 @@ export default function DashboardHomePage() {
 
                 <Link
                   href={card.href}
-                  className="mt-2 text-xs font-semibold text-[#064A9B] hover:underline"
+                  className={`mt-2 text-xs font-semibold hover:underline ${card.linkColor}`}
                 >
                   {isAr ? '+ عرض التفاصيل' : '+ View Details'}
                 </Link>
@@ -251,6 +278,7 @@ export default function DashboardHomePage() {
             );
           })}
         </div>
+        )}
       </section>
 
       {/* Bottom Support & Guide Cards */}

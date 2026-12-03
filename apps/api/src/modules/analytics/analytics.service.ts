@@ -212,11 +212,12 @@ export class AnalyticsService implements OnModuleInit, OnModuleDestroy {
     const deliveredShipments = shipStatusMap[ShipmentStatus.DELIVERED] ?? 0;
     const failedShipments = shipStatusMap[ShipmentStatus.DELIVERY_FAILED] ?? 0;
     const canceledShipments = shipStatusMap[ShipmentStatus.CANCELLED] ?? 0;
-    const inProgressShipments =
+    const inTransitShipments = shipStatusMap[ShipmentStatus.IN_TRANSIT] ?? 0;
+    const processingShipments =
       (shipStatusMap[ShipmentStatus.BOOKED] ?? 0) +
       (shipStatusMap[ShipmentStatus.PICKED_UP] ?? 0) +
-      (shipStatusMap[ShipmentStatus.IN_TRANSIT] ?? 0) +
       (shipStatusMap[ShipmentStatus.OUT_FOR_DELIVERY] ?? 0);
+    const inProgressShipments = processingShipments + inTransitShipments;
 
     const activeDenominator = totalShipments - canceledShipments;
     const deliveryRatePercent =
@@ -287,6 +288,10 @@ export class AnalyticsService implements OnModuleInit, OnModuleDestroy {
       returnStatusMap[row.status] = row._count.id;
       totalReturns += row._count.id;
     }
+    const completedReturns =
+      (returnStatusMap[ReturnStatus.RECEIVED] ?? 0) +
+      (returnStatusMap[ReturnStatus.INSPECTED] ?? 0) +
+      (returnStatusMap[ReturnStatus.COMPLETED] ?? 0);
     const returnRatePercent =
       totalShipments > 0
         ? new Decimal(totalReturns).div(totalShipments).mul(100).toDecimalPlaces(2).toNumber()
@@ -338,6 +343,8 @@ export class AnalyticsService implements OnModuleInit, OnModuleDestroy {
       },
       shipments: {
         total: totalShipments,
+        processing: processingShipments,
+        inTransit: inTransitShipments,
         inProgress: inProgressShipments,
         delivered: deliveredShipments,
         failed: failedShipments,
@@ -359,6 +366,7 @@ export class AnalyticsService implements OnModuleInit, OnModuleDestroy {
       },
       returns: {
         total: totalReturns,
+        completed: completedReturns,
         returnRatePercent,
         refundedAmount,
         byStatus: returnStatusMap,
