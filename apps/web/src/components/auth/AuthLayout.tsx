@@ -18,7 +18,7 @@ export function AuthLayout({ variant, children }: AuthLayoutProps) {
   return (
     <div
       dir={dir}
-      className="min-h-screen bg-[#F7F8FC] font-['IBM_Plex_Sans_Arabic','Inter',sans-serif] text-[#172033] antialiased lg:grid lg:grid-cols-12"
+      className="min-h-screen bg-[#F7F8FC] font-sans text-[#172033] antialiased lg:grid lg:grid-cols-12"
     >
       {/* Form Column */}
       <div className="flex min-h-screen flex-col justify-between bg-[#F7F8FC] px-4 py-6 sm:px-8 lg:col-span-7 lg:px-12 xl:px-16">

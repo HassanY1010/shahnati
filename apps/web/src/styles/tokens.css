@@ -8,6 +8,8 @@
   --shn-border-strong: #cbd5e1;
 
   /* Ink / Typography */
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
   --shn-ink-primary: #172536;
   --shn-ink-secondary: #475569;
   --shn-ink-muted: #64748b;
