@@ -71,7 +71,6 @@ body {
   background-color: var(--shn-bg-canvas);
   color: var(--shn-ink-primary);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  -webkit-font-smoothing: antialiased;
 }
 
 input,
