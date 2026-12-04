@@ -7,6 +7,7 @@ import {
   NotFoundException,
   OnModuleDestroy,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -20,6 +21,7 @@ import {
 import { Queue, Worker } from 'bullmq';
 import Decimal from 'decimal.js';
 import Redis from 'ioredis';
+import { OutboundMetricsService } from '../../common/metrics/outbound-metrics.service';
 import type { EnvConfig } from '../../config/env.validation';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.module';
@@ -49,6 +51,7 @@ export class SubscriptionsService implements OnModuleInit, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     configService: ConfigService<EnvConfig, true>,
+    @Optional() private readonly outboundMetrics?: OutboundMetricsService,
   ) {
     const raw = configService.get('REDIS_URL', { infer: true });
     this.redisUrl = raw && raw.trim().length > 0 ? raw.trim() : undefined;
@@ -62,6 +65,7 @@ export class SubscriptionsService implements OnModuleInit, OnModuleDestroy {
         lazyConnect: true,
         enableOfflineQueue: false,
       });
+      this.outboundMetrics?.attachRedisMetrics(this.redisConn, 'subscriptions');
       this.redisConn.on('error', (err) => {
         this.logger.warn(`Subscriptions lifecycle Redis error: ${err.message}`);
       });
@@ -76,7 +80,7 @@ export class SubscriptionsService implements OnModuleInit, OnModuleDestroy {
         async () => {
           await this.runLifecycleCycle();
         },
-        { connection: this.redisConn },
+        { connection: this.redisConn, drainDelay: 30 },
       );
 
       await this.lifecycleQueue.upsertJobScheduler(

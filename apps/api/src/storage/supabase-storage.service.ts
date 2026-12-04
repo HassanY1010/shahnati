@@ -4,11 +4,13 @@ import {
   BadRequestException,
   Injectable,
   Logger,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { DependencyStatus } from '@shahnati/shared';
+import { OutboundMetricsService } from '../common/metrics/outbound-metrics.service';
 import type { EnvConfig } from '../config/env.validation';
 
 @Injectable()
@@ -19,7 +21,10 @@ export class SupabaseStorageService {
   private readonly isProd: boolean;
   private readonly localFallbackRoot = join(process.cwd(), '.local-storage');
 
-  constructor(private readonly configService: ConfigService<EnvConfig, true>) {
+  constructor(
+    private readonly configService: ConfigService<EnvConfig, true>,
+    @Optional() private readonly outboundMetrics?: OutboundMetricsService,
+  ) {
     const url = this.configService.get('SUPABASE_URL', { infer: true });
     const serviceRoleKey = this.configService.get('SUPABASE_SERVICE_ROLE_KEY', { infer: true });
     this.bucket = this.configService.get('SUPABASE_STORAGE_BUCKET', { infer: true });
@@ -67,14 +72,17 @@ export class SupabaseStorageService {
 
   async uploadPrivateFile(path: string, buffer: Buffer, contentType: string): Promise<string> {
     const safePath = this.assertSafeStoragePath(path);
+    const op = this.outboundMetrics?.inferStorageOperation(safePath) ?? 'other';
     if (this.client) {
       const { error } = await this.client.storage.from(this.bucket).upload(safePath, buffer, {
         contentType,
         upsert: true,
       });
       if (error) {
+        this.outboundMetrics?.record('supabase_storage', `upload:${op}`, buffer.length, true);
         throw new Error(`Storage upload failed: ${error.message}`);
       }
+      this.outboundMetrics?.record('supabase_storage', `upload:${op}`, buffer.length);
       return safePath;
     }
 

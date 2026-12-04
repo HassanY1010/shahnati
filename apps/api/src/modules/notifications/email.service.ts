@@ -1,6 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { DependencyStatus } from '@shahnati/shared';
+import { OutboundMetricsService } from '../../common/metrics/outbound-metrics.service';
 import type { EnvConfig } from '../../config/env.validation';
 
 export interface EmailSendResult {
@@ -15,7 +16,10 @@ export class EmailService {
   private readonly apiKey: string | undefined;
   private readonly fromEmail: string;
 
-  constructor(configService: ConfigService<EnvConfig, true>) {
+  constructor(
+    configService: ConfigService<EnvConfig, true>,
+    @Optional() private readonly outboundMetrics?: OutboundMetricsService,
+  ) {
     const rawKey = configService.get('RESEND_API_KEY', { infer: true });
     this.apiKey = rawKey && rawKey.trim().length > 0 ? rawKey.trim() : undefined;
     this.fromEmail = configService.get('RESEND_FROM_EMAIL', { infer: true });
@@ -72,21 +76,26 @@ export class EmailService {
       headers['Idempotency-Key'] = params.idempotencyKey.slice(0, 256);
     }
 
+    const payload = JSON.stringify({
+      from: this.fromEmail,
+      to: [params.to],
+      subject: params.subject,
+      html: params.html,
+    });
+    const payloadBytes = Buffer.byteLength(payload);
+
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers,
-      body: JSON.stringify({
-        from: this.fromEmail,
-        to: [params.to],
-        subject: params.subject,
-        html: params.html,
-      }),
+      body: payload,
     });
 
     if (!response.ok) {
+      this.outboundMetrics?.record('resend', 'send_email', payloadBytes, true);
       const errText = await response.text().catch(() => response.statusText);
       throw new Error(`Resend API error (${response.status}): ${errText}`);
     }
+    this.outboundMetrics?.record('resend', 'send_email', payloadBytes);
 
     const data = (await response.json()) as { id?: string };
     return {

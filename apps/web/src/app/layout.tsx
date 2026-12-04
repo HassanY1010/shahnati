@@ -12,14 +12,14 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'https://resala-web.onrender.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'https://shahnati-web-sgnq.onrender.com'),
   title: 'رسالة | Resala — منصة تجميع وإدارة الشحن للمتاجر',
   description:
     'أدر جميع شركات الشحن وبوالص التوصيل، قارن الأسعار الفورية، وتابع تسويات الدفع عند الاستلام (COD) والمحفظة المالية من منصة واحدة.',
   openGraph: {
     type: 'website',
     locale: 'ar_SA',
-    url: 'https://resala-web.onrender.com',
+    url: 'https://shahnati-web-sgnq.onrender.com',
     siteName: 'رسالة | RESALA',
     title: 'رسالة | منصة تجميع وإدارة الشحن للمتاجر الإلكترونية',
     description:

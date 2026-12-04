@@ -2,7 +2,7 @@ import type { HealthCheckResponse } from '@shahnati/shared';
 
 const DEFAULT_API_URL =
   process.env.NODE_ENV === 'production'
-    ? 'https://resala-api-8t5a.onrender.com/api/v1'
+    ? 'https://shahnati-api-8cpj.onrender.com/api/v1'
     : 'http://localhost:4000/api/v1';
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_API_URL).replace(/\/+$/, '');

@@ -4,9 +4,9 @@ services:
     runtime: node
     plan: starter
     region: oregon
-    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @resala/shared build && pnpm --filter @resala/api prisma:generate && pnpm --filter @resala/api build
-    preDeployCommand: pnpm --filter @resala/api prisma:deploy
-    startCommand: pnpm --filter @resala/api start:prod
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @shahnati/shared build && pnpm --filter @shahnati/api prisma:generate && pnpm --filter @shahnati/api build
+    preDeployCommand: pnpm --filter @shahnati/api prisma:deploy
+    startCommand: pnpm --filter @shahnati/api start:prod
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_ENV
@@ -16,7 +16,7 @@ services:
       - key: APP_NAME
         value: resala-api
       - key: CORS_ORIGINS
-        value: https://resala-web.onrender.com
+        value: https://shahnati-web-sgnq.onrender.com
       - key: DATABASE_URL
         sync: false
       - key: DIRECT_URL
@@ -26,7 +26,7 @@ services:
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
       - key: SUPABASE_STORAGE_BUCKET
-        value: resala-private
+        value: shahnati-private
       - key: REDIS_URL
         sync: false
       - key: THROTTLE_TTL_MS
@@ -51,16 +51,16 @@ services:
     runtime: node
     plan: starter
     region: oregon
-    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @resala/shared build && pnpm --filter @resala/web build
-    startCommand: pnpm --filter @resala/web start
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @shahnati/shared build && pnpm --filter @shahnati/web build
+    startCommand: pnpm --filter @shahnati/web start
     envVars:
       - key: NODE_ENV
         value: production
       - key: NEXT_PUBLIC_APP_NAME
         value: Resala
       - key: NEXT_PUBLIC_API_URL
-        value: https://resala-api-8t5a.onrender.com/api/v1
+        value: https://shahnati-api-8cpj.onrender.com/api/v1
       - key: NEXT_PUBLIC_APP_URL
-        value: https://resala-web.onrender.com
+        value: https://shahnati-web-sgnq.onrender.com
       - key: API_INTERNAL_URL
-        value: https://resala-api-8t5a.onrender.com/api/v1
+        value: https://shahnati-api-8cpj.onrender.com/api/v1

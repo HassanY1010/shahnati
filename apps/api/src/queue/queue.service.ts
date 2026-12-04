@@ -1,8 +1,9 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { DependencyStatus } from '@shahnati/shared';
 import { Queue, Worker, type Job } from 'bullmq';
 import Redis from 'ioredis';
+import { OutboundMetricsService } from '../common/metrics/outbound-metrics.service';
 import type { EnvConfig } from '../config/env.validation';
 
 export const SYSTEM_QUEUE_NAME = 'resala-system';
@@ -16,7 +17,10 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
   private systemWorker: Worker | null = null;
   private redisReady = false;
 
-  constructor(private readonly configService: ConfigService<EnvConfig, true>) {
+  constructor(
+    private readonly configService: ConfigService<EnvConfig, true>,
+    @Optional() private readonly outboundMetrics?: OutboundMetricsService,
+  ) {
     const rawUrl = this.configService.get('REDIS_URL', { infer: true });
     this.redisUrl = rawUrl && rawUrl.trim().length > 0 ? rawUrl.trim() : undefined;
   }
@@ -34,6 +38,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
         enableOfflineQueue: false,
         retryStrategy: (times) => Math.min(times * 500, 5000),
       });
+      this.outboundMetrics?.attachRedisMetrics(this.connection, 'system');
 
       this.connection.on('ready', () => {
         this.redisReady = true;
@@ -60,7 +65,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
         async (job: Job) => {
           this.logger.debug(`Processed system job ${job.id} (${job.name})`);
         },
-        { connection: this.connection },
+        { connection: this.connection, drainDelay: 30 },
       );
 
       this.systemWorker.on('error', (err) => {

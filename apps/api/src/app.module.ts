@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { validateEnv, type EnvConfig } from './config/env.validation';
+import { OutboundMetricsModule } from './common/metrics/outbound-metrics.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AuditModule } from './modules/audit/audit.module';
@@ -68,6 +69,7 @@ import { StorageModule } from './storage/storage.module';
       ],
     }),
     PrismaModule,
+    OutboundMetricsModule,
     StorageModule,
     QueueModule,
     AuditModule,

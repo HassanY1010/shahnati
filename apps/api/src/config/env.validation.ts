@@ -6,7 +6,7 @@ const envSchema = z.object({
   APP_NAME: z.string().min(1).default('resala-api'),
   CORS_ORIGINS: z
     .string()
-    .default('http://localhost:3000,https://resala-web.onrender.com'),
+    .default('http://localhost:3000,https://shahnati-web-sgnq.onrender.com'),
   DATABASE_URL: z.string().optional(),
   DIRECT_URL: z.string().optional(),
   SUPABASE_URL: z.string().url().optional().or(z.literal('')),
@@ -15,6 +15,10 @@ const envSchema = z.object({
   REDIS_URL: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   RESEND_FROM_EMAIL: z.string().default('noreply@resala.sa'),
+  OUTBOUND_METRICS_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
   JWT_ACCESS_SECRET: z

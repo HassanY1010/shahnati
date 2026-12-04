@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { OutboundMetricsService } from '../../common/metrics/outbound-metrics.service';
 
 interface TurnstileVerifyResponse {
   success: boolean;
@@ -10,6 +11,8 @@ interface TurnstileVerifyResponse {
 @Injectable()
 export class TurnstileService {
   private readonly logger = new Logger(TurnstileService.name);
+
+  constructor(@Optional() private readonly outboundMetrics?: OutboundMetricsService) {}
 
   async verify(token: string, remoteIp?: string): Promise<void> {
     const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
@@ -30,15 +33,20 @@ export class TurnstileService {
         formData.append('remoteip', remoteIp);
       }
 
+      const bodyStr = formData.toString();
+      const bodyBytes = Buffer.byteLength(bodyStr);
+
       const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: formData.toString(),
+        body: bodyStr,
       });
 
       if (!res.ok) {
+        this.outboundMetrics?.record('turnstile', 'siteverify', bodyBytes, true);
         throw new BadRequestException('CAPTCHA verification service unavailable');
       }
+      this.outboundMetrics?.record('turnstile', 'siteverify', bodyBytes);
 
       const data = (await res.json()) as TurnstileVerifyResponse;
       if (!data.success) {
