@@ -285,7 +285,7 @@ export default function ShipmentsListPage() {
       <Card>
         <CardContent className="pt-6 space-y-4">
           {/* Interactive Status Tabs (Pill Bar with Counts) */}
-          <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-[var(--shn-border)] bg-[var(--shn-bg-canvas)] p-1.5">
+          <div className="flex flex-nowrap items-center gap-1 overflow-x-auto rounded-full border border-[var(--shn-border)] bg-[var(--shn-bg-canvas)] p-1.5">
             {([
               { key: '', label: locale === 'ar' ? 'جميع الطلبات' : t.allStatuses },
               { key: 'DRAFT', label: locale === 'ar' ? 'قيد التنفيذ' : (t.statusLabels.DRAFT ?? 'DRAFT') },
@@ -310,7 +310,7 @@ export default function ShipmentsListPage() {
                     setStatusFilter(st);
                     setPage(1);
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                     active
                       ? 'bg-[var(--shn-primary)] text-[var(--shn-ink-inverse)] shadow-[var(--shn-shadow-xs)]'
                       : 'text-[var(--shn-ink-secondary)] hover:bg-[var(--shn-bg-surface)] hover:text-[var(--shn-ink-primary)]'
