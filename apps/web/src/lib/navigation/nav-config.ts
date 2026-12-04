@@ -452,8 +452,6 @@ export function isDashboardPathAuthorized(
   activeMerchantId: string | null | undefined,
 ): boolean {
   if (!user) return false;
-  if (pathname === '/dashboard') return true;
-  if (user.memberships.length === 0) return isPlatformAdmin(user);
   const matched = DASHBOARD_ROUTE_RULES.find((rule) => pathname.startsWith(rule.prefix));
   if (!matched) return true;
   return hasTenantPermission(user, activeMerchantId, matched.permissions);
