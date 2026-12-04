@@ -154,16 +154,10 @@ export function UploadOrdersModal({
     try {
       const formData = new FormData();
       formData.append('file', file);
-      formData.append('source', isSalla ? 'salla' : 'csv');
 
-      const text = await file.text();
-      await apiFetch('/orders/import', {
+      await apiFetch('/orders/imports', {
         method: 'POST',
-        body: JSON.stringify({
-          source: isSalla ? 'salla' : 'csv',
-          fileName: file.name,
-          content: text,
-        }),
+        body: formData,
       });
 
       onUploaded(
