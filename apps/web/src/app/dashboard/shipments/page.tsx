@@ -187,7 +187,7 @@ export default function ShipmentsListPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={t.title}
+        title={locale === 'ar' ? 'الشحنات' : 'Shipments'}
         description={t.subtitle}
         actions={
           <div className="flex flex-wrap items-center gap-2">
