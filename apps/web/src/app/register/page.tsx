@@ -72,7 +72,9 @@ const registerSchema = z
       }),
     password: z.string().min(8).max(128),
     confirmPassword: z.string().min(8).max(128),
-    turnstileToken: z.string().min(10),
+    turnstileToken: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim()
+      ? z.string().min(10)
+      : z.string().optional(),
     acceptTerms: z.literal(true),
   })
   .refine((data) => data.password === data.confirmPassword, {
