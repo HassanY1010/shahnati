@@ -274,30 +274,6 @@ export default function ShipmentsListPage() {
       {error ? <Alert variant="danger">{error}</Alert> : null}
       {syncNotice ? <Alert variant="info">{syncNotice}</Alert> : null}
 
-      {shipments.length > 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">
-              {locale === 'ar' ? 'توزيع حالات الشحنات' : 'Shipments by Status'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <SimpleBarChart
-              emptyLabel={dict.common.noData}
-              data={Object.entries(
-                shipments.reduce<Record<string, number>>((acc, s) => {
-                  acc[s.shipmentStatus] = (acc[s.shipmentStatus] ?? 0) + 1;
-                  return acc;
-                }, {}),
-              ).map(([status, count]) => ({
-                label: t.statusLabels[status] ?? status,
-                value: count,
-              }))}
-            />
-          </CardContent>
-        </Card>
-      ) : null}
-
       <Card>
         <CardContent className="pt-6 space-y-4">
           {/* Interactive Status Tabs (Pill Bar with Counts) */}
@@ -440,22 +416,8 @@ export default function ShipmentsListPage() {
             </div>
           </div>
 
-          {loading ? (
-            <div className="py-10 text-center text-sm text-slate-500">...</div>
-          ) : shipments.length === 0 ? (
-            <EmptyState
-              icon={<Package className="h-8 w-8 text-slate-400" />}
-              title={t.noShipments}
-              description={t.subtitle}
-              actions={
-                <Link href="/dashboard/shipments/new">
-                  <Button size="sm">{t.createBtn}</Button>
-                </Link>
-              }
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
+          <div className="overflow-x-auto">
+            <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-10">
@@ -581,7 +543,29 @@ export default function ShipmentsListPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {[...shipments]
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={16} className="py-10 text-center text-sm text-[var(--shn-ink-muted)]">
+                        ...
+                      </TableCell>
+                    </TableRow>
+                  ) : shipments.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={16} className="py-12">
+                        <EmptyState
+                          icon={<Package className="h-8 w-8 text-[var(--shn-ink-muted)]" />}
+                          title={t.noShipments}
+                          description={t.subtitle}
+                          actions={
+                            <Button size="sm" onClick={() => setCreateModalOpen(true)}>
+                              {t.createBtn}
+                            </Button>
+                          }
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    [...shipments]
                     .sort((a, b) => {
                       const dir = sortDir === 'asc' ? 1 : -1;
                       if (sortBy === 'internalShipmentNumber') {
@@ -720,11 +704,11 @@ export default function ShipmentsListPage() {
                         </Link>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  ))
+                  )}
                 </TableBody>
               </Table>
             </div>
-          )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--shn-border)] pt-3">
             <span className="text-xs text-[var(--shn-ink-muted)] tabular-nums">
