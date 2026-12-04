@@ -25,6 +25,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   transpilePackages: ['@resala/shared'],
   poweredByHeader: false,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
+  experimental: {
+    optimizePackageImports: ['lucide-react'],
+  },
   async headers() {
     return [
       {

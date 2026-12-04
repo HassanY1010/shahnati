@@ -94,6 +94,7 @@ export default function ShipmentsListPage() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -134,6 +135,13 @@ export default function ShipmentsListPage() {
     }
   }, []);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const loadShipments = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -142,7 +150,7 @@ export default function ShipmentsListPage() {
         page: String(page),
         limit: String(limit),
       });
-      if (search.trim()) params.set('search', search.trim());
+      if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
       if (statusFilter) params.set('status', statusFilter);
 
       const res = await apiFetch<PaginatedResponse<ShipmentDto>>(
@@ -155,7 +163,7 @@ export default function ShipmentsListPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, search, statusFilter]);
+  }, [page, limit, debouncedSearch, statusFilter]);
 
   useEffect(() => {
     void loadShipments();

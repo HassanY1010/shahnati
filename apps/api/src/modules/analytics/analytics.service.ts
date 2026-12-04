@@ -122,30 +122,43 @@ export class AnalyticsService implements OnModuleInit, OnModuleDestroy {
         where: { merchantId, createdAt: dateFilter },
         _count: { id: true },
       }),
-      this.prisma.shipment.findMany({
-        where: {
-          merchantId,
-          createdAt: dateFilter,
-          shipmentStatus: { not: ShipmentStatus.CANCELLED },
-        },
-        select: {
-          shippingCost: true,
-          shippingQuoteId: true,
-          carrierId: true,
-          serviceId: true,
-          carrier: { select: { code: true, nameEn: true, nameAr: true } },
-        },
-      }),
-      this.prisma.shipment.findMany({
-        where: {
-          merchantId,
-          createdAt: dateFilter,
-          shipmentStatus: ShipmentStatus.DELIVERED,
-          deliveredAt: { not: null },
-          bookedAt: { not: null },
-        },
-        select: { bookedAt: true, deliveredAt: true },
-      }),
+      this.prisma.$queryRaw<
+        Array<{
+          carrier_id: string;
+          code: string;
+          name_en: string;
+          name_ar: string;
+          total_cost: string;
+          total_estimated: string;
+          count: bigint;
+        }>
+      >`
+        SELECT s.carrier_id,
+               c.code,
+               c.name_en,
+               c.name_ar,
+               COALESCE(SUM(s.shipping_cost), 0)::text AS total_cost,
+               COALESCE(SUM(sq.total_price), 0)::text AS total_estimated,
+               COUNT(*)::bigint AS count
+        FROM shipments s
+        JOIN carriers c ON c.id = s.carrier_id
+        LEFT JOIN shipping_quotes sq ON sq.id = s.shipping_quote_id
+        WHERE s.merchant_id = ${merchantId}::uuid
+          AND s.created_at >= ${range.startUtc}
+          AND s.created_at <= ${range.endUtc}
+          AND s.shipment_status <> 'CANCELLED'
+        GROUP BY s.carrier_id, c.code, c.name_en, c.name_ar
+      `,
+      this.prisma.$queryRaw<Array<{ avg_hours: number | null }>>`
+        SELECT AVG(GREATEST(0, EXTRACT(EPOCH FROM (delivered_at - booked_at)) / 3600.0)) AS avg_hours
+        FROM shipments
+        WHERE merchant_id = ${merchantId}::uuid
+          AND created_at >= ${range.startUtc}
+          AND created_at <= ${range.endUtc}
+          AND shipment_status = 'DELIVERED'
+          AND delivered_at IS NOT NULL
+          AND booked_at IS NOT NULL
+      `,
       this.prisma.returnRequest.groupBy({
         by: ['status'],
         where: { merchantId, createdAt: dateFilter },
@@ -155,10 +168,10 @@ export class AnalyticsService implements OnModuleInit, OnModuleDestroy {
         where: { merchantId, createdAt: dateFilter },
         _sum: { refundAmount: true },
       }),
-      this.prisma.codCollection.findMany({
+      this.prisma.codCollection.groupBy({
+        by: ['status'],
         where: { merchantId, createdAt: dateFilter },
-        select: {
-          status: true,
+        _sum: {
           expectedAmount: true,
           collectedAmount: true,
           remittedAmount: true,
@@ -229,56 +242,39 @@ export class AnalyticsService implements OnModuleInit, OnModuleDestroy {
         ? new Decimal(failedShipments).div(activeDenominator).mul(100).toDecimalPlaces(2).toNumber()
         : 0;
 
-    let avgDeliveryHours: number | null = null;
-    if (deliveredDurations.length > 0) {
-      const totalHours = deliveredDurations.reduce((acc, s) => {
-        const diff = (s.deliveredAt!.getTime() - s.bookedAt!.getTime()) / 3_600_000;
-        return acc + Math.max(0, diff);
-      }, 0);
-      avgDeliveryHours = new Decimal(totalHours)
-        .div(deliveredDurations.length)
-        .toDecimalPlaces(2)
-        .toNumber();
-    }
+    const rawAvgHours = deliveredDurations[0]?.avg_hours;
+    const avgDeliveryHours: number | null =
+      rawAvgHours !== null && rawAvgHours !== undefined
+        ? new Decimal(rawAvgHours).toDecimalPlaces(2).toNumber()
+        : null;
 
     // Shipping costs using Decimal
-    const quoteIds = shipmentsCostRows.map((s) => s.shippingQuoteId);
-    const quotes = quoteIds.length
-      ? await this.prisma.shippingQuote.findMany({
-          where: { id: { in: quoteIds } },
-          select: { id: true, totalPrice: true },
-        })
-      : [];
-    const quotePriceMap = new Map(quotes.map((q) => [q.id, q.totalPrice]));
-
     let totalShippingCost = new Decimal(0);
     let totalEstimatedCost = new Decimal(0);
+    let totalCostShipmentCount = 0;
     const costByCarrierMap = new Map<
       string,
       { carrierId: string; code: string; nameEn: string; nameAr: string; cost: Decimal; count: number }
     >();
-    for (const s of shipmentsCostRows) {
-      const cost = new Decimal(s.shippingCost.toString());
+    for (const row of shipmentsCostRows) {
+      const cost = new Decimal(row.total_cost);
+      const est = new Decimal(row.total_estimated);
+      const count = Number(row.count);
       totalShippingCost = totalShippingCost.plus(cost);
-      const qPrice = quotePriceMap.get(s.shippingQuoteId);
-      if (qPrice) {
-        totalEstimatedCost = totalEstimatedCost.plus(new Decimal(qPrice.toString()));
-      }
-      const existing = costByCarrierMap.get(s.carrierId) ?? {
-        carrierId: s.carrierId,
-        code: s.carrier.code,
-        nameEn: s.carrier.nameEn,
-        nameAr: s.carrier.nameAr,
-        cost: new Decimal(0),
-        count: 0,
-      };
-      existing.cost = existing.cost.plus(cost);
-      existing.count += 1;
-      costByCarrierMap.set(s.carrierId, existing);
+      totalEstimatedCost = totalEstimatedCost.plus(est);
+      totalCostShipmentCount += count;
+      costByCarrierMap.set(row.carrier_id, {
+        carrierId: row.carrier_id,
+        code: row.code,
+        nameEn: row.name_en,
+        nameAr: row.name_ar,
+        cost,
+        count,
+      });
     }
     const avgShippingCost =
-      shipmentsCostRows.length > 0
-        ? totalShippingCost.div(shipmentsCostRows.length).toDecimalPlaces(2).toFixed(2)
+      totalCostShipmentCount > 0
+        ? totalShippingCost.div(totalCostShipmentCount).toDecimalPlaces(2).toFixed(2)
         : '0.00';
 
     // Returns
@@ -305,9 +301,9 @@ export class AnalyticsService implements OnModuleInit, OnModuleDestroy {
     let codPending = new Decimal(0);
     let codDisputed = new Decimal(0);
     for (const c of codRows) {
-      const exp = new Decimal(c.expectedAmount.toString());
-      const col = new Decimal(c.collectedAmount?.toString() ?? '0');
-      const rem = new Decimal(c.remittedAmount.toString());
+      const exp = new Decimal(c._sum.expectedAmount?.toString() ?? '0');
+      const col = new Decimal(c._sum.collectedAmount?.toString() ?? '0');
+      const rem = new Decimal(c._sum.remittedAmount?.toString() ?? '0');
       codExpected = codExpected.plus(exp);
       codCollected = codCollected.plus(col);
       codRemitted = codRemitted.plus(rem);
@@ -520,5 +516,66 @@ export class AnalyticsService implements OnModuleInit, OnModuleDestroy {
 
     await this.setCached(cacheKey, result);
     return result;
+  }
+
+  async getReportsSummary(merchantId: string, fromDate?: string, toDate?: string) {
+    const now = new Date();
+    const to = toDate ? new Date(`${toDate}T23:59:59.999Z`) : now;
+    const from = fromDate
+      ? new Date(`${fromDate}T00:00:00.000Z`)
+      : new Date(to.getTime() - 29 * 86_400_000);
+
+    const [groupedRows, dailyRows, weekdayRows] = await Promise.all([
+      this.prisma.$queryRaw<
+        Array<{
+          shipment_status: string;
+          payment_type: string;
+          is_demo: boolean;
+          count: bigint;
+          declared_sum: string;
+        }>
+      >`
+        SELECT shipment_status,
+               payment_type,
+               is_demo,
+               COUNT(*)::bigint AS count,
+               COALESCE(SUM(declared_value), 0)::text AS declared_sum
+        FROM shipments
+        WHERE merchant_id = ${merchantId}::uuid
+          AND created_at >= ${from}
+          AND created_at <= ${to}
+        GROUP BY shipment_status, payment_type, is_demo
+      `,
+      this.prisma.$queryRaw<Array<{ day: string; count: bigint }>>`
+        SELECT TO_CHAR(created_at, 'YYYY-MM-DD') AS day,
+               COUNT(*)::bigint AS count
+        FROM shipments
+        WHERE merchant_id = ${merchantId}::uuid
+          AND created_at >= ${from}
+          AND created_at <= ${to}
+        GROUP BY TO_CHAR(created_at, 'YYYY-MM-DD')
+      `,
+      this.prisma.$queryRaw<Array<{ dow: number; count: bigint }>>`
+        SELECT EXTRACT(DOW FROM created_at)::int AS dow,
+               COUNT(*)::bigint AS count
+        FROM shipments
+        WHERE merchant_id = ${merchantId}::uuid
+          AND created_at >= ${from}
+          AND created_at <= ${to}
+        GROUP BY EXTRACT(DOW FROM created_at)::int
+      `,
+    ]);
+
+    return {
+      groupedRows: groupedRows.map((r) => ({
+        shipmentStatus: r.shipment_status,
+        paymentType: r.payment_type,
+        isDemo: r.is_demo,
+        count: Number(r.count),
+        declaredSum: Number(r.declared_sum),
+      })),
+      dailyCounts: dailyRows.map((r) => ({ day: r.day, count: Number(r.count) })),
+      weekdayCounts: weekdayRows.map((r) => ({ dow: Number(r.dow), count: Number(r.count) })),
+    };
   }
 }

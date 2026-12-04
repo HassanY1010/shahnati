@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import * as maplibregl from 'maplibre-gl';
+import type * as MapLibreGL from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapPin, Package, RefreshCw, Warehouse } from 'lucide-react';
 import type { PaginatedResponse, ShipmentDto } from '@shahnati/shared';
@@ -35,7 +35,7 @@ export default function LogisticsMapPage() {
   const isAr = locale === 'ar';
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const mapInstanceRef = useRef<maplibregl.Map | null>(null);
+  const mapInstanceRef = useRef<MapLibreGL.Map | null>(null);
 
   const [warehouses, setWarehouses] = useState<WarehouseItem[]>([]);
   const [shipments, setShipments] = useState<ShipmentDto[]>([]);
@@ -74,11 +74,18 @@ export default function LogisticsMapPage() {
     if (!mapContainerRef.current) return;
     setMapError(null);
 
-    if (typeof maplibregl.setWorkerUrl === 'function') {
-      maplibregl.setWorkerUrl('/maplibre-gl-worker.mjs');
-    }
+    let cancelled = false;
+    let mapInstance: MapLibreGL.Map | null = null;
 
-    const map = new maplibregl.Map({
+    void (async () => {
+      const maplibregl = await import('maplibre-gl');
+      if (cancelled || !mapContainerRef.current) return;
+
+      if (typeof maplibregl.setWorkerUrl === 'function') {
+        maplibregl.setWorkerUrl('/maplibre-gl-worker.mjs');
+      }
+
+      const map = new maplibregl.Map({
       container: mapContainerRef.current,
       style: ACTIVE_MAP_PROVIDER.styleUrl,
       center: ACTIVE_MAP_PROVIDER.defaultCenter,
@@ -111,10 +118,13 @@ export default function LogisticsMapPage() {
       );
     });
 
-    mapInstanceRef.current = map;
+      mapInstance = map;
+      mapInstanceRef.current = map;
+    })();
 
     return () => {
-      map.remove();
+      cancelled = true;
+      mapInstance?.remove();
       mapInstanceRef.current = null;
     };
   }, [retryKey, isAr]);

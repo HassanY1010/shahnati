@@ -224,6 +224,20 @@ export class AuthService {
     const normalizedEmail = dto.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({
       where: { email: normalizedEmail },
+      include: {
+        userRoles: { include: { role: true } },
+        memberships: {
+          where: { status: 'ACTIVE', merchant: { status: 'ACTIVE' } },
+          include: {
+            merchant: true,
+            role: {
+              include: {
+                rolePermissions: { include: { permission: true } },
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!user) {
@@ -258,7 +272,21 @@ export class AuthService {
       }),
     ]);
 
-    const profile = await this.getUserProfile(user.id);
+    const profile: AuthenticatedUserProfile = {
+      id: user.id,
+      email: user.email,
+      fullName: user.fullName,
+      phone: user.phone,
+      platformRoles: user.userRoles.map((ur) => ur.role.code),
+      memberships: user.memberships.map((m) => ({
+        merchantId: m.merchantId,
+        merchantName: m.merchant.name,
+        merchantSlug: m.merchant.slug,
+        roleCode: m.role.code,
+        isOwner: m.isOwner,
+        permissions: m.role.rolePermissions.map((rp) => rp.permission.code),
+      })),
+    };
     return {
       accessToken: this.signAccessToken(profile),
       refreshToken,

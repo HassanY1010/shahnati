@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import * as maplibregl from 'maplibre-gl';
+import type * as MapLibreGL from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 interface DeliveryLocationMapProps {
@@ -24,18 +24,25 @@ export function DeliveryLocationMap({
   height = '260px',
 }: DeliveryLocationMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<maplibregl.Map | null>(null);
-  const markerRef = useRef<maplibregl.Marker | null>(null);
+  const mapRef = useRef<MapLibreGL.Map | null>(null);
+  const markerRef = useRef<MapLibreGL.Marker | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
   useEffect(() => {
     if (!containerRef.current) return;
+    let cancelled = false;
+    let mapInstance: MapLibreGL.Map | null = null;
+    let markerInstance: MapLibreGL.Marker | null = null;
 
     const initialLat = latitude ?? DEFAULT_LAT;
     const initialLng = longitude ?? DEFAULT_LNG;
 
-    const map = new maplibregl.Map({
+    void (async () => {
+      const maplibregl = await import('maplibre-gl');
+      if (cancelled || !containerRef.current) return;
+
+      const map = new maplibregl.Map({
       container: containerRef.current,
       style: {
         version: 8,
@@ -84,12 +91,16 @@ export function DeliveryLocationMap({
       });
     }
 
-    mapRef.current = map;
-    markerRef.current = marker;
+      mapInstance = map;
+      markerInstance = marker;
+      mapRef.current = map;
+      markerRef.current = marker;
+    })();
 
     return () => {
-      marker.remove();
-      map.remove();
+      cancelled = true;
+      markerInstance?.remove();
+      mapInstance?.remove();
       mapRef.current = null;
       markerRef.current = null;
     };

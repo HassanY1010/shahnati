@@ -141,125 +141,143 @@ export class RatesService {
     }
 
     const expiresAt = new Date(Date.now() + QUOTE_TTL_MINUTES * 60_000);
-    const createdQuotes = [];
+    const createdQuotes: Prisma.ShippingQuoteGetPayload<{
+      include: { carrier: true; service: true; items: true };
+    }>[] = [];
     const failedCarriers: Array<{ carrierId: string; carrierCode: string; reason: string }> = [];
 
-    for (const carrier of carriers) {
-      const services = dto.serviceCode
-        ? carrier.shippingServices.filter((s) => s.code === dto.serviceCode)
-        : carrier.shippingServices;
+    const carrierResults = await Promise.allSettled(
+      carriers.map(async (carrier) => {
+        const localQuotes: Prisma.ShippingQuoteGetPayload<{
+          include: { carrier: true; service: true; items: true };
+        }>[] = [];
+        const localFailures: typeof failedCarriers = [];
 
-      if (services.length === 0) {
-        continue;
-      }
+        const services = dto.serviceCode
+          ? carrier.shippingServices.filter((s) => s.code === dto.serviceCode)
+          : carrier.shippingServices;
 
-      const adapter = this.registry.resolve(carrier.adapterKey);
-      if (!adapter.getRates) {
-        failedCarriers.push({
-          carrierId: carrier.id,
-          carrierCode: carrier.code,
-          reason: 'Carrier adapter does not implement getRates()',
-        });
-        continue;
-      }
+        if (services.length === 0) {
+          return { localQuotes, localFailures };
+        }
 
-      const account = carrier.accounts[0];
-      const credentials = account?.encryptedCredentials
-        ? this.encryption.decryptJson(account.encryptedCredentials)
-        : {};
-
-      for (const svc of services) {
-        try {
-          const { result: rawQuote } = await executeWithCarrierPolicy(
-            adapter,
-            () =>
-              adapter.getRates!(
-                {
-                  originCountry: dto.originCountry ?? 'SA',
-                  originCity: dto.originCity,
-                  originZoneCode: originZone.code,
-                  destinationCountry: dto.destinationCountry ?? 'SA',
-                  destinationCity: dto.destinationCity,
-                  destinationZoneCode: destZone.code,
-                  isRemoteDestination: destZone.isRemote,
-                  actualWeightKg: actualWeight.toFixed(3),
-                  lengthCm: dto.lengthCm,
-                  widthCm: dto.widthCm,
-                  heightCm: dto.heightCm,
-                  volumetricDivisor: svc.volumetricDivisor,
-                  minChargeableWeightKg: svc.minChargeableWeightKg.toString(),
-                  paymentMethod: dto.paymentMethod,
-                  codAmount: dto.codAmount ?? '0',
-                  declaredValue: dto.declaredValue,
-                  serviceCode: svc.code,
-                  estimatedDaysMin: svc.estimatedDaysMin,
-                  estimatedDaysMax: svc.estimatedDaysMax,
-                },
-                credentials,
-              ),
-            { timeoutMs: 4000, maxRetries: 1, idempotent: true },
-          );
-
-          const computed = this.calculator.applyPricingAndVat(
-            rawQuote,
-            pricingConfig,
-            svc.volumetricDivisor,
-          );
-
-          const savedQuote = await this.prisma.shippingQuote.create({
-            data: {
-              merchantId: tenant.merchantId,
-              orderId: dto.orderId ?? null,
-              carrierId: carrier.id,
-              serviceId: svc.id,
-              requestHash,
-              idempotencyKey: idempotencyKey ?? null,
-              originCity: dto.originCity,
-              destinationCity: dto.destinationCity,
-              actualWeightKg: rawQuote.actualWeightKg,
-              volumetricWeightKg: rawQuote.volumetricWeightKg,
-              chargeableWeightKg: rawQuote.chargeableWeightKg,
-              paymentMethod: dto.paymentMethod,
-              codAmount: new Decimal(dto.codAmount ?? '0').toFixed(2),
-              basePrice: computed.basePrice,
-              additionalCharges: computed.additionalCharges,
-              markupAmount: computed.markupAmount,
-              subtotalBeforeVat: computed.subtotalBeforeVat,
-              vatAmount: computed.vatAmount,
-              totalPrice: computed.totalPrice,
-              currency: rawQuote.currency,
-              estimatedDaysMin: rawQuote.estimatedDaysMin,
-              estimatedDaysMax: rawQuote.estimatedDaysMax,
-              source: rawQuote.source as RateSource,
-              isDemo: carrier.isDemo,
-              status: QuoteStatus.VALID,
-              calculationBreakdown: computed.formulaSummary as unknown as Prisma.InputJsonValue,
-              expiresAt,
-              items: {
-                create: computed.items,
-              },
-            },
-            include: {
-              carrier: true,
-              service: true,
-              items: true,
-            },
-          });
-
-          createdQuotes.push(savedQuote);
-        } catch (err) {
-          const reason =
-            err instanceof CarrierAdapterException
-              ? err.normalized.message
-              : err instanceof Error
-                ? err.message
-                : 'Rate calculation failed';
-          failedCarriers.push({
+        const adapter = this.registry.resolve(carrier.adapterKey);
+        if (!adapter.getRates) {
+          localFailures.push({
             carrierId: carrier.id,
             carrierCode: carrier.code,
-            reason,
+            reason: 'Carrier adapter does not implement getRates()',
           });
+          return { localQuotes, localFailures };
         }
+
+        const account = carrier.accounts[0];
+        const credentials = account?.encryptedCredentials
+          ? this.encryption.decryptJson(account.encryptedCredentials)
+          : {};
+
+        for (const svc of services) {
+          try {
+            const { result: rawQuote } = await executeWithCarrierPolicy(
+              adapter,
+              () =>
+                adapter.getRates!(
+                  {
+                    originCountry: dto.originCountry ?? 'SA',
+                    originCity: dto.originCity,
+                    originZoneCode: originZone.code,
+                    destinationCountry: dto.destinationCountry ?? 'SA',
+                    destinationCity: dto.destinationCity,
+                    destinationZoneCode: destZone.code,
+                    isRemoteDestination: destZone.isRemote,
+                    actualWeightKg: actualWeight.toFixed(3),
+                    lengthCm: dto.lengthCm,
+                    widthCm: dto.widthCm,
+                    heightCm: dto.heightCm,
+                    volumetricDivisor: svc.volumetricDivisor,
+                    minChargeableWeightKg: svc.minChargeableWeightKg.toString(),
+                    paymentMethod: dto.paymentMethod,
+                    codAmount: dto.codAmount ?? '0',
+                    declaredValue: dto.declaredValue,
+                    serviceCode: svc.code,
+                    estimatedDaysMin: svc.estimatedDaysMin,
+                    estimatedDaysMax: svc.estimatedDaysMax,
+                  },
+                  credentials,
+                ),
+              { timeoutMs: 4000, maxRetries: 1, idempotent: true },
+            );
+
+            const computed = this.calculator.applyPricingAndVat(
+              rawQuote,
+              pricingConfig,
+              svc.volumetricDivisor,
+            );
+
+            const savedQuote = await this.prisma.shippingQuote.create({
+              data: {
+                merchantId: tenant.merchantId,
+                orderId: dto.orderId ?? null,
+                carrierId: carrier.id,
+                serviceId: svc.id,
+                requestHash,
+                idempotencyKey: idempotencyKey ?? null,
+                originCity: dto.originCity,
+                destinationCity: dto.destinationCity,
+                actualWeightKg: rawQuote.actualWeightKg,
+                volumetricWeightKg: rawQuote.volumetricWeightKg,
+                chargeableWeightKg: rawQuote.chargeableWeightKg,
+                paymentMethod: dto.paymentMethod,
+                codAmount: new Decimal(dto.codAmount ?? '0').toFixed(2),
+                basePrice: computed.basePrice,
+                additionalCharges: computed.additionalCharges,
+                markupAmount: computed.markupAmount,
+                subtotalBeforeVat: computed.subtotalBeforeVat,
+                vatAmount: computed.vatAmount,
+                totalPrice: computed.totalPrice,
+                currency: rawQuote.currency,
+                estimatedDaysMin: rawQuote.estimatedDaysMin,
+                estimatedDaysMax: rawQuote.estimatedDaysMax,
+                source: rawQuote.source as RateSource,
+                isDemo: carrier.isDemo,
+                status: QuoteStatus.VALID,
+                calculationBreakdown: computed.formulaSummary as unknown as Prisma.InputJsonValue,
+                expiresAt,
+                items: {
+                  create: computed.items,
+                },
+              },
+              include: {
+                carrier: true,
+                service: true,
+                items: true,
+              },
+            });
+
+            localQuotes.push(savedQuote);
+          } catch (err) {
+            const reason =
+              err instanceof CarrierAdapterException
+                ? err.normalized.message
+                : err instanceof Error
+                  ? err.message
+                  : 'Rate calculation failed';
+            localFailures.push({
+              carrierId: carrier.id,
+              carrierCode: carrier.code,
+              reason,
+            });
+          }
+        }
+
+        return { localQuotes, localFailures };
+      }),
+    );
+
+    for (const res of carrierResults) {
+      if (res.status === 'fulfilled') {
+        createdQuotes.push(...res.value.localQuotes);
+        failedCarriers.push(...res.value.localFailures);
       }
     }
 

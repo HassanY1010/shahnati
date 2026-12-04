@@ -46,6 +46,14 @@ export class AnalyticsController {
     return this.analyticsService.getMerchantOverview(tenant.merchantId, query);
   }
 
+  @Get('analytics/reports-summary')
+  @Permissions('reports:read')
+  @ApiOperation({ summary: 'Get aggregated reports summary for merchant' })
+  getReportsSummary(@Query('fromDate') fromDate?: string, @Query('toDate') toDate?: string) {
+    const tenant = requireTenantContext();
+    return this.analyticsService.getReportsSummary(tenant.merchantId, fromDate, toDate);
+  }
+
   @Get('reports/:type')
   @Permissions('reports:read')
   @ApiOperation({ summary: 'Query merchant report data with pagination and filters' })

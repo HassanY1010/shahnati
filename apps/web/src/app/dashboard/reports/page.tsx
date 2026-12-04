@@ -69,26 +69,35 @@ export default function ReportsPage() {
     }
   };
 
+  const [summary, setSummary] = useState<{
+    groupedRows: Array<{
+      shipmentStatus: string;
+      paymentType: string;
+      isDemo: boolean;
+      count: number;
+      declaredSum: number;
+    }>;
+    dailyCounts: Array<{ day: string; count: number }>;
+    weekdayCounts: Array<{ dow: number; count: number }>;
+  } | null>(null);
+
   const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const firstPage = await apiFetch<PaginatedResponse<ShipmentDto>>(
-        '/shipments?page=1&limit=50',
-      );
-      const allItems: ShipmentDto[] = [...(firstPage.items ?? [])];
-      const totalPages = Math.max(1, Math.ceil((firstPage.total ?? 0) / 50));
+      const data = await apiFetch<{
+        groupedRows: Array<{
+          shipmentStatus: string;
+          paymentType: string;
+          isDemo: boolean;
+          count: number;
+          declaredSum: number;
+        }>;
+        dailyCounts: Array<{ day: string; count: number }>;
+        weekdayCounts: Array<{ dow: number; count: number }>;
+      }>(`/analytics/reports-summary?fromDate=${encodeURIComponent(fromDate)}&toDate=${encodeURIComponent(toDate)}`);
 
-      for (let p = 2; p <= totalPages; p++) {
-        const nextPage = await apiFetch<PaginatedResponse<ShipmentDto>>(
-          `/shipments?page=${p}&limit=50`,
-        );
-        if (nextPage.items?.length) {
-          allItems.push(...nextPage.items);
-        }
-      }
-
-      setShipments(allItems);
+      setSummary(data);
     } catch (err) {
       setError(
         err instanceof Error
@@ -100,7 +109,7 @@ export default function ReportsPage() {
     } finally {
       setLoading(false);
     }
-  }, [isAr]);
+  }, [fromDate, toDate, isAr]);
 
   useEffect(() => {
     void loadData();
@@ -116,8 +125,9 @@ export default function ReportsPage() {
   }, [shipments, fromDate, toDate]);
 
   const metrics = useMemo(() => {
+    const rows = summary?.groupedRows ?? [];
     const countBy = (statuses: string[]) =>
-      filtered.filter((s) => statuses.includes(s.shipmentStatus)).length;
+      rows.filter((r) => statuses.includes(r.shipmentStatus)).reduce((s, r) => s + r.count, 0);
 
     const draftCount = countBy(['DRAFT']);
     const inTransitCount = countBy(['BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY']);
@@ -126,16 +136,11 @@ export default function ReportsPage() {
     const awaitingPickupCount = countBy(['PENDING_BOOKING', 'LABEL_PENDING', 'LABEL_READY']);
     const rejectedCount = countBy(['FAILED', 'DELIVERY_FAILED']);
     const cancelledCount = countBy(['CANCELLED']);
-    const totalCount = filtered.length;
+    const totalCount = rows.reduce((s, r) => s + r.count, 0);
 
-    const codShipments = filtered.filter((s) => s.paymentType === 'COD');
-    const deliveredShipments = filtered.filter((s) => s.shipmentStatus === 'DELIVERED');
-    const codDelivered = deliveredShipments.filter((s) => s.paymentType === 'COD');
-
-    const sumValue = (list: ShipmentDto[]) =>
-      list.reduce((sum, s) => sum + (Number(s.declaredValue) || 0), 0);
-
-    const nonCancelled = filtered.filter((s) => s.shipmentStatus !== 'CANCELLED');
+    const codCount = rows.filter((r) => r.paymentType === 'COD').reduce((s, r) => s + r.count, 0);
+    const deliveredRows = rows.filter((r) => r.shipmentStatus === 'DELIVERED');
+    const codDeliveredRows = deliveredRows.filter((r) => r.paymentType === 'COD');
 
     return {
       draftCount,
@@ -146,42 +151,45 @@ export default function ReportsPage() {
       rejectedCount,
       cancelledCount,
       totalCount,
-      codCount: codShipments.length,
-      deliveredTotalCount: deliveredShipments.length,
-      totalOrdersValue: sumValue(nonCancelled),
-      totalCodDeliveredValue: sumValue(codDelivered),
-      totalDeliveredValue: sumValue(deliveredShipments),
-      resalaCodValue: sumValue(codDelivered.filter((s) => !s.isDemo)),
-      privateContractCodValue: sumValue(codDelivered.filter((s) => s.isDemo)),
+      codCount,
+      deliveredTotalCount: deliveredCount,
+      totalOrdersValue: rows
+        .filter((r) => r.shipmentStatus !== 'CANCELLED')
+        .reduce((s, r) => s + r.declaredSum, 0),
+      totalCodDeliveredValue: codDeliveredRows.reduce((s, r) => s + r.declaredSum, 0),
+      totalDeliveredValue: deliveredRows.reduce((s, r) => s + r.declaredSum, 0),
+      resalaCodValue: codDeliveredRows.filter((r) => !r.isDemo).reduce((s, r) => s + r.declaredSum, 0),
+      privateContractCodValue: codDeliveredRows
+        .filter((r) => r.isDemo)
+        .reduce((s, r) => s + r.declaredSum, 0),
     };
-  }, [filtered]);
+  }, [summary]);
 
   const last11DaysChart = useMemo(() => {
+    const dayMap = new Map((summary?.dailyCounts ?? []).map((d) => [d.day, d.count]));
     const days: Array<{ label: string; value: number }> = [];
     const end = new Date(`${toDate}T12:00:00`);
     for (let i = 10; i >= 0; i--) {
       const d = new Date(end);
       d.setDate(end.getDate() - i);
       const iso = toIsoDate(d);
-      const count = filtered.filter((s) => s.createdAt.slice(0, 10) === iso).length;
-      days.push({ label: iso, value: count });
+      days.push({ label: iso, value: dayMap.get(iso) ?? 0 });
     }
     return days;
-  }, [filtered, toDate]);
+  }, [summary, toDate]);
 
   const weekdayChart = useMemo(() => {
     const namesAr = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     const namesEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const counts = Array(7).fill(0) as number[];
-    for (const s of filtered) {
-      const day = new Date(s.createdAt).getDay();
-      counts[day] = (counts[day] ?? 0) + 1;
+    for (const w of summary?.weekdayCounts ?? []) {
+      if (w.dow >= 0 && w.dow <= 6) counts[w.dow] = w.count;
     }
     return counts.map((value, idx) => ({
       label: (isAr ? namesAr[idx] : namesEn[idx]) ?? String(idx),
       value,
     }));
-  }, [filtered, isAr]);
+  }, [summary, isAr]);
 
   const handleExportExcel = () => {
     const headers = [

@@ -1,7 +1,15 @@
 import type { Metadata } from 'next';
+import { Cairo } from 'next/font/google';
 import { LocaleProvider } from '@/components/layout/LocaleProvider';
 import { ToastProvider } from '@/components/ui/Toast';
 import './globals.css';
+
+const cairo = Cairo({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-cairo',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'https://resala-web.onrender.com'),
@@ -31,17 +39,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="min-h-screen font-['Cairo','Inter',sans-serif] font-bold">
+    <html lang="ar" dir="rtl" className={cairo.variable}>
+      <body className={`${cairo.className} min-h-screen font-bold`}>
         <LocaleProvider>
           <ToastProvider>{children}</ToastProvider>
         </LocaleProvider>
