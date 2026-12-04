@@ -3,10 +3,7 @@
 import React, { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { zodResolver } from '@hookform/resolvers/zod';
-import type { AuthSessionResponse } from '@shahnati/shared';
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, type Resolver } from 'react-hook-form';
 import { z } from 'zod';
 import { AuthFormField } from '@/components/auth/AuthFormField';
 import { AuthLayout } from '@/components/auth/AuthLayout';
@@ -91,6 +88,21 @@ const registerSchema = z
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
+const registerResolver: Resolver<RegisterFormValues> = async (values) => {
+  const parsed = registerSchema.safeParse(values);
+  if (parsed.success) {
+    return { values: parsed.data, errors: {} };
+  }
+  const fieldErrors: Record<string, { type: string; message: string }> = {};
+  for (const issue of parsed.error.issues) {
+    const key = issue.path[0];
+    if (typeof key === 'string' && !fieldErrors[key]) {
+      fieldErrors[key] = { type: issue.code, message: issue.message };
+    }
+  }
+  return { values: {}, errors: fieldErrors };
+};
+
 export default function RegisterPage() {
   const router = useRouter();
   const { locale, dir, dict } = useLocale();
@@ -112,7 +124,7 @@ export default function RegisterPage() {
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: registerResolver,
     mode: 'onTouched',
     defaultValues: {
       phone: '',
