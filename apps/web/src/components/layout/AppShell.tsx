@@ -77,12 +77,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener('keydown', handleEscape);
   }, [mobileOpen]);
 
-  // If user is a platform admin with no merchant memberships, redirect to /admin
+  // Platform admins (SUPER_ADMIN, ADMIN) should always use /admin, never /dashboard
   useEffect(() => {
-    if (user && userIsPlatformAdmin && user.memberships.length === 0) {
+    if (user && userIsPlatformAdmin) {
       router.replace('/admin');
     }
   }, [user, userIsPlatformAdmin, router]);
+
+  if (user && userIsPlatformAdmin) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--shn-bg-canvas)] text-sm text-[var(--shn-ink-muted)]">
+        {dict.auth.sessionChecking}
+      </div>
+    );
+  }
 
   const CollapseIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
