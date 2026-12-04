@@ -29,6 +29,7 @@ import {
 import {
   canAccessAdminRoute,
   hasTenantPermission,
+  isPlatformAdmin,
   type PlatformRoleCode,
 } from '@/lib/auth/permissions';
 import type { AppDictionary } from '@/lib/i18n/dictionaries';
@@ -450,7 +451,9 @@ export function isDashboardPathAuthorized(
   user: AuthenticatedUserProfile | null | undefined,
   activeMerchantId: string | null | undefined,
 ): boolean {
-  if (!user || user.memberships.length === 0) return false;
+  if (!user) return false;
+  if (pathname === '/dashboard') return true;
+  if (user.memberships.length === 0) return isPlatformAdmin(user);
   const matched = DASHBOARD_ROUTE_RULES.find((rule) => pathname.startsWith(rule.prefix));
   if (!matched) return true;
   return hasTenantPermission(user, activeMerchantId, matched.permissions);

@@ -48,7 +48,7 @@ export function hasTenantPermission(
   required: string | string[],
 ): boolean {
   if (!user) return false;
-  if (isSuperAdmin(user) && user.memberships.length > 0) return true;
+  if (isSuperAdmin(user)) return true;
 
   const membership = getActiveMembership(user, activeMerchantId);
   if (!membership) return false;
@@ -66,7 +66,7 @@ export function hasAllTenantPermissions(
   required: string[],
 ): boolean {
   if (!user) return false;
-  if (isSuperAdmin(user) && user.memberships.length > 0) return true;
+  if (isSuperAdmin(user)) return true;
 
   const membership = getActiveMembership(user, activeMerchantId);
   if (!membership) return false;
@@ -101,4 +101,18 @@ export function isStaffRole(
   activeMerchantId: string | null | undefined,
 ): boolean {
   return getActiveTenantRoleCode(user, activeMerchantId) === 'MERCHANT_STAFF';
+}
+
+/**
+ * Resolves the post-login destination based on role priority.
+ * Platform roles (SUPER_ADMIN, ADMIN) take precedence over any tenant membership.
+ */
+export function getPostLoginRedirectPath(
+  user: AuthenticatedUserProfile | null | undefined,
+): '/admin' | '/dashboard' {
+  if (!user) return '/dashboard';
+  if (user.platformRoles.includes('SUPER_ADMIN') || user.platformRoles.includes('ADMIN')) {
+    return '/admin';
+  }
+  return '/dashboard';
 }

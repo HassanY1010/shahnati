@@ -13,6 +13,7 @@ import { AuthLayout } from '@/components/auth/AuthLayout';
 import { AuthPasswordField } from '@/components/auth/AuthPasswordField';
 import { AuthPrimaryButton } from '@/components/auth/AuthPrimaryButton';
 import { useLocale } from '@/components/layout/LocaleProvider';
+import { getPostLoginRedirectPath } from '@/lib/auth/permissions';
 import { useAuthStore } from '@/stores/auth.store';
 
 const loginSchema = z.object({
@@ -66,7 +67,7 @@ export default function LoginPage() {
         user: data.user,
         csrfToken: data.csrfToken,
       });
-      router.replace('/dashboard');
+      router.replace(getPostLoginRedirectPath(data.user));
     } catch {
       setServerError(
         isAr
