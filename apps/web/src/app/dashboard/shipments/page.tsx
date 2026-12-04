@@ -37,6 +37,11 @@ import {
   TableRow,
 } from '@/components/ui';
 import { apiFetch } from '@/lib/api-client';
+import { CreateShipmentModal } from '@/components/shipments/CreateShipmentModal';
+import {
+  SyncOrderModal,
+  UploadOrdersModal,
+} from '@/components/shipments/ShipmentActionModals';
 
 const SHIPMENT_STATUSES: ShipmentStatusType[] = [
   'DRAFT',
@@ -95,6 +100,9 @@ export default function ShipmentsListPage() {
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [uploadMenuOpen, setUploadMenuOpen] = useState(false);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const [uploadModalMode, setUploadModalMode] = useState<'standard' | 'salla' | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [columnsMenuOpen, setColumnsMenuOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -216,7 +224,7 @@ export default function ShipmentsListPage() {
               <Download className="h-4 w-4" />
               <span>تصدير CSV</span>
             </Button>
-            <Button variant="outline" size="sm" onClick={handleSyncOrders} disabled={syncing}>
+            <Button variant="outline" size="sm" onClick={() => setSyncModalOpen(true)} disabled={syncing}>
               <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
               <span>{t.syncOrdersBtn}</span>
             </Button>
@@ -232,29 +240,33 @@ export default function ShipmentsListPage() {
               </Button>
               {uploadMenuOpen ? (
                 <div className="absolute end-0 z-30 mt-2 w-48 rounded-[var(--shn-radius-md)] border border-[var(--shn-border)] bg-[var(--shn-bg-surface)] py-1 shadow-[var(--shn-shadow-md)]">
-                  <Link
-                    href="/dashboard/orders/import"
-                    onClick={() => setUploadMenuOpen(false)}
-                    className="block px-4 py-2 text-sm text-[var(--shn-ink-primary)] hover:bg-[var(--shn-bg-subtle)]"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUploadMenuOpen(false);
+                      setUploadModalMode('standard');
+                    }}
+                    className="block w-full px-4 py-2 text-start text-sm text-[var(--shn-ink-primary)] hover:bg-[var(--shn-bg-subtle)]"
                   >
                     {locale === 'ar' ? 'رفع طلبات' : 'Upload Orders'}
-                  </Link>
-                  <Link
-                    href="/dashboard/orders/import?source=salla"
-                    onClick={() => setUploadMenuOpen(false)}
-                    className="block px-4 py-2 text-sm text-[var(--shn-ink-primary)] hover:bg-[var(--shn-bg-subtle)]"
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUploadMenuOpen(false);
+                      setUploadModalMode('salla');
+                    }}
+                    className="block w-full px-4 py-2 text-start text-sm text-[var(--shn-ink-primary)] hover:bg-[var(--shn-bg-subtle)]"
                   >
                     {locale === 'ar' ? 'رفع طلبات سلة' : 'Upload Salla Orders'}
-                  </Link>
+                  </button>
                 </div>
               ) : null}
             </div>
-            <Link href="/dashboard/shipments/new">
-              <Button>
-                <Plus className="h-4 w-4" />
-                {t.createBtn}
-              </Button>
-            </Link>
+            <Button onClick={() => setCreateModalOpen(true)}>
+              <Plus className="h-4 w-4" />
+              {t.createBtn}
+            </Button>
           </div>
         }
       />
@@ -765,6 +777,36 @@ export default function ShipmentsListPage() {
           </div>
         </CardContent>
       </Card>
+
+      <CreateShipmentModal
+        open={createModalOpen}
+        onClose={() => setCreateModalOpen(false)}
+        onCreated={() => {
+          void loadShipments();
+        }}
+        locale={locale}
+      />
+
+      <SyncOrderModal
+        open={syncModalOpen}
+        onClose={() => setSyncModalOpen(false)}
+        onSynced={(msg) => {
+          setSyncNotice(msg);
+          void loadShipments();
+        }}
+        locale={locale}
+      />
+
+      <UploadOrdersModal
+        open={uploadModalMode !== null}
+        mode={uploadModalMode ?? 'standard'}
+        onClose={() => setUploadModalMode(null)}
+        onUploaded={(msg) => {
+          setSyncNotice(msg);
+          void loadShipments();
+        }}
+        locale={locale}
+      />
     </div>
   );
 }
