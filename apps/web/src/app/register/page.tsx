@@ -33,6 +33,19 @@ const SHIPMENT_VOLUMES = [
   'OVER_1000',
 ] as const;
 
+const step1Schema = z.object({
+  fullName: z.string().trim().min(2).max(120),
+  merchantName: z.string().trim().min(2).max(120),
+  email: z.string().trim().email(),
+  phone: z
+    .string()
+    .max(20)
+    .optional()
+    .refine((val) => !val || /^\+\d{7,18}$/.test(val), {
+      message: 'INVALID_PHONE',
+    }),
+});
+
 const registerSchema = z
   .object({
     fullName: z.string().trim().min(2).max(120),
@@ -93,6 +106,7 @@ export default function RegisterPage() {
     handleSubmit,
     watch,
     trigger,
+    getValues,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
@@ -121,10 +135,18 @@ export default function RegisterPage() {
   );
 
   const handleNextStep = async () => {
-    const valid = await trigger(['fullName', 'merchantName', 'email', 'phone']);
-    if (valid) {
+    const step1Values = {
+      fullName: getValues('fullName'),
+      merchantName: getValues('merchantName'),
+      email: getValues('email'),
+      phone: getValues('phone'),
+    };
+    const parsed = step1Schema.safeParse(step1Values);
+    if (parsed.success) {
       setStep(2);
+      return;
     }
+    await trigger(['fullName', 'merchantName', 'email', 'phone']);
   };
 
   const onSubmit = async (values: RegisterFormValues) => {
