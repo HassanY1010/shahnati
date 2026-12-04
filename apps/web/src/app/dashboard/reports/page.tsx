@@ -1,17 +1,22 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import type {
-  AnalyticsDatePreset,
-  ReportExportFormatValue,
-  ReportExportJobDto,
-  ReportTypeValue,
-} from '@shahnati/shared';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
-  SimpleBarChart,
-  SimpleDonutChart,
-  SimpleLineChart,
-} from '@/components/charts/AnalyticsCharts';
+  ArrowLeft,
+  Ban,
+  CheckCircle2,
+  Clock,
+  DollarSign,
+  Download,
+  FileText,
+  Layers,
+  Package,
+  Truck,
+  XCircle,
+} from 'lucide-react';
+import type { PaginatedResponse, ShipmentDto } from '@shahnati/shared';
+import { SimpleBarChart } from '@/components/charts/AnalyticsCharts';
 import { useLocale } from '@/components/layout/LocaleProvider';
 import {
   Alert,
@@ -21,336 +26,581 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  EmptyState,
   Input,
-  PageHeader,
   Select,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
 } from '@/components/ui';
 import { apiFetch } from '@/lib/api-client';
+import { useAuthStore } from '@/stores/auth.store';
 
-interface MerchantOverviewResponse {
-  orders: {
-    total: number;
-    new: number;
-    completed: number;
-    canceled: number;
-    trend: Array<{ date: string; count: number }>;
-  };
-  shipments: {
-    total: number;
-    inProgress: number;
-    delivered: number;
-    failed: number;
-    canceled: number;
-    deliveryRatePercent: number;
-    byStatus: Record<string, number>;
-  };
-  shippingCosts: {
-    totalCost: string;
-    currency: string;
-    byCarrier: Array<{ code: string; nameEn: string; nameAr: string; cost: string }>;
-  };
-  returns: { total: number; returnRatePercent: number; refundedAmount: string };
-  cod: { expectedAmount: string; collectedAmount: string; remittedAmount: string; pendingAmount: string };
-  wallet: { availableBalance: string; pendingCodBalance: string; reservedBalance: string; currency: string };
+type PeriodPreset = 'half' | '7d' | '30d' | 'month' | 'custom';
+
+function toIsoDate(d: Date): string {
+  return d.toISOString().slice(0, 10);
 }
 
-interface ReportDataResponse {
-  columns: string[];
-  rows: Array<Record<string, unknown>>;
-  total: number;
-}
+export default function ReportsPage() {
+  const { locale } = useLocale();
+  const isAr = locale === 'ar';
+  const user = useAuthStore((s) => s.user);
 
-const REPORT_TYPES: ReportTypeValue[] = [
-  'ORDERS',
-  'SHIPMENTS',
-  'CARRIER_PERFORMANCE',
-  'RETURNS',
-  'COD',
-  'FINANCIAL_TRANSACTIONS',
-  'INVOICES_PAYMENTS',
-  'SUBSCRIPTIONS',
-  'MERCHANT_PERFORMANCE',
-];
+  const [period, setPeriod] = useState<PeriodPreset>('30d');
+  const [fromDate, setFromDate] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 30);
+    return toIsoDate(d);
+  });
+  const [toDate, setToDate] = useState(() => toIsoDate(new Date()));
 
-export default function MerchantReportsAnalyticsPage() {
-  const { dict, locale } = useLocale();
-  const t = dict.analyticsReportsPage;
-
-  const [preset, setPreset] = useState<AnalyticsDatePreset>('last_30_days');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [reportType, setReportType] = useState<ReportTypeValue>('ORDERS');
-
-  const [overview, setOverview] = useState<MerchantOverviewResponse | null>(null);
-  const [reportData, setReportData] = useState<ReportDataResponse | null>(null);
-  const [exportJobs, setExportJobs] = useState<ReportExportJobDto[]>([]);
+  const [shipments, setShipments] = useState<ShipmentDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const buildQueryString = useCallback(() => {
-    const qs = new URLSearchParams({ preset });
-    if (preset === 'custom' && startDate && endDate) {
-      qs.set('startDate', startDate);
-      qs.set('endDate', endDate);
+  const handlePeriodChange = (next: PeriodPreset) => {
+    setPeriod(next);
+    const now = new Date();
+    const start = new Date(now);
+    if (next === '7d') start.setDate(now.getDate() - 7);
+    else if (next === '30d') start.setDate(now.getDate() - 30);
+    else if (next === 'month') start.setDate(1);
+    else if (next === 'half') start.setMonth(now.getMonth() - 6);
+    if (next !== 'custom') {
+      setFromDate(toIsoDate(start));
+      setToDate(toIsoDate(now));
     }
-    return qs.toString();
-  }, [preset, startDate, endDate]);
+  };
 
-  const loadAll = useCallback(async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const qs = buildQueryString();
-      const [ov, rep, jobs] = await Promise.all([
-        apiFetch<MerchantOverviewResponse>(`/analytics/overview?${qs}`),
-        apiFetch<ReportDataResponse>(`/reports/${reportType}?${qs}&page=1&limit=20`),
-        apiFetch<ReportExportJobDto[]>('/reports/exports/jobs'),
-      ]);
-      setOverview(ov);
-      setReportData(rep);
-      setExportJobs(jobs);
+      const res = await apiFetch<PaginatedResponse<ShipmentDto>>(
+        '/shipments?limit=500',
+      );
+      setShipments(res.items ?? []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.errorState);
+      setError(
+        err instanceof Error
+          ? err.message
+          : isAr
+            ? 'تعذر تحميل بيانات التقارير.'
+            : 'Failed to load reports data.',
+      );
     } finally {
       setLoading(false);
     }
-  }, [buildQueryString, reportType, t.errorState]);
+  }, [isAr]);
 
   useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+    void loadData();
+  }, [loadData]);
 
-  const handleExport = async (format: ReportExportFormatValue) => {
-    setError(null);
-    try {
-      await apiFetch('/reports/exports', {
-        method: 'POST',
-        body: JSON.stringify({
-          reportType,
-          format,
-          preset,
-          ...(preset === 'custom' && startDate && endDate ? { startDate, endDate } : {}),
-        }),
-      });
-      await loadAll();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t.errorState);
+  const filtered = useMemo(() => {
+    const startMs = new Date(`${fromDate}T00:00:00`).getTime();
+    const endMs = new Date(`${toDate}T23:59:59`).getTime();
+    return shipments.filter((s) => {
+      const t = new Date(s.createdAt).getTime();
+      return t >= startMs && t <= endMs;
+    });
+  }, [shipments, fromDate, toDate]);
+
+  const metrics = useMemo(() => {
+    const countBy = (statuses: string[]) =>
+      filtered.filter((s) => statuses.includes(s.shipmentStatus)).length;
+
+    const draftCount = countBy(['DRAFT']);
+    const inTransitCount = countBy(['BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY']);
+    const pendingCount = countBy(['BOOKING_UNKNOWN', 'CANCEL_PENDING']);
+    const deliveredCount = countBy(['DELIVERED']);
+    const awaitingPickupCount = countBy(['PENDING_BOOKING', 'LABEL_PENDING', 'LABEL_READY']);
+    const rejectedCount = countBy(['FAILED', 'DELIVERY_FAILED']);
+    const cancelledCount = countBy(['CANCELLED']);
+    const totalCount = filtered.length;
+
+    const codShipments = filtered.filter((s) => s.paymentType === 'COD');
+    const deliveredShipments = filtered.filter((s) => s.shipmentStatus === 'DELIVERED');
+    const codDelivered = deliveredShipments.filter((s) => s.paymentType === 'COD');
+
+    const sumValue = (list: ShipmentDto[]) =>
+      list.reduce((sum, s) => sum + (Number(s.declaredValue) || 0), 0);
+
+    const nonCancelled = filtered.filter((s) => s.shipmentStatus !== 'CANCELLED');
+
+    return {
+      draftCount,
+      inTransitCount,
+      pendingCount,
+      deliveredCount,
+      awaitingPickupCount,
+      rejectedCount,
+      cancelledCount,
+      totalCount,
+      codCount: codShipments.length,
+      deliveredTotalCount: deliveredShipments.length,
+      totalOrdersValue: sumValue(nonCancelled),
+      totalCodDeliveredValue: sumValue(codDelivered),
+      totalDeliveredValue: sumValue(deliveredShipments),
+      resalaCodValue: sumValue(codDelivered.filter((s) => !s.isDemo)),
+      privateContractCodValue: sumValue(codDelivered.filter((s) => s.isDemo)),
+    };
+  }, [filtered]);
+
+  const last11DaysChart = useMemo(() => {
+    const days: Array<{ label: string; value: number }> = [];
+    const end = new Date(`${toDate}T12:00:00`);
+    for (let i = 10; i >= 0; i--) {
+      const d = new Date(end);
+      d.setDate(end.getDate() - i);
+      const iso = toIsoDate(d);
+      const count = filtered.filter((s) => s.createdAt.slice(0, 10) === iso).length;
+      days.push({ label: iso, value: count });
     }
+    return days;
+  }, [filtered, toDate]);
+
+  const weekdayChart = useMemo(() => {
+    const namesAr = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const namesEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const counts = Array(7).fill(0) as number[];
+    for (const s of filtered) {
+      const day = new Date(s.createdAt).getDay();
+      counts[day] = (counts[day] ?? 0) + 1;
+    }
+    return counts.map((value, idx) => ({
+      label: (isAr ? namesAr[idx] : namesEn[idx]) ?? String(idx),
+      value,
+    }));
+  }, [filtered, isAr]);
+
+  const handleExportExcel = () => {
+    const headers = [
+      'Shipment #',
+      'Status',
+      'Payment',
+      'Declared Value',
+      'Shipping Cost',
+      'Currency',
+      'Created At',
+    ];
+    const rows = filtered.map((s) => [
+      s.internalShipmentNumber,
+      s.shipmentStatus,
+      s.paymentType,
+      s.declaredValue,
+      s.shippingCost,
+      s.currency,
+      s.createdAt,
+    ]);
+    const csv =
+      '\uFEFF' +
+      [headers, ...rows]
+        .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `resala-report-${fromDate}-to-${toDate}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
-  const handleDownload = async (jobId: string) => {
-    try {
-      const res = await apiFetch<{ downloadUrl?: string; inlineBase64?: string }>(
-        `/reports/exports/${jobId}/download`,
-      );
-      if (res.downloadUrl) {
-        window.open(res.downloadUrl, '_blank', 'noopener,noreferrer');
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t.errorState);
-    }
-  };
+  const statusCards = [
+    {
+      badge: isAr ? 'قيد التنفيذ' : 'Draft',
+      title: isAr ? 'طلبات قيد التنفيذ' : 'Draft Orders',
+      value: metrics.draftCount,
+      statusQuery: 'DRAFT',
+      borderClass: 'border-t-4 border-t-amber-500',
+      badgeVariant: 'warning' as const,
+      icon: <Clock className="h-4 w-4 text-amber-600" />,
+    },
+    {
+      badge: isAr ? 'قيد الشحن' : 'In Transit',
+      title: isAr ? 'جاري شحنها' : 'In Transit',
+      value: metrics.inTransitCount,
+      statusQuery: 'IN_TRANSIT',
+      borderClass: 'border-t-4 border-t-[var(--shn-primary)]',
+      badgeVariant: 'info' as const,
+      icon: <Truck className="h-4 w-4 text-[var(--shn-primary)]" />,
+    },
+    {
+      badge: isAr ? 'معلقة' : 'Pending',
+      title: isAr ? 'الشحنة معلقة' : 'Pending Shipment',
+      value: metrics.pendingCount,
+      statusQuery: 'BOOKING_UNKNOWN',
+      borderClass: 'border-t-4 border-t-amber-500',
+      badgeVariant: 'warning' as const,
+      icon: <Package className="h-4 w-4 text-amber-600" />,
+    },
+    {
+      badge: isAr ? 'تم التسليم' : 'Delivered',
+      title: isAr ? 'تم التسليم' : 'Delivered',
+      value: metrics.deliveredCount,
+      statusQuery: 'DELIVERED',
+      borderClass: 'border-t-4 border-t-[var(--shn-secondary)]',
+      badgeVariant: 'success' as const,
+      icon: <CheckCircle2 className="h-4 w-4 text-[var(--shn-success)]" />,
+    },
+    {
+      badge: isAr ? 'بانتظار الاستلام' : 'Awaiting Pickup',
+      title: isAr ? 'بانتظار الاستلام' : 'Awaiting Pickup',
+      value: metrics.awaitingPickupCount,
+      statusQuery: 'PENDING_BOOKING',
+      borderClass: 'border-t-4 border-t-amber-500',
+      badgeVariant: 'warning' as const,
+      icon: <Package className="h-4 w-4 text-amber-600" />,
+    },
+    {
+      badge: isAr ? 'مرفوض' : 'Rejected',
+      title: isAr ? 'مرفوض' : 'Rejected',
+      value: metrics.rejectedCount,
+      statusQuery: 'DELIVERY_FAILED',
+      borderClass: 'border-t-4 border-t-[var(--shn-danger)]',
+      badgeVariant: 'danger' as const,
+      icon: <Ban className="h-4 w-4 text-[var(--shn-danger)]" />,
+    },
+    {
+      badge: isAr ? 'ملغي' : 'Cancelled',
+      title: isAr ? 'ملغي' : 'Cancelled',
+      value: metrics.cancelledCount,
+      statusQuery: 'CANCELLED',
+      borderClass: 'border-t-4 border-t-slate-400',
+      badgeVariant: 'neutral' as const,
+      icon: <XCircle className="h-4 w-4 text-slate-500" />,
+    },
+    {
+      badge: isAr ? 'الكل' : 'All',
+      title: isAr ? 'جميع الطلبات' : 'All Orders',
+      value: metrics.totalCount,
+      statusQuery: '',
+      borderClass: 'border-t-4 border-t-[var(--shn-primary)]',
+      badgeVariant: 'primary' as const,
+      icon: <Layers className="h-4 w-4 text-[var(--shn-primary)]" />,
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t.title} description={t.subtitle} />
-
-      <Card>
-        <CardContent className="flex flex-wrap items-end gap-3 pt-4">
-          <div className="w-48">
-            <label className="mb-1 block text-xs font-medium text-slate-600">{t.presetLabel}</label>
-            <Select
-              value={preset}
-              onChange={(e) => setPreset(e.target.value as AnalyticsDatePreset)}
-              options={[
-                { value: 'today', label: 'Today' },
-                { value: 'yesterday', label: 'Yesterday' },
-                { value: 'last_7_days', label: 'Last 7 Days' },
-                { value: 'last_30_days', label: 'Last 30 Days' },
-                { value: 'this_month', label: 'This Month' },
-                { value: 'last_month', label: 'Last Month' },
-                { value: 'this_year', label: 'This Year' },
-                { value: 'custom', label: 'Custom' },
-              ]}
-            />
-          </div>
-          {preset === 'custom' ? (
-            <>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">{t.customFrom}</label>
-                <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">{t.customTo}</label>
-                <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-              </div>
-            </>
-          ) : null}
-          <Button onClick={() => void loadAll()} disabled={loading}>
-            {t.applyBtn}
-          </Button>
-        </CardContent>
-      </Card>
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-[var(--shn-radius-md)] bg-[var(--shn-primary-soft)] text-[var(--shn-primary)]">
+          <FileText className="h-5 w-5" />
+        </div>
+        <div>
+          <h1 className="text-xl font-bold text-[var(--shn-ink-primary)]">
+            {isAr ? 'التقارير' : 'Reports'}
+          </h1>
+          <p className="text-xs text-[var(--shn-ink-secondary)]">
+            {isAr ? 'تحليل الأداء والإحصائيات' : 'Performance & Analytics'}
+          </p>
+        </div>
+      </div>
 
       {error ? <Alert variant="danger">{error}</Alert> : null}
-      {loading && !overview ? <p className="text-sm text-slate-500">{t.loadingState}</p> : null}
 
-      {overview ? (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <CardHeader><CardTitle className="text-xs text-slate-500">{t.kpis.totalOrders}</CardTitle></CardHeader>
-              <CardContent className="text-2xl font-bold">{overview.orders.total}</CardContent>
-            </Card>
-            <Card>
-              <CardHeader><CardTitle className="text-xs text-slate-500">{t.kpis.totalShipments}</CardTitle></CardHeader>
-              <CardContent className="text-2xl font-bold">
-                {overview.shipments.total}{' '}
-                <span className="text-xs font-normal text-teal-700">
-                  ({overview.shipments.deliveryRatePercent}% {t.kpis.deliveryRate})
-                </span>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader><CardTitle className="text-xs text-slate-500">{t.kpis.shippingCost}</CardTitle></CardHeader>
-              <CardContent className="text-2xl font-bold">
-                {overview.shippingCosts.totalCost} {overview.shippingCosts.currency}
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader><CardTitle className="text-xs text-slate-500">{t.kpis.walletAvailable}</CardTitle></CardHeader>
-              <CardContent className="text-2xl font-bold">
-                {overview.wallet.availableBalance} {overview.wallet.currency}
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-3">
-            <Card>
-              <CardHeader><CardTitle className="text-sm">{t.charts.ordersTrend}</CardTitle></CardHeader>
-              <CardContent>
-                <SimpleLineChart
-                  data={overview.orders.trend.map((p) => ({ label: p.date, value: p.count }))}
-                  emptyLabel={t.emptyState}
-                />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader><CardTitle className="text-sm">{t.charts.carrierCostComparison}</CardTitle></CardHeader>
-              <CardContent>
-                <SimpleBarChart
-                  data={overview.shippingCosts.byCarrier.map((c) => ({
-                    label: locale === 'ar' ? c.nameAr : c.nameEn,
-                    value: Number(c.cost),
-                  }))}
-                  unit="SAR"
-                  emptyLabel={t.emptyState}
-                />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader><CardTitle className="text-sm">{t.charts.shipmentDistribution}</CardTitle></CardHeader>
-              <CardContent>
-                <SimpleDonutChart
-                  data={Object.entries(overview.shipments.byStatus).map(([label, value]) => ({
-                    label,
-                    value,
-                  }))}
-                  emptyLabel={t.emptyState}
-                />
-              </CardContent>
-            </Card>
-          </div>
-        </>
-      ) : null}
-
+      {/* Report Filters */}
       <Card>
-        <CardHeader className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle>{t.reportsSectionTitle}</CardTitle>
-          <div className="flex flex-wrap items-center gap-2">
-            <Select
-              value={reportType}
-              onChange={(e) => setReportType(e.target.value as ReportTypeValue)}
-              className="w-56"
-              options={REPORT_TYPES.map((rt) => ({ value: rt, label: rt }))}
-            />
-            <Button variant="secondary" onClick={() => void handleExport('CSV')}>{t.exportCsv}</Button>
-            <Button variant="secondary" onClick={() => void handleExport('XLSX')}>{t.exportXlsx}</Button>
-            <Button variant="secondary" onClick={() => void handleExport('PDF')}>{t.exportPdf}</Button>
+        <CardContent className="space-y-4 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-[var(--shn-ink-primary)]">
+              {isAr ? 'عوامل تصفية التقرير' : 'Report Filters'}
+            </h2>
+            <span className="text-xs text-[var(--shn-ink-muted)] tabular-nums">
+              {isAr
+                ? `البيانات المعروضة من ${fromDate} إلى ${toDate}`
+                : `Showing data from ${fromDate} to ${toDate}`}
+            </span>
           </div>
-        </CardHeader>
-        <CardContent>
-          {reportData && reportData.rows.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  {reportData.columns.map((col) => (
-                    <TableHead key={col}>{col}</TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {reportData.rows.map((row, idx) => (
-                  <TableRow key={idx}>
-                    {reportData.columns.map((col) => (
-                      <TableCell key={col}>{String(row[col] ?? '')}</TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          ) : (
-            <EmptyState title={t.emptyState} description={t.subtitle} />
-          )}
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[var(--shn-ink-secondary)]">
+                {isAr ? 'من تاريخ' : 'From Date'}
+              </label>
+              <Input
+                type="date"
+                value={fromDate}
+                onChange={(e) => {
+                  setPeriod('custom');
+                  setFromDate(e.target.value);
+                }}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[var(--shn-ink-secondary)]">
+                {isAr ? 'إلى تاريخ' : 'To Date'}
+              </label>
+              <Input
+                type="date"
+                value={toDate}
+                onChange={(e) => {
+                  setPeriod('custom');
+                  setToDate(e.target.value);
+                }}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[var(--shn-ink-secondary)]">
+                {isAr ? 'الفترة' : 'Period'}
+              </label>
+              <Select
+                value={period}
+                onChange={(e) => handlePeriodChange(e.target.value as PeriodPreset)}
+                options={[
+                  { value: '7d', label: isAr ? 'آخر 7 أيام' : 'Last 7 days' },
+                  { value: '30d', label: isAr ? 'آخر 30 يوماً' : 'Last 30 days' },
+                  { value: 'month', label: isAr ? 'هذا الشهر' : 'This month' },
+                  { value: 'half', label: isAr ? 'هذا النصف' : 'Last 6 months' },
+                  { value: 'custom', label: isAr ? 'مخصص' : 'Custom' },
+                ]}
+              />
+            </div>
+          </div>
+
+          <div>
+            <Button onClick={handleExportExcel} disabled={loading}>
+              <Download className="h-4 w-4" />
+              <span>{isAr ? 'تصدير إلى Excel' : 'Export to Excel'}</span>
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
+      {/* Section: Order & Shipment Statuses */}
       <Card>
-        <CardHeader><CardTitle>{t.exportsTitle}</CardTitle></CardHeader>
+        <CardContent className="p-4">
+          <h2 className="text-sm font-bold text-[var(--shn-ink-primary)]">
+            {isAr ? 'حالات الطلبات والشحنات' : 'Order & Shipment Statuses'}
+          </h2>
+          <p className="text-xs text-[var(--shn-ink-muted)]">
+            {isAr
+              ? 'أعداد الطلبات والشحنات ضمن الفترة المحددة'
+              : 'Order and shipment counts within the selected period'}
+          </p>
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {statusCards.map((card) => (
+          <Card key={card.title} className={card.borderClass}>
+            <CardContent className="space-y-3 p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--shn-bg-canvas)]">
+                  {card.icon}
+                </div>
+                <Badge variant={card.badgeVariant}>{card.badge}</Badge>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-[var(--shn-ink-secondary)]">
+                  {card.title}
+                </p>
+                <p className="mt-1 text-2xl font-bold text-[var(--shn-ink-primary)] tabular-nums">
+                  {card.value}
+                </p>
+              </div>
+              <Link
+                href={
+                  card.statusQuery
+                    ? `/dashboard/shipments?status=${card.statusQuery}`
+                    : '/dashboard/shipments'
+                }
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--shn-primary)] hover:underline"
+              >
+                <span>{isAr ? 'عرض المزيد' : 'View More'}</span>
+                <ArrowLeft className="h-3 w-3" />
+              </Link>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Section: Overview */}
+      <Card>
+        <CardContent className="p-4">
+          <h2 className="text-sm font-bold text-[var(--shn-ink-primary)]">
+            {isAr ? 'نظرة عامة' : 'Overview'}
+          </h2>
+          <p className="text-xs text-[var(--shn-ink-muted)]">
+            {isAr
+              ? 'ملخص كمي ومالي للطلبات بحسب الفترة المختارة'
+              : 'Quantitative and financial summary for the selected period'}
+          </p>
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Card className="border-t-4 border-t-[var(--shn-primary)]">
+          <CardContent className="space-y-2 p-4">
+            <div className="flex items-center justify-between">
+              <Badge variant="info">{isAr ? 'جديدة' : 'New'}</Badge>
+            </div>
+            <p className="text-sm font-bold text-[var(--shn-ink-primary)]">
+              {isAr ? 'مجموع عدد الطلبات' : 'Total Orders Count'}
+            </p>
+            <p className="text-2xl font-bold text-[var(--shn-ink-primary)] tabular-nums">
+              {metrics.totalCount}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-t-4 border-t-amber-500">
+          <CardContent className="space-y-2 p-4">
+            <div className="flex items-center justify-between">
+              <Badge variant="warning">{isAr ? 'عند الاستلام' : 'COD'}</Badge>
+              <DollarSign className="h-4 w-4 text-amber-600" />
+            </div>
+            <p className="text-sm font-bold text-[var(--shn-ink-primary)]">
+              {isAr ? 'عدد طلبات الدفع عند الاستلام' : 'COD Orders Count'}
+            </p>
+            <p className="text-2xl font-bold text-[var(--shn-ink-primary)] tabular-nums">
+              {metrics.codCount}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-t-4 border-t-[var(--shn-secondary)]">
+          <CardContent className="space-y-2 p-4">
+            <div className="flex items-center justify-between">
+              <Badge variant="success">{isAr ? 'تم التسليم' : 'Delivered'}</Badge>
+            </div>
+            <p className="text-sm font-bold text-[var(--shn-ink-primary)]">
+              {isAr ? 'عدد الطلبات التي تم توصيلها' : 'Delivered Orders Count'}
+            </p>
+            <p className="text-2xl font-bold text-[var(--shn-ink-primary)] tabular-nums">
+              {metrics.deliveredTotalCount}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Card className="border-t-4 border-t-[var(--shn-primary)]">
+          <CardContent className="space-y-2 p-4">
+            <Badge variant="primary">{isAr ? 'القيمة' : 'Value'}</Badge>
+            <p className="text-sm font-bold text-[var(--shn-ink-primary)]">
+              {isAr ? 'إجمالي قيمة الطلبات' : 'Total Orders Value'}
+            </p>
+            <p className="font-mono text-2xl font-bold text-[var(--shn-ink-primary)] tabular-nums">
+              SAR {metrics.totalOrdersValue.toFixed(2)}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-t-4 border-t-amber-500">
+          <CardContent className="space-y-2 p-4">
+            <Badge variant="warning">{isAr ? 'عند الاستلام' : 'COD'}</Badge>
+            <p className="text-sm font-bold text-[var(--shn-ink-primary)]">
+              {isAr ? 'إجمالي معاملات الدفع عند الاستلام' : 'Total COD Transactions'}
+            </p>
+            <p className="font-mono text-2xl font-bold text-[var(--shn-ink-primary)] tabular-nums">
+              SAR {metrics.totalCodDeliveredValue.toFixed(2)}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-t-4 border-t-[var(--shn-secondary)]">
+          <CardContent className="space-y-2 p-4">
+            <Badge variant="success">{isAr ? 'تم التسليم' : 'Delivered'}</Badge>
+            <p className="text-sm font-bold text-[var(--shn-ink-primary)]">
+              {isAr ? 'إجمالي قيمة الطلبات التي تم توصيلها' : 'Total Delivered Value'}
+            </p>
+            <p className="font-mono text-2xl font-bold text-[var(--shn-ink-primary)] tabular-nums">
+              SAR {metrics.totalDeliveredValue.toFixed(2)}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Card className="border-t-4 border-t-[var(--shn-secondary)]">
+          <CardContent className="space-y-2 p-4">
+            <Badge variant="success">{isAr ? 'رسالة' : 'RESALA'}</Badge>
+            <p className="text-sm font-bold text-[var(--shn-ink-primary)]">
+              {isAr
+                ? 'إجمالي معاملات الدفع عند الاستلام (تم تسليمها بواسطة رسالة)'
+                : 'Total COD (Delivered via RESALA)'}
+            </p>
+            <p className="font-mono text-2xl font-bold text-[var(--shn-ink-primary)] tabular-nums">
+              SAR {metrics.resalaCodValue.toFixed(2)}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-t-4 border-t-[var(--shn-primary)]">
+          <CardContent className="space-y-2 p-4">
+            <Badge variant="info">{isAr ? 'عقد خاص' : 'Private Contract'}</Badge>
+            <p className="text-sm font-bold text-[var(--shn-ink-primary)]">
+              {isAr
+                ? 'إجمالي معاملات الدفع عند الاستلام (تم تسليمها بعقد خاص)'
+                : 'Total COD (Delivered via Private Contract)'}
+            </p>
+            <p className="font-mono text-2xl font-bold text-[var(--shn-ink-primary)] tabular-nums">
+              SAR {metrics.privateContractCodValue.toFixed(2)}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Charts */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card className="border-t-4 border-t-[var(--shn-secondary)]">
+          <CardHeader>
+            <CardTitle className="text-sm">
+              {isAr ? 'الشحنات حسب التاريخ' : 'Shipments by Date'}
+            </CardTitle>
+            <p className="text-xs text-[var(--shn-ink-muted)]">
+              {isAr
+                ? 'حتى آخر 11 يوماً من الفترة المحددة.'
+                : 'Last 11 days of the selected period.'}
+            </p>
+          </CardHeader>
+          <CardContent>
+            <SimpleBarChart
+              data={last11DaysChart}
+              emptyLabel={isAr ? 'لا توجد بيانات' : 'No data'}
+            />
+          </CardContent>
+        </Card>
+
+        <Card className="border-t-4 border-t-[var(--shn-primary)]">
+          <CardHeader>
+            <CardTitle className="text-sm">
+              {isAr ? 'الشحنات حسب يوم الأسبوع' : 'Shipments by Day of Week'}
+            </CardTitle>
+            <p className="text-xs text-[var(--shn-ink-muted)]">
+              {isAr
+                ? 'توزيع حسب يوم الأسبوع على كامل الفترة المحددة.'
+                : 'Distribution by weekday across the selected period.'}
+            </p>
+          </CardHeader>
+          <CardContent>
+            <SimpleBarChart
+              data={weekdayChart}
+              emptyLabel={isAr ? 'لا توجد بيانات' : 'No data'}
+            />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Merchants Section */}
+      <Card className="border-t-4 border-t-[var(--shn-secondary)]">
+        <CardHeader>
+          <CardTitle className="text-sm">{isAr ? 'التجار' : 'Merchants'}</CardTitle>
+          <p className="text-xs text-[var(--shn-ink-muted)]">
+            {isAr
+              ? 'الشحنات المحتسبة للعمولة التي اكتملت ضمن الفترة المحددة'
+              : 'Commissionable completed shipments within the selected period'}
+          </p>
+        </CardHeader>
         <CardContent>
-          {exportJobs.length === 0 ? (
-            <EmptyState title={t.emptyState} description={t.subtitle} />
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Format</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Rows</TableHead>
-                  <TableHead>Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {exportJobs.map((job) => (
-                  <TableRow key={job.id}>
-                    <TableCell>{job.reportType}</TableCell>
-                    <TableCell>{job.format}</TableCell>
-                    <TableCell>
-                      <Badge variant={job.status === 'COMPLETED' ? 'success' : 'neutral'}>
-                        {job.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{job.rowCount ?? '-'}</TableCell>
-                    <TableCell>
-                      {job.status === 'COMPLETED' ? (
-                        <Button size="sm" variant="secondary" onClick={() => void handleDownload(job.id)}>
-                          {t.downloadBtn}
-                        </Button>
-                      ) : null}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
+          <div className="flex items-center justify-between rounded-[var(--shn-radius-md)] bg-[var(--shn-bg-canvas)] px-4 py-3 text-sm">
+            <span className="font-semibold text-[var(--shn-ink-primary)]">
+              {user?.fullName ?? (isAr ? 'التاجر الحالي' : 'Current Merchant')}
+            </span>
+            <span className="font-bold text-[var(--shn-primary)] tabular-nums">
+              {metrics.deliveredCount} {isAr ? 'شحنة' : 'shipments'}
+            </span>
+          </div>
         </CardContent>
       </Card>
     </div>
