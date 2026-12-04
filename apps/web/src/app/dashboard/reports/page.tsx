@@ -74,14 +74,14 @@ export default function ReportsPage() {
     setError(null);
     try {
       const firstPage = await apiFetch<PaginatedResponse<ShipmentDto>>(
-        '/shipments?page=1&limit=100',
+        '/shipments?page=1&limit=50',
       );
       const allItems: ShipmentDto[] = [...(firstPage.items ?? [])];
-      const totalPages = Math.max(1, Math.ceil((firstPage.total ?? 0) / 100));
+      const totalPages = Math.max(1, Math.ceil((firstPage.total ?? 0) / 50));
 
       for (let p = 2; p <= totalPages; p++) {
         const nextPage = await apiFetch<PaginatedResponse<ShipmentDto>>(
-          `/shipments?page=${p}&limit=100`,
+          `/shipments?page=${p}&limit=50`,
         );
         if (nextPage.items?.length) {
           allItems.push(...nextPage.items);
