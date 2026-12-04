@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { Calculator } from 'lucide-react';
-import type {
-  PaymentMethodType,
-  RateComparisonResponse,
-  ShippingZoneDto,
-} from '@shahnati/shared';
+import React, { useState } from 'react';
+import {
+  Calculator,
+  CheckCircle2,
+  MapPin,
+  Package,
+  Plus,
+  Trash2,
+} from 'lucide-react';
+import type { RateComparisonResponse } from '@shahnati/shared';
 import { useLocale } from '@/components/layout/LocaleProvider';
 import {
   Alert,
@@ -15,12 +17,7 @@ import {
   Button,
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  FormField,
   Input,
-  PageHeader,
   Select,
   Table,
   TableBody,
@@ -28,53 +25,88 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  Tabs,
 } from '@/components/ui';
 import { apiFetch } from '@/lib/api-client';
 
+interface ParcelItem {
+  id: string;
+  lengthCm: string;
+  widthCm: string;
+  heightCm: string;
+  weightKg: string;
+  packagingType: string;
+}
+
+const SAUDI_CITIES = [
+  'الرياض',
+  'جدة',
+  'الدمام',
+  'مكة المكرمة',
+  'المدينة المنورة',
+  'الخبر',
+  'أبها',
+  'تبوك',
+  'بريدة',
+  'حائل',
+  'نجران',
+  'جازان',
+];
+
 export default function RatesPage() {
   const { dict, locale } = useLocale();
-  const [activeTab, setActiveTab] = useState('compare');
-  const [zones, setZones] = useState<ShippingZoneDto[]>([]);
+  const isAr = locale === 'ar';
 
+  const [step, setStep] = useState<1 | 2>(1);
+  const [originCountry, setOriginCountry] = useState('SA');
   const [originCity, setOriginCity] = useState('الرياض');
+  const [destinationCountry, setDestinationCountry] = useState('SA');
   const [destinationCity, setDestinationCity] = useState('جدة');
-  const [actualWeightKg, setActualWeightKg] = useState('3.5');
-  const [lengthCm, setLengthCm] = useState('30');
-  const [widthCm, setWidthCm] = useState('20');
-  const [heightCm, setHeightCm] = useState('15');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>('PREPAID');
-  const [codAmount, setCodAmount] = useState('0');
+
+  const [parcels, setParcels] = useState<ParcelItem[]>([
+    {
+      id: '1',
+      lengthCm: '10',
+      widthCm: '10',
+      heightCm: '10',
+      weightKg: '1',
+      packagingType: 'box',
+    },
+  ]);
 
   const [calculating, setCalculating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RateComparisonResponse | null>(null);
 
-  useEffect(() => {
-    void apiFetch<ShippingZoneDto[]>('/rates/zones')
-      .then(setZones)
-      .catch(() => undefined);
-  }, []);
-
-  const handleCalculate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleCalculate = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setCalculating(true);
     setError(null);
     try {
+      const totalWeightKg = parcels.reduce(
+        (sum, p) => sum + (Number(p.weightKg) || 1),
+        0,
+      );
+      const firstParcel = parcels[0] ?? {
+        lengthCm: '10',
+        widthCm: '10',
+        heightCm: '10',
+      };
+
       const res = await apiFetch<RateComparisonResponse>('/rates/quote', {
         method: 'POST',
         body: JSON.stringify({
           originCity,
           destinationCity,
-          actualWeightKg,
-          lengthCm: lengthCm || undefined,
-          widthCm: widthCm || undefined,
-          heightCm: heightCm || undefined,
-          paymentMethod,
-          codAmount: paymentMethod === 'COD' ? codAmount : '0',
+          actualWeightKg: String(totalWeightKg || 1),
+          lengthCm: firstParcel.lengthCm || '10',
+          widthCm: firstParcel.widthCm || '10',
+          heightCm: firstParcel.heightCm || '10',
+          paymentMethod: 'PREPAID',
+          codAmount: '0',
         }),
       });
       setResult(res);
+      setStep(2);
     } catch (err) {
       setError(err instanceof Error ? err.message : dict.auth.genericError);
     } finally {
@@ -82,227 +114,455 @@ export default function RatesPage() {
     }
   };
 
+  const sortedQuotes = [...(result?.quotes ?? [])].sort(
+    (a, b) => Number(a.totalPrice) - Number(b.totalPrice),
+  );
+  const lowestPrice =
+    sortedQuotes.length > 0 && sortedQuotes[0]
+      ? Number(sortedQuotes[0].totalPrice)
+      : null;
+
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={dict.ratesPage.title}
-        description={dict.ratesPage.subtitle}
-        breadcrumbs={[
-          { label: dict.brandName, href: '/' },
-          { label: dict.nav.items.overview.label, href: '/dashboard' },
-          { label: dict.ratesPage.title },
-        ]}
-      />
+      {/* Header Card with Stepper */}
+      <Card>
+        <CardContent className="p-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-[var(--shn-radius-md)] bg-[var(--shn-primary-soft)] text-[var(--shn-primary)]">
+                  <Calculator className="h-5 w-5" />
+                </div>
+                <h1 className="text-xl font-bold text-[var(--shn-ink-primary)]">
+                  {isAr ? 'حاسبة الأسعار' : 'Price Calculator'}
+                </h1>
+              </div>
+              <p className="text-sm text-[var(--shn-ink-secondary)]">
+                {isAr
+                  ? 'قدّر تكلفة الشحن لمسار وطرود — نفس محرك الحاسبة في لوحة التاجر.'
+                  : 'Estimate shipping cost for a route and parcels using the merchant engine.'}
+              </p>
+            </div>
 
-      <Tabs
-        activeTab={activeTab}
-        onChange={setActiveTab}
-        items={[
-          {
-            id: 'compare',
-            label: dict.ratesPage.compareTab,
-            content: (
-              <div className="space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Calculator className="h-4 w-4 text-[var(--shn-primary)]" />
-                      <span>{dict.ratesPage.calculateBtn}</span>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={handleCalculate} className="space-y-4">
-                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <FormField label={dict.ratesPage.originCityLabel} htmlFor="rt-orig" required>
-                          <Input
-                            id="rt-orig"
-                            value={originCity}
-                            onChange={(e) => setOriginCity(e.target.value)}
-                            required
-                          />
-                        </FormField>
-                        <FormField label={dict.ratesPage.destCityLabel} htmlFor="rt-dest" required>
-                          <Input
-                            id="rt-dest"
-                            value={destinationCity}
-                            onChange={(e) => setDestinationCity(e.target.value)}
-                            required
-                          />
-                        </FormField>
-                        <FormField label={dict.ratesPage.weightLabel} htmlFor="rt-weight" required>
-                          <Input
-                            id="rt-weight"
-                            dir="ltr"
-                            value={actualWeightKg}
-                            onChange={(e) => setActualWeightKg(e.target.value)}
-                            required
-                          />
-                        </FormField>
-                        <FormField label={dict.ordersPage.paymentMethodLabel} htmlFor="rt-pay">
+            {/* 2-Step Stepper */}
+            <div className="flex items-center gap-3 self-start rounded-full border border-[var(--shn-border)] bg-[var(--shn-bg-canvas)] px-4 py-2 md:self-auto">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className={`inline-flex items-center gap-2 text-xs font-semibold transition-colors ${
+                  step === 1
+                    ? 'text-[var(--shn-primary)]'
+                    : 'text-[var(--shn-ink-primary)]'
+                }`}
+              >
+                <span
+                  className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${
+                    step === 1
+                      ? 'bg-[var(--shn-primary)] text-white'
+                      : 'bg-[var(--shn-secondary)] text-white'
+                  }`}
+                >
+                  {step > 1 ? <CheckCircle2 className="h-3.5 w-3.5" /> : '1'}
+                </span>
+                <span>{isAr ? 'تفاصيل الشحنة' : 'Shipment Details'}</span>
+              </button>
+
+              <span className="text-[var(--shn-ink-muted)]">&larr;</span>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (result) setStep(2);
+                }}
+                className={`inline-flex items-center gap-2 text-xs font-semibold transition-colors ${
+                  step === 2
+                    ? 'text-[var(--shn-primary)]'
+                    : 'text-[var(--shn-ink-muted)]'
+                }`}
+              >
+                <span
+                  className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${
+                    step === 2
+                      ? 'bg-[var(--shn-primary)] text-white'
+                      : 'border border-[var(--shn-border-strong)] bg-white text-[var(--shn-ink-muted)]'
+                  }`}
+                >
+                  2
+                </span>
+                <span>{isAr ? 'الأسعار' : 'Rates'}</span>
+              </button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {error ? <Alert variant="danger">{error}</Alert> : null}
+
+      {step === 1 ? (
+        <form onSubmit={handleCalculate} className="space-y-4">
+          <Card>
+            <CardContent className="p-6">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                {/* Route Column */}
+                <div className="space-y-5 lg:col-span-6">
+                  <div className="flex items-start gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--shn-primary-soft)] text-[var(--shn-primary)]">
+                      <MapPin className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h2 className="text-sm font-bold text-[var(--shn-ink-primary)]">
+                        {isAr ? 'المسار' : 'Route'}
+                      </h2>
+                      <p className="text-xs text-[var(--shn-ink-muted)]">
+                        {isAr
+                          ? 'نقطة الإرسال • نقطة الاستلام • الطرود'
+                          : 'Origin • Destination • Parcels'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Origin */}
+                  <div className="space-y-3 rounded-[var(--shn-radius-lg)] border border-[var(--shn-border)] bg-[var(--shn-bg-canvas)] p-4">
+                    <div className="text-xs font-bold text-[var(--shn-ink-secondary)]">
+                      {isAr ? 'نقطة الإرسال' : 'Origin Point'}
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[var(--shn-ink-primary)]">
+                          {isAr ? 'الشحن من (الدولة)' : 'Ship From (Country)'}
+                        </label>
+                        <Select
+                          value={originCountry}
+                          onChange={(e) => setOriginCountry(e.target.value)}
+                          options={[
+                            {
+                              value: 'SA',
+                              label: isAr
+                                ? 'المملكة العربية السعودية'
+                                : 'Saudi Arabia',
+                            },
+                          ]}
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[var(--shn-ink-primary)]">
+                          {isAr ? 'الشحن من (المدينة)' : 'Ship From (City)'}
+                        </label>
+                        <Select
+                          value={originCity}
+                          onChange={(e) => setOriginCity(e.target.value)}
+                          options={SAUDI_CITIES.map((c) => ({ value: c, label: c }))}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Destination */}
+                  <div className="space-y-3 rounded-[var(--shn-radius-lg)] border border-[var(--shn-border)] bg-[var(--shn-bg-canvas)] p-4">
+                    <div className="text-xs font-bold text-[var(--shn-ink-secondary)]">
+                      {isAr ? 'نقطة الاستلام' : 'Destination Point'}
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[var(--shn-ink-primary)]">
+                          {isAr ? 'الشحن إلى (الدولة)' : 'Ship To (Country)'}
+                        </label>
+                        <Select
+                          value={destinationCountry}
+                          onChange={(e) => setDestinationCountry(e.target.value)}
+                          options={[
+                            {
+                              value: 'SA',
+                              label: isAr
+                                ? 'المملكة العربية السعودية'
+                                : 'Saudi Arabia',
+                            },
+                            {
+                              value: 'BH',
+                              label: isAr ? 'البحرين' : 'Bahrain',
+                            },
+                            {
+                              value: 'AE',
+                              label: isAr ? 'الإمارات' : 'UAE',
+                            },
+                          ]}
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[var(--shn-ink-primary)]">
+                          {isAr ? 'الشحن إلى (المدينة)' : 'Ship To (City)'}
+                        </label>
+                        <Select
+                          value={destinationCity}
+                          onChange={(e) => setDestinationCity(e.target.value)}
+                          options={SAUDI_CITIES.map((c) => ({ value: c, label: c }))}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Parcels Column */}
+                <div className="space-y-4 lg:col-span-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-start gap-2.5">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--shn-primary-soft)] text-[var(--shn-primary)]">
+                        <Package className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <h2 className="text-sm font-bold text-[var(--shn-ink-primary)]">
+                          {isAr ? 'الطرود' : 'Parcels'}
+                        </h2>
+                        <p className="text-xs text-[var(--shn-ink-muted)]">
+                          {isAr
+                            ? 'أضف طرداً أو أكثر — الأبعاد والوزن يحددان السعر.'
+                            : 'Add one or more parcels — dimensions and weight determine the rate.'}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        setParcels((prev) => [
+                          ...prev,
+                          {
+                            id: String(Date.now()),
+                            lengthCm: '10',
+                            widthCm: '10',
+                            heightCm: '10',
+                            weightKg: '1',
+                            packagingType: 'box',
+                          },
+                        ])
+                      }
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>{isAr ? 'إضافة طرد' : 'Add Parcel'}</span>
+                    </Button>
+                  </div>
+
+                  <div className="space-y-3">
+                    {parcels.map((parcel, idx) => (
+                      <div
+                        key={parcel.id}
+                        className="space-y-3 rounded-[var(--shn-radius-lg)] border border-[var(--shn-border)] bg-[var(--shn-bg-canvas)] p-4"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--shn-primary-soft)] text-xs font-bold text-[var(--shn-primary)]">
+                              {idx + 1}
+                            </span>
+                            <span className="text-xs font-bold text-[var(--shn-ink-primary)]">
+                              {isAr ? `طرد ${idx + 1}` : `Parcel ${idx + 1}`}
+                            </span>
+                          </div>
+                          {parcels.length > 1 ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setParcels((prev) =>
+                                  prev.filter((p) => p.id !== parcel.id),
+                                )
+                              }
+                              className="text-[var(--shn-danger)] hover:opacity-80"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          ) : null}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                          <div>
+                            <label className="mb-1 block text-xs font-semibold text-[var(--shn-ink-secondary)]">
+                              {isAr ? 'الطول' : 'Length'}
+                            </label>
+                            <Input
+                              type="number"
+                              min="1"
+                              value={parcel.lengthCm}
+                              onChange={(e) =>
+                                setParcels((prev) =>
+                                  prev.map((p) =>
+                                    p.id === parcel.id
+                                      ? { ...p, lengthCm: e.target.value }
+                                      : p,
+                                  ),
+                                )
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-semibold text-[var(--shn-ink-secondary)]">
+                              {isAr ? 'العرض' : 'Width'}
+                            </label>
+                            <Input
+                              type="number"
+                              min="1"
+                              value={parcel.widthCm}
+                              onChange={(e) =>
+                                setParcels((prev) =>
+                                  prev.map((p) =>
+                                    p.id === parcel.id
+                                      ? { ...p, widthCm: e.target.value }
+                                      : p,
+                                  ),
+                                )
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-semibold text-[var(--shn-ink-secondary)]">
+                              {isAr ? 'الارتفاع' : 'Height'}
+                            </label>
+                            <Input
+                              type="number"
+                              min="1"
+                              value={parcel.heightCm}
+                              onChange={(e) =>
+                                setParcels((prev) =>
+                                  prev.map((p) =>
+                                    p.id === parcel.id
+                                      ? { ...p, heightCm: e.target.value }
+                                      : p,
+                                  ),
+                                )
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-semibold text-[var(--shn-ink-secondary)]">
+                              {isAr ? 'الوزن (كغ)' : 'Weight (kg)'}
+                            </label>
+                            <Input
+                              type="number"
+                              min="0.1"
+                              step="0.1"
+                              value={parcel.weightKg}
+                              onChange={(e) =>
+                                setParcels((prev) =>
+                                  prev.map((p) =>
+                                    p.id === parcel.id
+                                      ? { ...p, weightKg: e.target.value }
+                                      : p,
+                                  ),
+                                )
+                              }
+                            />
+                          </div>
+                        </div>
+
+                        <div className="sm:w-1/2">
+                          <label className="mb-1 block text-xs font-semibold text-[var(--shn-ink-secondary)]">
+                            {isAr ? 'نوع التغليف' : 'Packaging Type'}
+                          </label>
                           <Select
-                            id="rt-pay"
-                            value={paymentMethod}
+                            value={parcel.packagingType}
                             onChange={(e) =>
-                              setPaymentMethod(e.target.value as PaymentMethodType)
+                              setParcels((prev) =>
+                                prev.map((p) =>
+                                  p.id === parcel.id
+                                    ? { ...p, packagingType: e.target.value }
+                                    : p,
+                                ),
+                              )
                             }
                             options={[
-                              { value: 'PREPAID', label: 'PREPAID' },
-                              { value: 'COD', label: 'COD' },
+                              { value: 'box', label: isAr ? 'صندوق' : 'Box' },
+                              { value: 'bag', label: isAr ? 'كيس شحن' : 'Bag' },
                             ]}
                           />
-                        </FormField>
+                        </div>
                       </div>
-
-                      <div className="grid gap-4 sm:grid-cols-4">
-                        <FormField label={dict.ratesPage.dimensionsLabel} htmlFor="rt-l">
-                          <Input
-                            id="rt-l"
-                            dir="ltr"
-                            placeholder="L"
-                            value={lengthCm}
-                            onChange={(e) => setLengthCm(e.target.value)}
-                          />
-                        </FormField>
-                        <FormField label="W (cm)" htmlFor="rt-w">
-                          <Input
-                            id="rt-w"
-                            dir="ltr"
-                            placeholder="W"
-                            value={widthCm}
-                            onChange={(e) => setWidthCm(e.target.value)}
-                          />
-                        </FormField>
-                        <FormField label="H (cm)" htmlFor="rt-h">
-                          <Input
-                            id="rt-h"
-                            dir="ltr"
-                            placeholder="H"
-                            value={heightCm}
-                            onChange={(e) => setHeightCm(e.target.value)}
-                          />
-                        </FormField>
-                        {paymentMethod === 'COD' ? (
-                          <FormField label={dict.ratesPage.codAmountLabel} htmlFor="rt-cod">
-                            <Input
-                              id="rt-cod"
-                              dir="ltr"
-                              value={codAmount}
-                              onChange={(e) => setCodAmount(e.target.value)}
-                            />
-                          </FormField>
-                        ) : null}
-                      </div>
-
-                      <Button type="submit" variant="primary" loading={calculating}>
-                        {dict.ratesPage.calculateBtn}
-                      </Button>
-                    </form>
-                  </CardContent>
-                </Card>
-
-                {error ? <Alert variant="danger">{error}</Alert> : null}
-
-                {result ? (
-                  <div className="space-y-4">
-                    <Alert variant="warning">{dict.ratesPage.demoDisclaimer}</Alert>
-
-                    {result.quotes.length === 0 ? (
-                      <EmptyState title={dict.common.noData} description={dict.ratesPage.subtitle} />
-                    ) : (
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>{dict.carriersPage.title}</TableHead>
-                            <TableHead>{dict.ratesPage.basePriceLabel}</TableHead>
-                            <TableHead>{dict.ratesPage.additionalLabel}</TableHead>
-                            <TableHead>{dict.ratesPage.vatLabel}</TableHead>
-                            <TableHead>{dict.ratesPage.totalLabel}</TableHead>
-                            <TableHead>{dict.ratesPage.etaLabel}</TableHead>
-                            <TableHead>{dict.ratesPage.sourceLabel}</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {result.quotes.map((q) => (
-                            <TableRow key={q.id}>
-                              <TableCell>
-                                <div className="space-y-1">
-                                  <Link
-                                    href={`/dashboard/rates/${q.id}`}
-                                    className="font-semibold text-[var(--shn-primary)] hover:underline"
-                                  >
-                                    {locale === 'ar' ? q.carrierNameAr : q.carrierNameEn}
-                                  </Link>
-                                  <div className="flex flex-wrap gap-1">
-                                    {q.isDemo ? <Badge variant="warning">DEMO</Badge> : null}
-                                    {q.id === result.cheapestQuoteId ? (
-                                      <Badge variant="success">{dict.ratesPage.cheapestBadge}</Badge>
-                                    ) : null}
-                                    {q.id === result.fastestQuoteId ? (
-                                      <Badge variant="info">{dict.ratesPage.fastestBadge}</Badge>
-                                    ) : null}
-                                  </div>
-                                </div>
-                              </TableCell>
-                              <TableCell className="tabular-nums">{q.basePrice}</TableCell>
-                              <TableCell className="tabular-nums">{q.additionalCharges}</TableCell>
-                              <TableCell className="tabular-nums">{q.vatAmount}</TableCell>
-                              <TableCell className="tabular-nums font-bold">
-                                {q.totalPrice} {q.currency}
-                              </TableCell>
-                              <TableCell className="tabular-nums text-xs">
-                                {q.estimatedDaysMin !== null
-                                  ? `${q.estimatedDaysMin}-${q.estimatedDaysMax ?? q.estimatedDaysMin} d`
-                                  : '—'}
-                              </TableCell>
-                              <TableCell>
-                                <Badge variant="neutral">{q.source}</Badge>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    )}
-
-                    {result.failedCarriers.length > 0 ? (
-                      <Alert variant="info">
-                        {result.failedCarriers
-                          .map((f) => `${f.carrierCode}: ${f.reason}`)
-                          .join(' | ')}
-                      </Alert>
-                    ) : null}
+                    ))}
                   </div>
-                ) : null}
+                </div>
               </div>
-            ),
-          },
-          {
-            id: 'zones',
-            label: dict.ratesPage.zonesTab,
-            content: (
+            </CardContent>
+          </Card>
+
+          {/* Bottom Action Bar */}
+          <Card>
+            <CardContent className="flex items-center justify-between p-4">
+              <span className="text-xs font-medium text-[var(--shn-ink-secondary)]">
+                {isAr ? 'احسب الأسعار' : 'Calculate Shipping Rates'}
+              </span>
+              <Button type="submit" loading={calculating}>
+                <Calculator className="h-4 w-4" />
+                <span>{isAr ? 'احسب الأسعار' : 'Calculate Rates'}</span>
+              </Button>
+            </CardContent>
+          </Card>
+        </form>
+      ) : (
+        <Card>
+          <CardContent className="space-y-4 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--shn-border)] pb-4">
+              <h2 className="text-base font-bold text-[var(--shn-ink-primary)]">
+                {originCity} &mdash; {destinationCity}
+              </h2>
+              <Button variant="outline" size="sm" onClick={() => setStep(1)}>
+                {isAr ? 'العودة للتفاصيل' : 'Back to Details'}
+              </Button>
+            </div>
+
+            {sortedQuotes.length === 0 ? (
+              <div className="py-10 text-center text-sm text-[var(--shn-ink-muted)]">
+                {isAr
+                  ? 'لا توجد عروض أسعار متاحة لهذا المسار حالياً.'
+                  : 'No rate quotes available for this route.'}
+              </div>
+            ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Code</TableHead>
-                    <TableHead>{dict.merchantMgmt.nameLabel}</TableHead>
-                    <TableHead>Cities</TableHead>
+                    <TableHead>{isAr ? 'شركة الشحن' : 'Carrier'}</TableHead>
+                    <TableHead>{isAr ? 'نوع الخدمة' : 'Service Type'}</TableHead>
+                    <TableHead>{isAr ? 'مدة التوصيل' : 'Delivery Time'}</TableHead>
+                    <TableHead>{isAr ? 'السعر' : 'Price'}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {zones.map((z) => (
-                    <TableRow key={z.id}>
-                      <TableCell className="font-mono text-xs font-semibold">{z.code}</TableCell>
-                      <TableCell>{locale === 'ar' ? z.nameAr : z.nameEn}</TableCell>
-                      <TableCell className="text-xs text-[var(--shn-ink-secondary)]">
-                        {Array.isArray(z.cities) ? z.cities.join(', ') : ''}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {sortedQuotes.map((q) => {
+                    const isLowest =
+                      lowestPrice !== null && Number(q.totalPrice) === lowestPrice;
+                    return (
+                      <TableRow key={q.id}>
+                        <TableCell className="font-semibold text-[var(--shn-ink-primary)]">
+                          {isAr ? q.carrierNameAr : q.carrierNameEn}
+                        </TableCell>
+                        <TableCell className="text-sm text-[var(--shn-ink-secondary)]">
+                          {isAr ? q.serviceNameAr : q.serviceNameEn}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="neutral">
+                            {isAr
+                              ? `من ${q.estimatedDaysMin} إلى ${q.estimatedDaysMax} أيام عمل`
+                              : `${q.estimatedDaysMin} to ${q.estimatedDaysMax} business days`}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            {isLowest ? (
+                              <Badge variant="success">
+                                {isAr ? 'أقل سعر' : 'Lowest Price'}
+                              </Badge>
+                            ) : null}
+                            <span className="font-mono text-sm font-bold text-[var(--shn-primary)]">
+                              {q.totalPrice} {q.currency}
+                            </span>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
-            ),
-          },
-        ]}
-      />
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
