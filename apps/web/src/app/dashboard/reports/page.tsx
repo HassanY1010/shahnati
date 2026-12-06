@@ -51,9 +51,10 @@ export default function ReportsPage() {
   });
   const [toDate, setToDate] = useState(() => toIsoDate(new Date()));
 
-  const [shipments, setShipments] = useState<ShipmentDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportNotice, setExportNotice] = useState<string | null>(null);
 
   const handlePeriodChange = (next: PeriodPreset) => {
     setPeriod(next);
@@ -114,15 +115,6 @@ export default function ReportsPage() {
   useEffect(() => {
     void loadData();
   }, [loadData]);
-
-  const filtered = useMemo(() => {
-    const startMs = new Date(`${fromDate}T00:00:00`).getTime();
-    const endMs = new Date(`${toDate}T23:59:59`).getTime();
-    return shipments.filter((s) => {
-      const t = new Date(s.createdAt).getTime();
-      return t >= startMs && t <= endMs;
-    });
-  }, [shipments, fromDate, toDate]);
 
   const metrics = useMemo(() => {
     const rows = summary?.groupedRows ?? [];
@@ -191,37 +183,84 @@ export default function ReportsPage() {
     }));
   }, [summary, isAr]);
 
-  const handleExportExcel = () => {
-    const headers = [
-      'Shipment #',
-      'Status',
-      'Payment',
-      'Declared Value',
-      'Shipping Cost',
-      'Currency',
-      'Created At',
-    ];
-    const rows = filtered.map((s) => [
-      s.internalShipmentNumber,
-      s.shipmentStatus,
-      s.paymentType,
-      s.declaredValue,
-      s.shippingCost,
-      s.currency,
-      s.createdAt,
-    ]);
-    const csv =
-      '\uFEFF' +
-      [headers, ...rows]
-        .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
-        .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `resala-report-${fromDate}-to-${toDate}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleExportExcel = async () => {
+    if (exporting) return;
+    setExporting(true);
+    setExportNotice(null);
+    setError(null);
+    try {
+      // Lazy export: fetch every shipment page only on demand (backend caps
+      // limit at 50). Any failed page aborts before a CSV is built, so a
+      // partial or empty file is never downloaded.
+      const firstPage = await apiFetch<PaginatedResponse<ShipmentDto>>(
+        '/shipments?page=1&limit=50',
+      );
+      const allItems: ShipmentDto[] = [...(firstPage.items ?? [])];
+      const totalPages = Math.max(1, Math.ceil((firstPage.total ?? 0) / 50));
+      for (let p = 2; p <= totalPages; p++) {
+        const nextPage = await apiFetch<PaginatedResponse<ShipmentDto>>(
+          `/shipments?page=${p}&limit=50`,
+        );
+        allItems.push(...(nextPage.items ?? []));
+      }
+
+      const startMs = new Date(`${fromDate}T00:00:00`).getTime();
+      const endMs = new Date(`${toDate}T23:59:59`).getTime();
+      const rowsInRange = allItems.filter((s) => {
+        const t = new Date(s.createdAt).getTime();
+        return t >= startMs && t <= endMs;
+      });
+
+      if (rowsInRange.length === 0) {
+        setExportNotice(
+          isAr
+            ? 'لا توجد شحنات ضمن الفترة المحددة.'
+            : 'No shipments found for the selected period.',
+        );
+        return;
+      }
+
+      const headers = [
+        'Shipment #',
+        'Status',
+        'Payment',
+        'Declared Value',
+        'Shipping Cost',
+        'Currency',
+        'Created At',
+      ];
+      const rows = rowsInRange.map((s) => [
+        s.internalShipmentNumber,
+        s.shipmentStatus,
+        s.paymentType,
+        s.declaredValue,
+        s.shippingCost,
+        s.currency,
+        s.createdAt,
+      ]);
+      const csv =
+        '\uFEFF' +
+        [headers, ...rows]
+          .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+          .join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `resala-report-${fromDate}-to-${toDate}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : isAr
+            ? 'تعذر تصدير التقرير.'
+            : 'Failed to export report.',
+      );
+    } finally {
+      setExporting(false);
+    }
   };
 
   const statusCards = [
@@ -317,6 +356,7 @@ export default function ReportsPage() {
       </div>
 
       {error ? <Alert variant="danger">{error}</Alert> : null}
+      {exportNotice ? <Alert variant="info">{exportNotice}</Alert> : null}
 
       {/* Report Filters */}
       <Card>
@@ -378,7 +418,7 @@ export default function ReportsPage() {
           </div>
 
           <div>
-            <Button onClick={handleExportExcel} disabled={loading}>
+            <Button onClick={handleExportExcel} disabled={loading} loading={exporting}>
               <Download className="h-4 w-4" />
               <span>{isAr ? 'تصدير إلى Excel' : 'Export to Excel'}</span>
             </Button>

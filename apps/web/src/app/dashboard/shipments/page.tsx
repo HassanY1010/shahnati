@@ -15,7 +15,6 @@ import {
   Upload,
 } from 'lucide-react';
 import type { PaginatedResponse, ShipmentDto, ShipmentStatusType } from '@shahnati/shared';
-import { SimpleBarChart } from '@/components/charts/AnalyticsCharts';
 import { useLocale } from '@/components/layout/LocaleProvider';
 import {
   Alert,
@@ -23,8 +22,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
   EmptyState,
   Input,
   PageHeader,
@@ -97,7 +94,6 @@ export default function ShipmentsListPage() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [loading, setLoading] = useState(true);
-  const [syncing, setSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [uploadMenuOpen, setUploadMenuOpen] = useState(false);
@@ -169,27 +165,6 @@ export default function ShipmentsListPage() {
     void loadShipments();
   }, [loadShipments]);
 
-  const handleSyncOrders = async () => {
-    setSyncing(true);
-    setSyncNotice(null);
-    setError(null);
-    try {
-      await apiFetch('/orders/sync', { method: 'POST' });
-      setSyncNotice(
-        locale === 'ar' ? 'تمت مزامنة الطلبات بنجاح.' : 'Orders synced successfully.',
-      );
-      await loadShipments();
-    } catch {
-      setSyncNotice(
-        locale === 'ar'
-          ? 'تتم مزامنة الطلبات تلقائياً عبر ربط المتجر.'
-          : 'Order sync is handled automatically via store integration.',
-      );
-    } finally {
-      setSyncing(false);
-    }
-  };
-
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
@@ -232,8 +207,8 @@ export default function ShipmentsListPage() {
               <Download className="h-4 w-4" />
               <span>تصدير CSV</span>
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setSyncModalOpen(true)} disabled={syncing}>
-              <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
+            <Button variant="outline" size="sm" onClick={() => setSyncModalOpen(true)}>
+              <RefreshCw className="h-4 w-4" />
               <span>{t.syncOrdersBtn}</span>
             </Button>
             <div className="relative">

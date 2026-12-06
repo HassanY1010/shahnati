@@ -29,7 +29,6 @@ import {
 import {
   canAccessAdminRoute,
   hasTenantPermission,
-  isPlatformAdmin,
   type PlatformRoleCode,
 } from '@/lib/auth/permissions';
 import type { AppDictionary } from '@/lib/i18n/dictionaries';

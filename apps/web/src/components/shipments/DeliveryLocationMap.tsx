@@ -28,6 +28,11 @@ export function DeliveryLocationMap({
   const markerRef = useRef<MapLibreGL.Marker | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  // Latest coordinates available at map-creation time. Read inside the map
+  // lifecycle effect (which must only re-run for `readOnly` changes) so that
+  // coordinate updates never tear down and rebuild the map.
+  const coordsRef = useRef({ latitude, longitude });
+  coordsRef.current = { latitude, longitude };
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -35,12 +40,14 @@ export function DeliveryLocationMap({
     let mapInstance: MapLibreGL.Map | null = null;
     let markerInstance: MapLibreGL.Marker | null = null;
 
-    const initialLat = latitude ?? DEFAULT_LAT;
-    const initialLng = longitude ?? DEFAULT_LNG;
-
     void (async () => {
       const maplibregl = await import('maplibre-gl');
       if (cancelled || !containerRef.current) return;
+
+      // Read coordinates after the await so values that arrived while the map
+      // module was loading are still honored (no stale initial center).
+      const initialLat = coordsRef.current.latitude ?? DEFAULT_LAT;
+      const initialLng = coordsRef.current.longitude ?? DEFAULT_LNG;
 
       const map = new maplibregl.Map({
       container: containerRef.current,
@@ -65,7 +72,8 @@ export function DeliveryLocationMap({
         ],
       },
       center: [initialLng, initialLat],
-      zoom: latitude != null && longitude != null ? 13 : 10,
+      zoom:
+        coordsRef.current.latitude != null && coordsRef.current.longitude != null ? 13 : 10,
     });
 
     map.addControl(new maplibregl.NavigationControl(), 'top-left');
