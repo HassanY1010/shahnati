@@ -116,15 +116,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setOpenGroups((prev) => ({ ...prev, [section.id]: !prev[section.id] }))}
                 aria-expanded={isOpen}
-                className="flex w-full items-center justify-between rounded-[var(--shn-radius-md)] px-2.5 py-2 text-sm font-semibold text-[var(--shn-ink-secondary)] transition-colors hover:bg-[var(--shn-bg-subtle)] hover:text-[var(--shn-ink-primary)]"
+                className="flex w-full items-center justify-between rounded-[var(--shn-radius-md)] px-2.5 py-2 text-sm font-semibold text-[#374151] transition-colors hover:bg-[#F3F7FC]"
               >
                 <span className="flex items-center gap-3">
-                  <Icon className="h-4 w-4 shrink-0 text-[var(--shn-ink-muted)]" aria-hidden="true" />
+                  <Icon className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
                   {!collapsed || isMobile ? <span className="truncate">{label}</span> : null}
                 </span>
                 {!collapsed || isMobile ? (
                   <ChevronDown
-                    className={cn('h-3.5 w-3.5 transition-transform', isOpen ? 'rotate-180' : '')}
+                    className={cn('h-3.5 w-3.5 text-[#64748B] transition-transform', isOpen ? 'rotate-180' : '')}
                     aria-hidden="true"
                   />
                 ) : null}
@@ -140,14 +140,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         key={child.id}
                         href={child.href}
                         onClick={() => isMobile && setMobileOpen(false)}
+                        aria-current={isChildActive ? 'page' : undefined}
                         className={cn(
-                          'flex items-center gap-2.5 rounded-[var(--shn-radius-md)] px-2.5 py-1.5 text-xs font-medium transition-colors',
+                          'relative flex items-center gap-2.5 rounded-[var(--shn-radius-md)] px-2.5 py-1.5 text-xs transition-colors hover:bg-[#F3F7FC] focus-visible:outline-none focus-visible:shadow-[var(--shn-focus-ring)]',
                           isChildActive
-                            ? 'bg-[#064A9B]/10 font-bold text-[#064A9B]'
-                            : 'text-[var(--shn-ink-secondary)] hover:bg-[var(--shn-bg-subtle)] hover:text-[var(--shn-ink-primary)]',
+                            ? 'bg-[#FFFFFF] font-semibold text-[#1055A0]'
+                            : 'bg-[#FFFFFF] font-medium text-[#374151]',
                         )}
                       >
-                        <ChildIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        {isChildActive ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-y-1 start-0 w-[3px] rounded-full bg-[#1055A0]"
+                          />
+                        ) : null}
+                        <ChildIcon
+                          className={cn(
+                            'h-3.5 w-3.5 shrink-0',
+                            isChildActive ? 'text-[#1055A0]' : 'text-[#64748B]',
+                          )}
+                          aria-hidden="true"
+                        />
                         <span className="truncate">{childLabel}</span>
                       </Link>
                     );
@@ -171,15 +184,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             aria-current={isActive ? 'page' : undefined}
             title={collapsed && !isMobile ? label : undefined}
             className={cn(
-              'flex items-center gap-3 rounded-[var(--shn-radius-md)] px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:shadow-[var(--shn-focus-ring)]',
+              'relative flex items-center gap-3 rounded-[var(--shn-radius-md)] px-2.5 py-2 text-sm transition-colors hover:bg-[#F3F7FC] focus-visible:outline-none focus-visible:shadow-[var(--shn-focus-ring)]',
               isActive
-                ? 'bg-[#064A9B] font-semibold text-white shadow-2xs'
-                : 'text-[var(--shn-ink-secondary)] hover:bg-[var(--shn-bg-subtle)] hover:text-[var(--shn-ink-primary)]',
+                ? 'bg-[#FFFFFF] font-semibold text-[#1055A0]'
+                : 'bg-[#FFFFFF] font-medium text-[#374151]',
               collapsed && !isMobile && 'justify-center px-2',
             )}
           >
+            {isActive ? (
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-[#1055A0]"
+              />
+            ) : null}
             <Icon
-              className={cn('h-4 w-4 shrink-0', isActive ? 'text-white' : 'text-[var(--shn-ink-muted)]')}
+              className={cn('h-4 w-4 shrink-0', isActive ? 'text-[#1055A0]' : 'text-[#64748B]')}
               aria-hidden="true"
             />
             {!collapsed || isMobile ? <span className="truncate">{label}</span> : null}
@@ -194,11 +213,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          'hidden shrink-0 flex-col border-e border-[var(--shn-border)] bg-[var(--shn-bg-surface)] transition-[width] duration-200 lg:flex',
+          'hidden shrink-0 flex-col border-e border-[#E5E7EB] bg-[#FFFFFF] transition-[width] duration-200 lg:flex',
           collapsed ? 'w-[72px]' : 'w-[260px]',
         )}
       >
-        <div className="flex h-16 items-center justify-between border-b border-[var(--shn-border)] px-3.5">
+        <div className="flex h-16 items-center justify-between border-b border-[#E5E7EB] px-3.5">
           <BrandLogo compact={collapsed} />
         </div>
 
@@ -212,12 +231,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {renderNavLinks(false)}
 
-        <div className="border-t border-[var(--shn-border)] p-3 space-y-1">
+        <div className="border-t border-[#E5E7EB] p-3 space-y-1">
           {userIsPlatformAdmin ? (
             <Link
               href="/admin"
               className={cn(
-                'flex items-center gap-2 rounded-[var(--shn-radius-md)] px-2.5 py-2 text-xs font-semibold text-[var(--shn-primary)] hover:bg-[var(--shn-primary-soft)]',
+                'flex items-center gap-2 rounded-[var(--shn-radius-md)] px-2.5 py-2 text-xs font-semibold text-[#1055A0] transition-colors hover:bg-[#F3F7FC]',
                 collapsed && 'justify-center',
               )}
             >
@@ -231,12 +250,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setCollapsed((prev) => !prev)}
             aria-label={collapsed ? dict.common.expandSidebar : dict.common.collapseSidebar}
             className={cn(
-              'flex w-full items-center gap-2.5 rounded-[var(--shn-radius-md)] px-2.5 py-2 text-xs font-medium text-[var(--shn-ink-secondary)] transition-colors hover:bg-[var(--shn-bg-subtle)] hover:text-[var(--shn-ink-primary)] focus-visible:outline-none focus-visible:shadow-[var(--shn-focus-ring)]',
+              'flex w-full items-center gap-2.5 rounded-[var(--shn-radius-md)] px-2.5 py-2 text-xs font-medium text-[#374151] transition-colors hover:bg-[#F3F7FC] focus-visible:outline-none focus-visible:shadow-[var(--shn-focus-ring)]',
               collapsed && 'justify-center',
             )}
           >
             <CollapseIcon
-              className={cn('h-4 w-4 shrink-0', dir === 'rtl' && 'scale-x-[-1]')}
+              className={cn('h-4 w-4 shrink-0 text-[#64748B]', dir === 'rtl' && 'scale-x-[-1]')}
               aria-hidden="true"
             />
             {!collapsed ? (
@@ -253,14 +272,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex w-[272px] max-w-[85vw] flex-col border-e border-[var(--shn-border)] bg-[var(--shn-bg-surface)] shadow-[var(--shn-shadow-md)]">
-            <div className="flex h-16 items-center justify-between border-b border-[var(--shn-border)] px-4">
+          <aside className="relative z-10 flex w-[272px] max-w-[85vw] flex-col border-e border-[#E5E7EB] bg-[#FFFFFF] shadow-[var(--shn-shadow-md)]">
+            <div className="flex h-16 items-center justify-between border-b border-[#E5E7EB] px-4">
               <BrandLogo />
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label={dict.common.close}
-                className="rounded-[var(--shn-radius-md)] p-1.5 text-[var(--shn-ink-muted)] hover:bg-[var(--shn-bg-subtle)] hover:text-[var(--shn-ink-primary)]"
+                className="rounded-[var(--shn-radius-md)] p-1.5 text-[#64748B] transition-colors hover:bg-[#F3F7FC] hover:text-[#374151]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
