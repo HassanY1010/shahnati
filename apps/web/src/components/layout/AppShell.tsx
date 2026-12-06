@@ -144,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         className={cn(
                           'relative flex items-center gap-2.5 rounded-[var(--shn-radius-md)] px-2.5 py-1.5 text-xs transition-colors hover:bg-[#F3F7FC] focus-visible:outline-none focus-visible:shadow-[var(--shn-focus-ring)]',
                           isChildActive
-                            ? 'bg-[#FFFFFF] font-semibold text-[#1055A0]'
+                            ? 'bg-[#F3F7FC] font-semibold text-[#1055A0]'
                             : 'bg-[#FFFFFF] font-medium text-[#374151]',
                         )}
                       >
@@ -186,7 +186,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className={cn(
               'relative flex items-center gap-3 rounded-[var(--shn-radius-md)] px-2.5 py-2 text-sm transition-colors hover:bg-[#F3F7FC] focus-visible:outline-none focus-visible:shadow-[var(--shn-focus-ring)]',
               isActive
-                ? 'bg-[#FFFFFF] font-semibold text-[#1055A0]'
+                ? 'bg-[#F3F7FC] font-semibold text-[#1055A0]'
                 : 'bg-[#FFFFFF] font-medium text-[#374151]',
               collapsed && !isMobile && 'justify-center px-2',
             )}
