@@ -62,7 +62,7 @@ export default function OpenGraphImage() {
             color: '#99f6e4',
           }}
         >
-          <span>shahnati-web-sgnq.onrender.com</span>
+          <span>shahnati-1.onrender.com</span>
           <span>Saudi Arabia • Multi-Tenant SaaS</span>
         </div>
       </div>

@@ -16,7 +16,7 @@ services:
       - key: APP_NAME
         value: resala-api
       - key: CORS_ORIGINS
-        value: https://shahnati-web-sgnq.onrender.com
+        value: https://shahnati-1.onrender.com
       - key: DATABASE_URL
         sync: false
       - key: DIRECT_URL
@@ -59,8 +59,8 @@ services:
       - key: NEXT_PUBLIC_APP_NAME
         value: Resala
       - key: NEXT_PUBLIC_API_URL
-        value: https://shahnati-api-8cpj.onrender.com/api/v1
+        value: https://shahnati.onrender.com/api/v1
       - key: NEXT_PUBLIC_APP_URL
-        value: https://shahnati-web-sgnq.onrender.com
+        value: https://shahnati-1.onrender.com
       - key: API_INTERNAL_URL
-        value: https://shahnati-api-8cpj.onrender.com/api/v1
+        value: https://shahnati.onrender.com/api/v1

@@ -6,7 +6,7 @@ const envSchema = z.object({
   APP_NAME: z.string().min(1).default('resala-api'),
   CORS_ORIGINS: z
     .string()
-    .default('http://localhost:3000,https://shahnati-web-sgnq.onrender.com'),
+    .default('http://localhost:3000,https://shahnati-1.onrender.com'),
   DATABASE_URL: z.string().optional(),
   DIRECT_URL: z.string().optional(),
   SUPABASE_URL: z.string().url().optional().or(z.literal('')),
