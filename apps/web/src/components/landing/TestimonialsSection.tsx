@@ -16,7 +16,7 @@ const TESTIMONIALS = [
     role: 'مدير الأونلاين',
     initials: 'م م',
     quote:
-      'نعتمد بالكامل على رسالة لتلبية حجم شحن عالي يومياً دون أي انقطاع. ميزة التتبع والربط الآلي تمنحنا راحة بال تامة.',
+      'نعتمد بالكامل على شحنتي لتلبية حجم شحن عالي يومياً دون أي انقطاع. ميزة التتبع والربط الآلي تمنحنا راحة بال تامة.',
   },
   {
     name: 'متجر النخبة',
@@ -80,7 +80,7 @@ export function TestimonialsSection() {
           <h2 className="text-3xl font-extrabold text-[#172536] sm:text-4xl lg:text-[40px]">آراء العملاء</h2>
           <div className="mx-auto mt-3 h-1 w-14 rounded-full bg-[#064A9B]" />
           <p className="mt-3 text-lg font-medium text-[#475569] sm:text-[19px]">
-            شركاء النجاح يشاركون تجربتهم مع منصة رسالة
+            شركاء النجاح يشاركون تجربتهم مع منصة شحنتي
           </p>
         </div>
 

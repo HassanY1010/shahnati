@@ -1,4 +1,4 @@
-# RESALA (رسالة) — Enterprise Shipping Aggregation SaaS Platform
+# SHAHNATI (شحنتي) — Enterprise Shipping Aggregation SaaS Platform
 
 منصة SaaS متكاملة لإدارة وتجميع خدمات الشحن والتوصيل في المملكة العربية السعودية (SAR / `Asia/Riyadh` / Arabic RTL & English LTR).
 

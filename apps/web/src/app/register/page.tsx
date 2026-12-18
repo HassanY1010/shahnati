@@ -222,7 +222,7 @@ export default function RegisterPage() {
     <AuthLayout variant="register">
       <div className="mb-5">
         <h1 className="text-2xl font-bold tracking-tight text-[#172033] sm:text-[26px]">
-          {isAr ? 'ابدأ رحلتك مع رسالة' : 'Start your journey with RESALA'}
+          {isAr ? 'ابدأ رحلتك مع شحنتي' : 'Start your journey with SHAHNATI'}
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-[#667085]">
           {isAr

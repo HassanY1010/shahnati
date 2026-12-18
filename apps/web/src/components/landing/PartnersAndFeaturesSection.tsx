@@ -54,7 +54,7 @@ export function PartnersAndFeaturesSection() {
         {/* Section Heading */}
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-extrabold text-[#172536] sm:text-4xl lg:text-[40px]">
-            مزايا رسالة الذكية
+            مزايا شحنتي الذكية
           </h2>
           <p className="mt-3 text-lg font-medium text-[#475569] sm:text-[19px]">
             كل ما تحتاجه لإدارة عمليات الشحن بكفاءة من لوحة تحكم واحدة

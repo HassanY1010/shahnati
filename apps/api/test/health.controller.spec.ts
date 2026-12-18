@@ -16,7 +16,7 @@ describe('HealthController', () => {
           provide: ConfigService,
           useValue: {
             get: (key: keyof EnvConfig) => {
-              if (key === 'APP_NAME') return 'resala-api';
+              if (key === 'APP_NAME') return 'shahnati-api';
               if (key === 'NODE_ENV') return 'test';
               return undefined;
             },
@@ -60,7 +60,7 @@ describe('HealthController', () => {
         {
           provide: ConfigService,
           useValue: {
-            get: (key: keyof EnvConfig) => (key === 'APP_NAME' ? 'resala-api' : 'test'),
+            get: (key: keyof EnvConfig) => (key === 'APP_NAME' ? 'shahnati-api' : 'test'),
           },
         },
         {

@@ -102,7 +102,7 @@ export function ShippingCompaniesSection() {
             </h2>
 
             <p className="mt-4 text-base font-medium leading-relaxed text-[#475569] sm:text-lg">
-              لا حاجة للتنقل بين مواقع شركات الشحن أو إدارة عقود متفرقة. رسالة تمنحك بوابة موحدة لإدارة الطلبات، مقارنة الأسعار، وإصدار البوليصات بسهولة.
+              لا حاجة للتنقل بين مواقع شركات الشحن أو إدارة عقود متفرقة. شحنتي تمنحك بوابة موحدة لإدارة الطلبات، مقارنة الأسعار، وإصدار البوليصات بسهولة.
             </p>
 
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -139,7 +139,7 @@ export function ShippingCompaniesSection() {
           <div className="relative min-w-0 lg:col-span-6">
             <Image
               src="/landing/shipping-mockup.png"
-              alt="لوحة إدارة شركات الشحن في رسالة"
+              alt="لوحة إدارة شركات الشحن في شحنتي"
               width={720}
               height={540}
               className="block h-auto w-full rounded-2xl object-contain"

@@ -77,7 +77,7 @@ describeIfDb('Phase 13: Security Hardening & Attack Simulation Tests', () => {
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p13-sec-a@resala.sa',
+        email: 'p13-sec-a@shahnati.sa',
         password: 'SecPass#2026',
         fullName: 'Sec Merchant A',
         merchantName: 'Sec Store A',
@@ -90,7 +90,7 @@ describeIfDb('Phase 13: Security Hardening & Attack Simulation Tests', () => {
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p13-sec-b@resala.sa',
+        email: 'p13-sec-b@shahnati.sa',
         password: 'SecPass#2026',
         fullName: 'Sec Merchant B',
         merchantName: 'Sec Store B',
@@ -175,7 +175,7 @@ describeIfDb('Phase 13: Security Hardening & Attack Simulation Tests', () => {
 
     // Wait/expire grace window so reuse detection triggers immediately
     await prisma.refreshSession.updateMany({
-      where: { user: { email: 'p13-sec-a@resala.sa' } },
+      where: { user: { email: 'p13-sec-a@shahnati.sa' } },
       data: { graceExpiresAt: new Date(Date.now() - 60_000) },
     });
 

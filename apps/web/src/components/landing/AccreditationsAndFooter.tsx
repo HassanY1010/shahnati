@@ -141,7 +141,7 @@ export function AccreditationsAndFooter() {
           {/* Bottom Bar */}
           <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#1E3A5F] pt-6 sm:flex-row">
             <p className="text-xs text-slate-400">
-              جميع الحقوق محفوظة © 2026 منصة رسالة
+              جميع الحقوق محفوظة © 2026 منصة شحنتي
             </p>
             <a
               href="https://wa.me/966500000000"

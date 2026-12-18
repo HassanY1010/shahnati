@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const runtime = 'edge';
-export const alt = 'رسالة | RESALA — منصة تجميع وإدارة الشحن';
+export const alt = 'شحنتي | SHAHNATI — منصة تجميع وإدارة الشحن';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -38,7 +38,7 @@ export default function OpenGraphImage() {
             S
           </div>
           <span style={{ fontSize: '32px', fontWeight: 800, letterSpacing: '0.04em' }}>
-            RESALA
+            SHAHNATI
           </span>
         </div>
 

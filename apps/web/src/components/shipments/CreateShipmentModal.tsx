@@ -86,7 +86,7 @@ export function CreateShipmentModal({
   const [orderValue, setOrderValue] = useState('150');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>('PREPAID');
   const [description, setDescription] = useState('');
-  const [warehouseName, setWarehouseName] = useState('مستودع رسالة الرئيسي - الرياض');
+  const [warehouseName, setWarehouseName] = useState('مستودع شحنتي الرئيسي - الرياض');
 
   const [products, setProducts] = useState<ProductItem[]>([
     { id: '1', name: '', sku: '', weightKg: '1', quantity: '1', price: '150' },

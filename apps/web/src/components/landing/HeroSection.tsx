@@ -136,7 +136,7 @@ export function HeroSection() {
             </h1>
 
             <p className="mt-5 text-base font-medium leading-relaxed text-[#475569] sm:text-lg">
-              منصة رسالة RESALA تجمع لك أفضل شركات الشحن في لوحة تحكم واحدة؛ قارن الأسعار بالريال السعودي، اختر الناقل الأنسب، وأصدر البوليصات وتابع طلباتك لحظياً.
+              منصة شحنتي SHAHNATI تجمع لك أفضل شركات الشحن في لوحة تحكم واحدة؛ قارن الأسعار بالريال السعودي، اختر الناقل الأنسب، وأصدر البوليصات وتابع طلباتك لحظياً.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">

@@ -34,14 +34,14 @@ export function LandingLogo({ dark = false }: { dark?: boolean }) {
             dark ? 'text-white' : 'text-[#172536]'
           }`}
         >
-          رسالة
+          شحنتي
         </span>
         <span
           className={`text-[9px] font-bold tracking-[0.18em] ${
             dark ? 'text-slate-300' : 'text-[#064A9B]'
           }`}
         >
-          RESALA
+          SHAHNATI
         </span>
       </div>
     </Link>

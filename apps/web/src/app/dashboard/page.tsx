@@ -164,7 +164,7 @@ export default function DashboardHomePage() {
       {/* Greeting Header */}
       <div>
         <h1 className="text-2xl font-extrabold text-[#172536]">
-          {isAr ? `مرحباً، ${user?.fullName ?? 'تاجر رسالة'}` : `Welcome, ${user?.fullName ?? 'Merchant'}`}
+          {isAr ? `مرحباً، ${user?.fullName ?? 'تاجر شحنتي'}` : `Welcome, ${user?.fullName ?? 'Merchant'}`}
         </h1>
         <p className="mt-1 text-sm font-medium text-[#475569]">
           {isAr
@@ -175,7 +175,7 @@ export default function DashboardHomePage() {
 
       {error ? <Alert variant="danger">{error}</Alert> : null}
 
-      {/* 3 Quick Action Hero Cards (RESALA Identity) */}
+      {/* 3 Quick Action Hero Cards (SHAHNATI Identity) */}
       <div className="grid gap-4 md:grid-cols-3">
         <Link
           href="/dashboard/shipments/new"
@@ -288,7 +288,7 @@ export default function DashboardHomePage() {
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
           </div>
           <h3 className="mt-3 text-sm font-extrabold text-[#172536]">
-            {isAr ? 'إرسال رسالة' : 'Send a Message'}
+            {isAr ? 'إرسال شحنتي' : 'Send a Message'}
           </h3>
           <p className="mt-1 text-xs text-[#64748B]">
             {isAr ? 'راسل فريق الدعم عبر التذاكر' : 'Contact support via tickets'}

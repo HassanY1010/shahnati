@@ -55,7 +55,7 @@ describe('RBAC Workspaces & Role Separation', () => {
       AdminFinanceController,
       {
         userId: 'u-sa',
-        email: 'sa@resala.sa',
+        email: 'sa@shahnati.sa',
         platformRoles: ['SUPER_ADMIN'],
         platformPermissions: ['admin:finance:read'],
       },
@@ -69,7 +69,7 @@ describe('RBAC Workspaces & Role Separation', () => {
       AdminFinanceController,
       {
         userId: 'u-admin',
-        email: 'admin@resala.sa',
+        email: 'admin@shahnati.sa',
         platformRoles: ['ADMIN'],
         platformPermissions: ['admin:finance:read'], // Permission without SUPER_ADMIN role
       },
@@ -83,7 +83,7 @@ describe('RBAC Workspaces & Role Separation', () => {
       AdminSubscriptionsController,
       {
         userId: 'u-admin',
-        email: 'admin@resala.sa',
+        email: 'admin@shahnati.sa',
         platformRoles: ['ADMIN'],
         platformPermissions: ['admin:subscriptions:read'],
       },
@@ -97,7 +97,7 @@ describe('RBAC Workspaces & Role Separation', () => {
       AdminController,
       {
         userId: 'u-admin',
-        email: 'admin@resala.sa',
+        email: 'admin@shahnati.sa',
         platformRoles: ['ADMIN'],
         platformPermissions: ['admin:merchants:read'],
       },

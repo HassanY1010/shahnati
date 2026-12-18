@@ -96,7 +96,7 @@ describeIfDb('Phase 8: Final Production Verification (BullMQ & Private Label Acc
     const regA = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p8-prod-a@resala.sa',
+        email: 'p8-prod-a@shahnati.sa',
         password: 'MerchantPass#2026',
         fullName: 'Prod Merchant A',
         merchantName: 'Prod Store A',
@@ -109,7 +109,7 @@ describeIfDb('Phase 8: Final Production Verification (BullMQ & Private Label Acc
     const regB = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
-        email: 'p8-prod-b@resala.sa',
+        email: 'p8-prod-b@shahnati.sa',
         password: 'MerchantPass#2026',
         fullName: 'Prod Merchant B',
         merchantName: 'Prod Store B',
@@ -457,7 +457,7 @@ describeIfDb('Phase 8: Final Production Verification (BullMQ & Private Label Acc
 
       const createSignedUrlSpy = jest.fn(async (path: string, expiresIn: number) => ({
         data: {
-          signedUrl: `https://supabase.test/storage/v1/object/sign/resala-private/${path}?token=abc&expires=${expiresIn}`,
+          signedUrl: `https://supabase.test/storage/v1/object/sign/shahnati-private/${path}?token=abc&expires=${expiresIn}`,
         },
         error: null,
       }));

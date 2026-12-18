@@ -16,8 +16,8 @@ export default function TermsPage() {
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-[#667085]">
         {isAr
-          ? 'باستخدامك لمنصة رسالة (RESALA) لإدارة الشحن والربط اللوجستي، فإنك توافق على الالتزام بالأنظمة المعمول بها في المملكة العربية السعودية، واستخدام بيانات المتجر والشحنات لأغراض مشروعة فقط.'
-          : 'By using the RESALA shipping aggregation platform, you agree to comply with applicable regulations and use merchant and shipment data solely for legitimate commerce operations.'}
+          ? 'باستخدامك لمنصة شحنتي (SHAHNATI) لإدارة الشحن والربط اللوجستي، فإنك توافق على الالتزام بالأنظمة المعمول بها في المملكة العربية السعودية، واستخدام بيانات المتجر والشحنات لأغراض مشروعة فقط.'
+          : 'By using the SHAHNATI shipping aggregation platform, you agree to comply with applicable regulations and use merchant and shipment data solely for legitimate commerce operations.'}
       </p>
       <p className="mt-3 text-xs text-[#667085]">
         {isAr

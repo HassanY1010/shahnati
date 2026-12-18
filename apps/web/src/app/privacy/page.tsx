@@ -16,8 +16,8 @@ export default function PrivacyPage() {
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-[#667085]">
         {isAr
-          ? 'تلتزم منصة رسالة (RESALA) بحماية بيانات التجار والشحنات وعدم مشاركتها مع أي طرف ثالث إلا بالقدر اللازم لتنفيذ خدمات الشحن والتوصيل مع الناقلين المعتمدين.'
-          : 'RESALA is committed to protecting merchant and shipment data, sharing information only as required to fulfill shipping services with authorized carriers.'}
+          ? 'تلتزم منصة شحنتي (SHAHNATI) بحماية بيانات التجار والشحنات وعدم مشاركتها مع أي طرف ثالث إلا بالقدر اللازم لتنفيذ خدمات الشحن والتوصيل مع الناقلين المعتمدين.'
+          : 'SHAHNATI is committed to protecting merchant and shipment data, sharing information only as required to fulfill shipping services with authorized carriers.'}
       </p>
       <p className="mt-3 text-xs text-[#667085]">
         {isAr

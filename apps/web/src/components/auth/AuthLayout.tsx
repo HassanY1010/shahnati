@@ -46,10 +46,10 @@ export function AuthLayout({ variant, children }: AuthLayoutProps) {
             </div>
             <div className="flex flex-col leading-none">
               <span className="text-base font-extrabold tracking-tight text-[#172033]">
-                رسالة
+                شحنتي
               </span>
               <span className="text-[9px] font-bold tracking-[0.18em] text-[#635BFF]">
-                RESALA
+                SHAHNATI
               </span>
             </div>
           </Link>
@@ -84,7 +84,7 @@ export function AuthLayout({ variant, children }: AuthLayoutProps) {
         {/* Authentication Footer */}
         <footer className="mx-auto flex w-full max-w-[500px] flex-wrap items-center justify-between gap-3 text-xs text-[#667085]">
           <span>
-            {isAr ? '© 2026 منصة رسالة للشحن' : '© 2026 RESALA Shipping'}
+            {isAr ? '© 2026 منصة شحنتي للشحن' : '© 2026 SHAHNATI Shipping'}
           </span>
           <div className="flex flex-wrap items-center gap-4">
             <Link

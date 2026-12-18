@@ -7,23 +7,23 @@ import { CheckCircle2, ChevronLeft, XCircle } from 'lucide-react';
 const COMPARISON_ROWS = [
   {
     without: 'التعامل مع منصات متعددة',
-    withResala: 'منصة واحدة تجمع كل الشركات',
+    withShahnati: 'منصة واحدة تجمع كل الشركات',
   },
   {
     without: 'مقارنة الأسعار يدوياً',
-    withResala: 'مقارنة مركزية فورية بالريال السعودي',
+    withShahnati: 'مقارنة مركزية فورية بالريال السعودي',
   },
   {
     without: 'متابعة الشحنات بشكل منفصل',
-    withResala: 'متابعة موحدة ولحظية لجميع الطلبات',
+    withShahnati: 'متابعة موحدة ولحظية لجميع الطلبات',
   },
   {
     without: 'تقارير وفواتير متفرقة',
-    withResala: 'تقارير وإحصائيات شاملة من لوحة واحدة',
+    withShahnati: 'تقارير وإحصائيات شاملة من لوحة واحدة',
   },
 ];
 
-export function WhyResalaSection() {
+export function WhyShahnatiSection() {
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-[#EFF5FA] via-[#F7FAFD] to-white py-16 lg:py-20">
       {/* Subtle Ambient Glow */}
@@ -43,7 +43,7 @@ export function WhyResalaSection() {
             الفرق واضح من اليوم الأول
           </span>
           <h2 className="mt-3 text-3xl font-extrabold text-[#172536] sm:text-4xl lg:text-[40px]">
-            لماذا رسالة؟
+            لماذا شحنتي؟
           </h2>
           <p className="mt-3 text-base font-medium text-[#475569] sm:text-lg">
             وفّر وقت فريقك وتكاليف الشحن بالانتقال من الإدارة المتفرقة إلى منصة موحدة
@@ -55,10 +55,10 @@ export function WhyResalaSection() {
           {/* Header Row */}
           <div className="grid grid-cols-2 border-b border-[#E2E8F0] bg-[#F8FAFC] text-center sm:text-right">
             <div className="px-4 py-4 sm:px-8">
-              <span className="text-sm font-bold text-[#64748B] sm:text-base">بدون رسالة</span>
+              <span className="text-sm font-bold text-[#64748B] sm:text-base">بدون شحنتي</span>
             </div>
             <div className="border-r border-[#E2E8F0] bg-[#EFF5FA]/70 px-4 py-4 sm:px-8">
-              <span className="text-sm font-extrabold text-[#064A9B] sm:text-base">مع رسالة RESALA</span>
+              <span className="text-sm font-extrabold text-[#064A9B] sm:text-base">مع شحنتي SHAHNATI</span>
             </div>
           </div>
 
@@ -72,7 +72,7 @@ export function WhyResalaSection() {
                 </div>
                 <div className="flex items-center gap-2.5 border-r border-[#E2E8F0] bg-[#F0FDF4]/40 px-4 py-4 text-xs font-bold text-[#172536] sm:px-8 sm:py-5 sm:text-base">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-[#20C879] sm:h-5 sm:w-5" aria-hidden="true" />
-                  <span>{row.withResala}</span>
+                  <span>{row.withShahnati}</span>
                 </div>
               </div>
             ))}
@@ -84,7 +84,7 @@ export function WhyResalaSection() {
             href="/register"
             className="inline-flex items-center gap-2 rounded-lg bg-[#064A9B] px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#053B7D]"
           >
-            <span>ابدأ مع رسالة الآن</span>
+            <span>ابدأ مع شحنتي الآن</span>
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

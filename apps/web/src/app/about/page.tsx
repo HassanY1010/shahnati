@@ -81,13 +81,13 @@ export default function AboutPage() {
 
             <h1 className="mt-5 text-3xl font-extrabold leading-tight text-[#172536] sm:text-4xl lg:text-[44px]">
               {isAr
-                ? 'بُنيت رسالة لتوحيد الشحن والمالية للتجارة الإلكترونية السعودية'
+                ? 'بُنيت شحنتي لتوحيد الشحن والمالية للتجارة الإلكترونية السعودية'
                 : 'Built to unify shipping and finance for Saudi e-commerce'}
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-base font-medium leading-relaxed text-[#475569] sm:text-lg">
               {isAr
-                ? 'تواجه المتاجر الإلكترونية تشتتاً بين لوحات شركات الشحن، صعوبة مقارنة الأسعار، وتعقيد تسويات الدفع عند الاستلام. جاءت رسالة لتجمع العمليات اللوجستية والمالية في منصة واحدة مصممة لاحتياجات السوق السعودي.'
-                : 'Online stores face fragmentation across carrier portals, manual rate comparisons, and complex COD settlements. RESALA unifies logistics and finance in one platform tailored for the Saudi market.'}
+                ? 'تواجه المتاجر الإلكترونية تشتتاً بين لوحات شركات الشحن، صعوبة مقارنة الأسعار، وتعقيد تسويات الدفع عند الاستلام. جاءت شحنتي لتجمع العمليات اللوجستية والمالية في منصة واحدة مصممة لاحتياجات السوق السعودي.'
+                : 'Online stores face fragmentation across carrier portals, manual rate comparisons, and complex COD settlements. SHAHNATI unifies logistics and finance in one platform tailored for the Saudi market.'}
             </p>
           </div>
         </section>

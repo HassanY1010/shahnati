@@ -42,7 +42,7 @@ async function bootstrap(): Promise<void> {
 
   if (nodeEnv !== 'production') {
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('RESALA API')
+      .setTitle('SHAHNATI API')
       .setDescription('Enterprise Shipping Aggregation SaaS API (Phase 1 Foundation)')
       .setVersion('0.1.0')
       .addBearerAuth()
@@ -53,7 +53,7 @@ async function bootstrap(): Promise<void> {
 
   app.enableShutdownHooks();
   await app.listen(port);
-  logger.log(`RESALA API listening on port ${port} (${nodeEnv})`);
+  logger.log(`SHAHNATI API listening on port ${port} (${nodeEnv})`);
 }
 
 void bootstrap();

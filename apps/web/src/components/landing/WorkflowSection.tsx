@@ -88,7 +88,7 @@ export function WorkflowSection() {
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-extrabold text-[#172536] sm:text-4xl lg:text-[40px]">
-            آلية العمل في رسالة؟
+            آلية العمل في شحنتي؟
           </h2>
           <p className="mt-3 text-lg font-medium text-[#475569] sm:text-[19px]">
             أربع خطوات بسيطة لتحويل شحن متجرك إلى عملية مؤتمتة بالكامل

@@ -574,11 +574,11 @@ export default function ReportsPage() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card className="border-t-4 border-t-[var(--shn-secondary)]">
           <CardContent className="space-y-2 p-4">
-            <Badge variant="success">{isAr ? 'رسالة' : 'RESALA'}</Badge>
+            <Badge variant="success">{isAr ? 'شحنتي' : 'SHAHNATI'}</Badge>
             <p className="text-sm font-bold text-[var(--shn-ink-primary)]">
               {isAr
-                ? 'إجمالي معاملات الدفع عند الاستلام (تم تسليمها بواسطة رسالة)'
-                : 'Total COD (Delivered via RESALA)'}
+                ? 'إجمالي معاملات الدفع عند الاستلام (تم تسليمها بواسطة شحنتي)'
+                : 'Total COD (Delivered via SHAHNATI)'}
             </p>
             <p className="font-mono text-2xl font-bold text-[var(--shn-ink-primary)] tabular-nums">
               SAR {metrics.resalaCodValue.toFixed(2)}

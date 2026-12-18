@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 /**
- * Next.js Edge Middleware — Server-side route protection for RESALA.
+ * Next.js Edge Middleware — Server-side route protection for SHAHNATI.
  *
  * Strategy:
  * - Public routes (landing, login, register, public API, track): always allowed.

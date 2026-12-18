@@ -631,7 +631,7 @@ export class ReportsService implements OnModuleInit, OnModuleDestroy {
         doc.font('Arabic');
       }
 
-      doc.fontSize(14).text(shapeArabicForPdf(`رسالة — تقرير ${reportType}`), { align: 'right' });
+      doc.fontSize(14).text(shapeArabicForPdf(`شحنتي — تقرير ${reportType}`), { align: 'right' });
       doc.fontSize(9).text(`Generated: ${new Date().toISOString()} | Rows: ${rows.length}`);
       doc.moveDown(0.5);
       doc.fontSize(8).text(columns.join(' | '));

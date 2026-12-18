@@ -12,7 +12,7 @@ interface MemberMapping {
 }
 
 /**
- * Idempotent RBAC repair script for RESALA.
+ * Idempotent RBAC repair script for SHAHNATI.
  * - Links platform admin accounts to SUPER_ADMIN in user_roles.
  * - Links merchant/staff accounts ONLY when an explicit, verified merchantId is provided.
  * - Supports --dry-run (or DRY_RUN=true) to preview changes without writing to the database.

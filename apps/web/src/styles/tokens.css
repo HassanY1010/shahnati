@@ -1,5 +1,5 @@
 :root {
-  /* Resala Brand & Surface Tokens */
+  /* Shahnati Brand & Surface Tokens */
   --shn-bg-canvas: #f4f8fc;
   --shn-bg-surface: #ffffff;
   --shn-bg-subtle: #eff5fa;
@@ -15,14 +15,14 @@
   --shn-ink-muted: #64748b;
   --shn-ink-inverse: #ffffff;
 
-  /* Primary Brand Accent (Resala Royal Blue) */
+  /* Primary Brand Accent (Shahnati Royal Blue) */
   --shn-primary: #064a9b;
   --shn-primary-hover: #053b7d;
   --shn-primary-active: #042e63;
   --shn-primary-soft: #eff5fa;
   --shn-primary-border: #bfdbfe;
 
-  /* Secondary Brand Accent (Resala Emerald) */
+  /* Secondary Brand Accent (Shahnati Emerald) */
   --shn-secondary: #20c879;
   --shn-secondary-hover: #18b068;
 

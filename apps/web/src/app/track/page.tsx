@@ -89,8 +89,8 @@ export default function TrackPage() {
             </h1>
             <p className="mt-3 text-sm font-medium text-[#475569] sm:text-base">
               {isAr
-                ? 'أدخل رقم التتبع الخاص بشركة الشحن أو رقم الشحنة في رسالة (مثل SHN-2026-...).'
-                : 'Enter your carrier tracking number or RESALA shipment number (e.g. SHN-2026-...).'}
+                ? 'أدخل رقم التتبع الخاص بشركة الشحن أو رقم الشحنة في شحنتي (مثل SHN-2026-...).'
+                : 'Enter your carrier tracking number or SHAHNATI shipment number (e.g. SHN-2026-...).'}
             </p>
           </div>
 

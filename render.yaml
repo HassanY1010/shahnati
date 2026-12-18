@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: resala-api
+    name: shahnati-api
     runtime: node
     plan: starter
     region: oregon
@@ -14,7 +14,7 @@ services:
       - key: PORT
         value: 4000
       - key: APP_NAME
-        value: resala-api
+        value: shahnati-api
       - key: CORS_ORIGINS
         value: https://shahnati-1.onrender.com
       - key: DATABASE_URL
@@ -47,7 +47,7 @@ services:
         sync: false
 
   - type: web
-    name: resala-web
+    name: shahnati-web
     runtime: node
     plan: starter
     region: oregon
@@ -57,7 +57,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: NEXT_PUBLIC_APP_NAME
-        value: Resala
+        value: Shahnati
       - key: NEXT_PUBLIC_API_URL
         value: https://shahnati.onrender.com/api/v1
       - key: NEXT_PUBLIC_APP_URL

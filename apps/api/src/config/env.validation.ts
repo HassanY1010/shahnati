@@ -3,7 +3,7 @@ import { z } from 'zod';
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
-  APP_NAME: z.string().min(1).default('resala-api'),
+  APP_NAME: z.string().min(1).default('shahnati-api'),
   CORS_ORIGINS: z
     .string()
     .default('http://localhost:3000,https://shahnati-1.onrender.com'),
@@ -11,10 +11,10 @@ const envSchema = z.object({
   DIRECT_URL: z.string().optional(),
   SUPABASE_URL: z.string().url().optional().or(z.literal('')),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
-  SUPABASE_STORAGE_BUCKET: z.string().default('resala-private'),
+  SUPABASE_STORAGE_BUCKET: z.string().default('shahnati-private'),
   REDIS_URL: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
-  RESEND_FROM_EMAIL: z.string().default('noreply@resala.sa'),
+  RESEND_FROM_EMAIL: z.string().default('noreply@shahnati.sa'),
   OUTBOUND_METRICS_ENABLED: z
     .enum(['true', 'false'])
     .default('false')

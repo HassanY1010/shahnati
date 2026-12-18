@@ -1,8 +1,8 @@
-# RESALA — Shipment Lifecycle & Labels (Phase 8)
+# SHAHNATI — Shipment Lifecycle & Labels (Phase 8)
 
 ## 1. Overview
 
-Phase 8 implements the end-to-end **Shipment Lifecycle and Labels** engine inside the RESALA Modular Monolith (`apps/api/src/modules/shipments` and `apps/web/src/app/dashboard/shipments`).
+Phase 8 implements the end-to-end **Shipment Lifecycle and Labels** engine inside the SHAHNATI Modular Monolith (`apps/api/src/modules/shipments` and `apps/web/src/app/dashboard/shipments`).
 
 Core responsibilities:
 - Creating shipments strictly from an existing `Order` and a valid, non-expired `ShippingQuote` belonging to the authenticated `TenantContext` (`merchantId`).

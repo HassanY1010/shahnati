@@ -29,14 +29,14 @@ export function MockupBrandOverlay({
           className="block whitespace-nowrap font-extrabold leading-tight text-[#172536]"
           style={{ fontSize: 'clamp(6px, 1vw, 12px)' }}
         >
-          رسالة
+          شحنتي
         </span>
 
         <span
           className="block whitespace-nowrap font-bold leading-tight tracking-[0.12em] text-[#064A9B]"
           style={{ fontSize: 'clamp(4px, 0.55vw, 7px)' }}
         >
-          RESALA
+          SHAHNATI
         </span>
       </div>
 
@@ -56,7 +56,7 @@ export function MockupBrandOverlay({
             className="whitespace-nowrap font-bold leading-tight text-[#172536]"
             style={{ fontSize: 'clamp(6px, 0.85vw, 11px)' }}
           >
-            لوحة التحكم - رسالة
+            لوحة التحكم - شحنتي
           </span>
         </div>
       )}

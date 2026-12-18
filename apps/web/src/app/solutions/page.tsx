@@ -166,8 +166,8 @@ export default function SolutionsPage() {
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-base font-medium leading-relaxed text-[#475569] sm:text-lg">
               {isAr
-                ? 'تجمع منصة رسالة بين مقارنة أسعار الشحن، إصدار البوالص، تتبع الشحنات، والإدارة المالية بالريال السعودي في مساحة عمل واحدة.'
-                : 'RESALA brings together rate comparison, label issuance, live tracking, and SAR financial accounting in one unified workspace.'}
+                ? 'تجمع منصة شحنتي بين مقارنة أسعار الشحن، إصدار البوالص، تتبع الشحنات، والإدارة المالية بالريال السعودي في مساحة عمل واحدة.'
+                : 'SHAHNATI brings together rate comparison, label issuance, live tracking, and SAR financial accounting in one unified workspace.'}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">

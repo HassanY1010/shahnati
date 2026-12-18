@@ -1,4 +1,4 @@
-# RESALA (رسالة) — Engineering Blueprint & Repository Audit
+# SHAHNATI (شحنتي) — Engineering Blueprint & Repository Audit
 
 **Document Version:** 1.0.2  
 **Phase:** Phase 0 — Repository Audit & Engineering Blueprint (Final Corrected)  
@@ -69,11 +69,11 @@ git version 2.53.0.windows.2
 
 ## 2. Proposed Architecture (المعمارية المقترحة)
 
-Resala uses a **Modular Monolith** inside a `pnpm` workspace:
+Shahnati uses a **Modular Monolith** inside a `pnpm` workspace:
 - **`apps/api` (NestJS 11 + TypeScript Strict):** Modular backend with Prisma ORM, BullMQ + Redis, Argon2, JWT + Refresh Token Rotation, Swagger/OpenAPI, `nestjs-pino`, `@nestjs/throttler`, `helmet`, and centralized exception handling.
 - **`apps/web` (Next.js 15 App Router + React 19 + TypeScript Strict):** Tailwind CSS, customized UI primitives, React Hook Form + Zod, TanStack Query v5, Zustand, Recharts (100% DB-backed), Arabic RTL default (`dir="rtl"`) + English LTR (`dir="ltr"`).
 - **`packages/shared`:** Shared enums, error codes, and TypeScript contracts.
-- **Supabase:** PostgreSQL (via Prisma `DATABASE_URL` pooler + `DIRECT_URL` migrations) and Private Storage (`resala-private`) accessed **exclusively from `apps/api`** via `SUPABASE_SERVICE_ROLE_KEY`.
+- **Supabase:** PostgreSQL (via Prisma `DATABASE_URL` pooler + `DIRECT_URL` migrations) and Private Storage (`shahnati-private`) accessed **exclusively from `apps/api`** via `SUPABASE_SERVICE_ROLE_KEY`.
 
 ---
 
@@ -107,13 +107,13 @@ Resala uses a **Modular Monolith** inside a `pnpm` workspace:
 - **Reconciliation:** `FinanceReconciliationService` verifies `Wallet.availableBalance === SUM(CREDIT) - SUM(DEBIT)` on `MERCHANT_WALLET_LIABILITY:{merchantId}`.
 
 ### 3.4 Worked Financial VAT Example (Carrier Cost = `15.00 SAR`, Merchant Price = `19.00 SAR` ex-VAT)
-Resala adopts the **Principal Aggregator Model** (all merchant prices quoted ex-VAT; **15% ZATCA VAT** added on the total taxable shipping price):
+Shahnati adopts the **Principal Aggregator Model** (all merchant prices quoted ex-VAT; **15% ZATCA VAT** added on the total taxable shipping price):
 - **Carrier Cost (ex-VAT):** `15.00 SAR`
 - **Merchant Price (ex-VAT):** `19.00 SAR`
 - **Platform Margin (before VAT):** `4.00 SAR` (`19.00 - 15.00`)
 - **Output VAT (15% on `19.00 SAR`):** `2.85 SAR`
 - **Total Collected from Merchant Wallet:** `21.85 SAR` (`19.00 + 2.85`)
-*(Note: If Carrier invoices Resala with 15% VAT separately, input VAT is recorded on carrier invoice settlement in `VAT_RECEIVABLE`; for Demo Carriers, cost is treated as `15.00 SAR` net).*
+*(Note: If Carrier invoices Shahnati with 15% VAT separately, input VAT is recorded on carrier invoice settlement in `VAT_RECEIVABLE`; for Demo Carriers, cost is treated as `15.00 SAR` net).*
 
 | Account | Direction | Amount (SAR) | Effect |
 | :--- | :--- | :--- | :--- |
@@ -195,7 +195,7 @@ Table `IdempotencyRecord`: `id`, `tenantScopeKey` (`MERCHANT:{merchantId}` | `CA
 ## 7. Authentication Across Render Services (المصادقة عبر خدمات Render)
 
 ### 7.1 The `*.onrender.com` Cross-Site Constraint
-On Render, `resala-web.onrender.com` and `resala-api.onrender.com` are **cross-site** because `onrender.com` is on the Public Suffix List (browsers do not share cookies across subdomains of `onrender.com`, and modern browsers increasingly block `SameSite=None` third-party cookies).
+On Render, `shahnati-web.onrender.com` and `shahnati-api.onrender.com` are **cross-site** because `onrender.com` is on the Public Suffix List (browsers do not share cookies across subdomains of `onrender.com`, and modern browsers increasingly block `SameSite=None` third-party cookies).
 
 ### 7.2 Architectural Solution: Next.js BFF Auth Proxy & Clear Responsibility Split
 1. **Next.js BFF (`apps/web`) Responsibilities:**
@@ -239,7 +239,7 @@ Every demo carrier supports end-to-end testing of:
   - `arabic-reshaper` (contextual Arabic letter shaping) + `bidi-js` (Unicode Bidirectional reordering)
   - Embedded **`IBM Plex Sans Arabic`** `.ttf` font file bundled in `apps/api/assets/fonts/`
   - `bwip-js` for **Code128 Barcode** (tracking number) and **QR Code** (public tracking URL + shipment reference)
-- **Storage & Delivery:** Saved to Supabase private bucket `resala-private` at `merchants/{merchantId}/shipments/{shipmentId}/labels/{trackingNumber}.pdf` and downloaded via short-lived Signed URL (60–300s).
+- **Storage & Delivery:** Saved to Supabase private bucket `shahnati-private` at `merchants/{merchantId}/shipments/{shipmentId}/labels/{trackingNumber}.pdf` and downloaded via short-lived Signed URL (60–300s).
 - **Mandatory Acceptance & Automated Visual Verification (Phase 8):**
   - Binary `%PDF-` and font dictionary checks alone are **not** accepted as proof of Arabic rendering.
   - **Executable Test Pipeline:** Generate a 4x6" PDF label containing Arabic customer names, Saudi addresses (`الرياض، حي العليا، طريق الملك فهد`), mixed BiDi text (`Riyadh 12211 - +966 50 123 4567`), **Code128 Barcode**, and **QR Code**.
